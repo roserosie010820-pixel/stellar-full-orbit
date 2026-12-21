@@ -1,0 +1,6 @@
+{
+  "id": "285218ef-fe5e-412d-88f7-4599a3b26a51",
+  "csv": "vendor,line,units,unit_usd,freight_usd\nAster,Q-101,100,10.20,60\nJuniper,Q-202,100,10.00,35\nJuniper,Q-202,100,10.00,35\nMarlin,Q-303,100,9.75,105",
+  "cap": "0.4",
+  "scenario": "offset"
+}

@@ -1,0 +1,189 @@
+{
+  "schema": "orbitpact-bundle/1",
+  "analysis": {
+    "report": {
+      "version": "orbitpact/1",
+      "id": "a93b5640-e787-4059-8e83-ac6d4d483d19",
+      "csv": "vendor,line,units,unit_usd,freight_usd\nAster,Q-101,100,10.20,60\nJuniper,Q-202,100,10.00,35\nJuniper,Q-202,100,10.00,35\nMarlin,Q-303,100,9.75,105",
+      "cap": "0.4",
+      "calls": [
+        {
+          "tool": "validate",
+          "label": "Check quote format",
+          "price": "0.05",
+          "status": "done",
+          "outputHash": "5e093ecb80674e3ee255005a0f205e823b31f32a1fc87315159474444d8a5382",
+          "cumulative": "0.05"
+        },
+        {
+          "tool": "dedupe",
+          "label": "Resolve duplicate lines",
+          "price": "0.1",
+          "status": "done",
+          "outputHash": "4a75e8f115ddda0531962d2f6813065dfc141e51d76d7222dff69e347d85c687",
+          "cumulative": "0.15"
+        },
+        {
+          "tool": "rank",
+          "label": "Compare delivered costs",
+          "price": "0.15",
+          "status": "done",
+          "outputHash": "33efc324975a97c751de8b6a5744e059fd4ebffa00e4c0ad6c6eb2e47658f633",
+          "cumulative": "0.3"
+        },
+        {
+          "tool": "stress",
+          "label": "Test a 25% freight rise",
+          "price": "0.25",
+          "status": "blocked",
+          "cumulative": "0.3"
+        }
+      ],
+      "outputs": {
+        "validate": [
+          {
+            "row": 2,
+            "vendor": "Aster",
+            "line": "Q-101",
+            "units": 100,
+            "unitCents": 1020,
+            "freightCents": 6000
+          },
+          {
+            "row": 3,
+            "vendor": "Juniper",
+            "line": "Q-202",
+            "units": 100,
+            "unitCents": 1000,
+            "freightCents": 3500
+          },
+          {
+            "row": 4,
+            "vendor": "Juniper",
+            "line": "Q-202",
+            "units": 100,
+            "unitCents": 1000,
+            "freightCents": 3500
+          },
+          {
+            "row": 5,
+            "vendor": "Marlin",
+            "line": "Q-303",
+            "units": 100,
+            "unitCents": 975,
+            "freightCents": 10500
+          }
+        ],
+        "dedupe": {
+          "quotes": [
+            {
+              "row": 2,
+              "vendor": "Aster",
+              "line": "Q-101",
+              "units": 100,
+              "unitCents": 1020,
+              "freightCents": 6000
+            },
+            {
+              "row": 3,
+              "vendor": "Juniper",
+              "line": "Q-202",
+              "units": 100,
+              "unitCents": 1000,
+              "freightCents": 3500
+            },
+            {
+              "row": 5,
+              "vendor": "Marlin",
+              "line": "Q-303",
+              "units": 100,
+              "unitCents": 975,
+              "freightCents": 10500
+            }
+          ],
+          "repeats": [
+            {
+              "line": "Q-202",
+              "kept": 3,
+              "removed": 4
+            }
+          ]
+        },
+        "rank": {
+          "costs": [
+            {
+              "vendor": "Juniper",
+              "line": "Q-202",
+              "goods": 100000,
+              "shipping": 3500,
+              "total": 103500
+            },
+            {
+              "vendor": "Aster",
+              "line": "Q-101",
+              "goods": 102000,
+              "shipping": 6000,
+              "total": 108000
+            },
+            {
+              "vendor": "Marlin",
+              "line": "Q-303",
+              "goods": 97500,
+              "shipping": 10500,
+              "total": 108000
+            }
+          ],
+          "gap": 4500,
+          "leader": "Juniper"
+        }
+      },
+      "due": "0.3",
+      "refund": "0.1"
+    },
+    "fingerprint": "4282368311a00f8e41b695c7364512ef1ccc7055b2ce7a8bd254f90f663b54f7"
+  },
+  "plan": {
+    "network": "Stellar Testnet",
+    "parties": {
+      "buyer": "GDB7SJCEDEWJ5CUU74Q7DYS5Y5X3GMR4PNLELKOOLNE5FF2OHWRNZVIE",
+      "task": "GBGFHVHB4RHDN2N3MFQVM27VIYODWWFNUXAUOZZHJAO5P4YVNSKJCVEH",
+      "provider": "GDVZWZKDQL2KFKQWG76EWGCG4JVTSBNXNSW5INF4HUPXZYHERBP5FREV",
+      "sequence": "27243638983491584"
+    },
+    "feeBid": "1000",
+    "open": {
+      "hash": "772adb03d9b7a11e1cf115d02f4662b6b6ba04380d2b2a1f39603237aad50850",
+      "envelope": "AAAAAgAAAADD+SREGSyeipT/IfHiXcdvszI8e1ZFqc5bSdKXTj2i3AAAE4gAYMnyAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAA0KCNoMRoA+OQbaVxzZFEu8czHBVss56i9JU+Q9mO1T3AAAABQAAAAAAAAAQAAAAAExT1OHkTjbpu2FhVmv1Rhw7WK2lwUdnJ0gd1/MVbJSRAAAAAAAAAAAAAAAATFPU4eRONum7YWFWa/VGHDtYraXBR2cnSB3X8xVslJEAAAAAAD0JAAAAAAEAAAAATFPU4eRONum7YWFWa/VGHDtYraXBR2cnSB3X8xVslJEAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAbcY3M3deBLbzeQmPyUv2DW4XdPpXi0OMTXZLPNNiDZ0AAAAAQAAAAEAAAAATFPU4eRONum7YWFWa/VGHDtYraXBR2cnSB3X8xVslJEAAAARAAAAAQAAAABMU9Th5E426bthYVZr9UYcO1itpcFHZydIHdfzFWyUkQAAAAUAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAAAAAAAAAAAAAAAAAJOPaLcAAAAQFp+eodsMPeaJ01AQ5rb5DJ6WMcVDDwR9fJ6y3BFTQRIOl9sMe8nf2sBCN9+MBKO58EZo57IhXxd3uV4QkNypgcVbJSRAAAAQESsZGs+QbI8Dcq8gUtE+GFM3O0vQcEISF4Na9IWXrssjBizeEAsNTmknIeTNn2/LmTacUXk8Ht7iYKFPOfVHwc="
+    },
+    "close": {
+      "hash": "b718dccddd7812dbcde4263f252fd835b85dd3e95e2d0e3135d92cf34d883674",
+      "envelope": "AAAAAgAAAADD+SREGSyeipT/IfHiXcdvszI8e1ZFqc5bSdKXTj2i3AAAE4gAYMnyAAAAAgAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAA0KCNoMRoA+OQbaVxzZFEu8czHBVss56i9JU+Q9mO1T3AAAABQAAAAEAAAAATFPU4eRONum7YWFWa/VGHDtYraXBR2cnSB3X8xVslJEAAAABAAAAAOubZUOC9KKqFjf8SxhG4ms5BbdsrdQ0vD0ffODkiF/SAAAAAAAAAAAAB6EgAAAAAQAAAABMU9Th5E426bthYVZr9UYcO1itpcFHZydIHdfzFWyUkQAAAAEAAAAA65tlQ4L0oqoWN/xLGEbiazkFt2yt1DS8PR984OSIX9IAAAAAAAAAAAAPQkAAAAABAAAAAExT1OHkTjbpu2FhVmv1Rhw7WK2lwUdnJ0gd1/MVbJSRAAAAAQAAAADrm2VDgvSiqhY3/EsYRuJrOQW3bK3UNLw9H3zg5Ihf0gAAAAAAAAAAABbjYAAAAAEAAAAATFPU4eRONum7YWFWa/VGHDtYraXBR2cnSB3X8xVslJEAAAABAAAAAMP5JEQZLJ6KlP8h8eJdx2+zMjx7VkWpzltJ0pdOPaLcAAAAAAAAAAAAD0JAAAAAAQAAAABMU9Th5E426bthYVZr9UYcO1itpcFHZydIHdfzFWyUkQAAAAgAAAAAw/kkRBksnoqU/yHx4l3Hb7MyPHtWRanOW0nSl049otwAAAAAAAAAAU49otwAAABAmA/ZrFezqDG6dYPM/bM6Tke9oUhQuXkiJ5pY0kORkoHPGy00x1Nm9h0jRCQAs3ES0bPNadnR1BETIkyCo4VoCg=="
+    },
+    "baseline": {
+      "buyer": "10000.0000000",
+      "provider": "10000.0000000",
+      "buyerSponsoring": 0
+    }
+  },
+  "receipts": {
+    "open": {
+      "ledger": 6343156,
+      "at": "2026-12-20T04:03:56Z",
+      "fee": "0.00005"
+    },
+    "close": {
+      "ledger": 6343157,
+      "at": "2026-12-20T04:04:01Z",
+      "fee": "0.00005",
+      "mergedExtra": "0"
+    },
+    "balances": {
+      "buyerStart": "10000.0000000",
+      "buyerEnd": "9999.6999000",
+      "providerStart": "10000.0000000",
+      "providerEnd": "10000.3000000",
+      "buyerSponsoringStart": 0,
+      "buyerSponsoringEnd": 0
+    }
+  }
+}

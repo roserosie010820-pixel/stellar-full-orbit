@@ -1,0 +1,130 @@
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { workspace, createBundle } from './src/workspace.mjs';
+import { sample, validId } from './src/quotes.mjs';
+import { NetworkError, verifyOnline } from './src/stellar.mjs';
+import { verifyBundle } from './src/pair.mjs';
+
+import { demoReceipt, confirmReceipt } from './src/receipt.mjs';
+import { traceOperations } from './src/operations.mjs';
+import { auditBatch, batchCsv } from './src/batch.mjs';
+import { demoProof, demoInvoice, demoBatch } from './src/demo.mjs';
+import { auditUsage } from './src/usage.mjs';
+import { invoiceTemplate, reconcileInvoice } from './src/invoice.mjs';
+
+const assets = new Map([
+  ['/', ['index.html', 'text/html']], ['/ui.css', ['ui.css', 'text/css']],
+  ['/ui.js', ['ui.js', 'text/javascript']], ['/cargo.svg', ['cargo.svg', 'image/svg+xml']],
+  ['/batch.js', ['batch.js', 'text/javascript']], ['/batch.css', ['batch.css', 'text/css']],
+  ['/receipt.js', ['receipt.js', 'text/javascript']], ['/receipt.css', ['receipt.css', 'text/css']],
+  ['/logo.svg', ['logo.svg', 'image/svg+xml']],
+  ['/common.js', ['common.js', 'text/javascript']], ['/meter.js', ['meter.js', 'text/javascript']],
+  ['/invoice.js', ['invoice.js', 'text/javascript']], ['/invoice.css', ['invoice.css', 'text/css']],
+]);
+
+async function body(req, limit = 600000) {
+  if (req.headers['content-type']?.split(';')[0] !== 'application/json') throw new Error('JSON required.');
+  const parts = [];
+  let size = 0;
+  for await (const part of req) {
+    size += part.length;
+    if (size > limit) throw new Error(limit === 600000 ? 'Use a file under 600 KB.' : 'Keep the encoded batch under 2 MB.');
+    parts.push(part);
+  }
+  try { return JSON.parse(Buffer.concat(parts).toString('utf8')); }
+  catch { throw new Error('Invalid JSON. Choose an OrbitPact bundle.'); }
+}
+
+// Derived presentation state is never taken from a stored or uploaded proof.
+function present(bundle) {
+  const { gate } = verifyBundle(bundle);
+  return { ...bundle, gate };
+}
+
+export function createServer(store = workspace(), { allowTestnet = false } = {}) {
+  return http.createServer(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'");
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    const send = (status, data, type = 'application/json') => {
+      res.writeHead(status, { 'Content-Type': `${type}; charset=utf-8` });
+      res.end(type === 'application/json' ? JSON.stringify(data) : data);
+    };
+    try {
+      const host = req.headers.host;
+      const port = req.socket.localPort;
+      if (![`127.0.0.1:${port}`, `localhost:${port}`].includes(host) ||
+          (req.headers.origin && req.headers.origin !== `http://${host}`) ||
+          (req.method === 'POST' && req.headers['x-orbitpact'] !== '1')) {
+        return send(403, { error: 'Use the local OrbitPact page.' });
+      }
+      const pathname = req.url.split('?')[0];
+      if (req.method === 'GET') {
+        if (assets.has(pathname)) {
+          const [filename, type] = assets.get(pathname);
+          return send(200, await readFile(new URL(`./public/${filename}`, import.meta.url)), type);
+        }
+        if (pathname === '/api/mode') return send(200, {settlement:allowTestnet === true});
+        if (pathname === '/api/runs') return send(200, await store.list());
+        if (pathname === '/api/sample') return send(200, createBundle(sample, '0.40'));
+        if (pathname.startsWith('/api/demo-batch/')) return send(200, await demoBatch(pathname.slice('/api/demo-batch/'.length)));
+        if (pathname === '/api/receipt') return send(200, await demoReceipt());
+        if (pathname === '/api/receipt/live') return send(200, await confirmReceipt(await demoReceipt()));
+        if (pathname === '/api/demo-proof') return send(200, await demoProof());
+        if (pathname.startsWith('/api/demo-invoice/')) {
+          return send(200, await demoInvoice(pathname.slice('/api/demo-invoice/'.length)));
+        }
+        const id = pathname.slice('/api/runs/'.length);
+        if (pathname.startsWith('/api/runs/') && validId(id)) return send(200, present(await store.get(id)));
+      }
+      if (req.method === 'POST') {
+        if (pathname === '/api/batch') {
+          const input = await body(req, 2000000);
+          if (Object.keys(input).some(k => !['proofs','invoices','excluded','replay'].includes(k))) {
+            throw new Error('Batch review only accepts proof and invoice inputs, exclusions or a replay.');
+          }
+          const report = auditBatch(input);
+          return send(200, {report, csv:batchCsv(report)});
+        }
+        const data = await body(req);
+        if (pathname === '/api/trace') return send(200, await traceOperations(data.bundle));
+        if (pathname === '/api/runs') return send(201, present(await store.create(data.csv, data.cap, data.sampleId, data.scenario)));
+        if (pathname === '/api/correct') return send(200, present(await store.correct(data.id, data.fingerprint)));
+        if (pathname === '/api/settle') {
+          if (allowTestnet !== true) return send(403, {error:'Settlement disabled. This workspace is in review mode.'});
+          return send(200, present(await store.pay(data.id, data.fingerprint)));
+        }
+        if (pathname === '/api/usage') {
+          return send(200, auditUsage(data.order, data.response, data.provider, data.correction === true));
+        }
+        if (pathname === '/api/invoice-template') return send(200, { csv: invoiceTemplate(data.bundle) });
+        if (pathname === '/api/invoice') {
+          const audit = await reconcileInvoice(data.bundle, data.csv, { online: data.online === true });
+          return send(200, audit);
+        }
+        if (pathname === '/api/verify') {
+          const result = data.online === true ? await verifyOnline(data.bundle) : verifyBundle(data.bundle);
+          return send(200, result);
+        }
+      }
+      send(404, { error: 'Not found.' });
+    } catch (e) {
+      if (e.code === 'ENOENT') return send(404, { error: 'Review not found.' });
+      if (e instanceof NetworkError) return send(502, { error: e.message });
+      if (e.code || e instanceof TypeError) return send(400, { error: 'Unable to read this review. Check the file and try again.' });
+      send(400, { error: e.message.slice(0, 250) });
+    }
+  });
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const port = Number(process.env.PORT ?? 4173);
+  const args = process.argv.slice(2);
+  const allowTestnet = args.length === 1 && args[0] === '--allow-testnet';
+  if (args.length && !allowTestnet) throw new Error('Usage: node server.mjs [--allow-testnet]');
+  const server = createServer(workspace(), { allowTestnet });
+  server.on('error', e => { console.error(`Cannot start on ${port}: ${e.code}`); process.exitCode = 1; });
+  server.listen(port, '127.0.0.1', () => console.log(`OrbitPact • http://127.0.0.1:${server.address().port} • ${allowTestnet ? 'Testnet settlement enabled' : 'Review mode · settlement disabled'}`));
+}

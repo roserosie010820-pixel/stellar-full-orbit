@@ -1,0 +1,166 @@
+{
+  "schema": "orbitpact-batch/1",
+  "network": "Stellar Testnet",
+  "batchId": "e5e8f21efa1039b5dc1b75c0ae40eb3b4c3e3981aaa5fb95afb36e9f6ef76d21",
+  "reviewId": "aae71b3156a6b3cb243ec16a5d4f501a3457905b4de5588db3109ebcca35f3ad",
+  "online": false,
+  "authorization": false,
+  "plans": [
+    {
+      "open": "772adb03d9b7a11e1cf115d02f4662b6b6ba04380d2b2a1f39603237aad50850",
+      "close": "b718dccddd7812dbcde4263f252fd835b85dd3e95e2d0e3135d92cf34d883674",
+      "fingerprint": "4282368311a00f8e41b695c7364512ef1ccc7055b2ce7a8bd254f90f663b54f7"
+    }
+  ],
+  "files": [
+    {
+      "id": "00a3339d74803395db6dab9c4570df7d515302f012bc45457588c64a729c99e1:1",
+      "close": "b718dccddd7812dbcde4263f252fd835b85dd3e95e2d0e3135d92cf34d883674",
+      "billed": "0.3",
+      "standaloneMatch": true,
+      "identicalCopies": 1
+    },
+    {
+      "id": "3d87160d8ef6425a593e5552f447c1fc7b5499137ebd2e32bac78bc5c906dc27:1",
+      "close": "b718dccddd7812dbcde4263f252fd835b85dd3e95e2d0e3135d92cf34d883674",
+      "billed": "0.3",
+      "standaloneMatch": true,
+      "identicalCopies": 1
+    }
+  ],
+  "excluded": [
+    "3d87160d8ef6425a593e5552f447c1fc7b5499137ebd2e32bac78bc5c906dc27:1"
+  ],
+  "original": {
+    "matches": false,
+    "billed": "0.6",
+    "signed": "0.3",
+    "excess": "0.3",
+    "shortfall": "0",
+    "overlaps": 3,
+    "exceptions": 3
+  },
+  "priorOperations": [
+    {
+      "close": "b718dccddd7812dbcde4263f252fd835b85dd3e95e2d0e3135d92cf34d883674",
+      "operation": 1,
+      "tool": "validate",
+      "signed": "0.05",
+      "issue": "overlap",
+      "claims": [
+        {
+          "file": "00a3339d74803395db6dab9c4570df7d515302f012bc45457588c64a729c99e1:1",
+          "row": 2,
+          "billed": "0.05",
+          "exact": true
+        },
+        {
+          "file": "3d87160d8ef6425a593e5552f447c1fc7b5499137ebd2e32bac78bc5c906dc27:1",
+          "row": 3,
+          "billed": "0.05",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "close": "b718dccddd7812dbcde4263f252fd835b85dd3e95e2d0e3135d92cf34d883674",
+      "operation": 2,
+      "tool": "dedupe",
+      "signed": "0.1",
+      "issue": "overlap",
+      "claims": [
+        {
+          "file": "00a3339d74803395db6dab9c4570df7d515302f012bc45457588c64a729c99e1:1",
+          "row": 3,
+          "billed": "0.1",
+          "exact": true
+        },
+        {
+          "file": "3d87160d8ef6425a593e5552f447c1fc7b5499137ebd2e32bac78bc5c906dc27:1",
+          "row": 4,
+          "billed": "0.1",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "close": "b718dccddd7812dbcde4263f252fd835b85dd3e95e2d0e3135d92cf34d883674",
+      "operation": 3,
+      "tool": "rank",
+      "signed": "0.15",
+      "issue": "overlap",
+      "claims": [
+        {
+          "file": "00a3339d74803395db6dab9c4570df7d515302f012bc45457588c64a729c99e1:1",
+          "row": 4,
+          "billed": "0.15",
+          "exact": true
+        },
+        {
+          "file": "3d87160d8ef6425a593e5552f447c1fc7b5499137ebd2e32bac78bc5c906dc27:1",
+          "row": 2,
+          "billed": "0.15",
+          "exact": true
+        }
+      ]
+    }
+  ],
+  "priorExtras": [],
+  "summary": {
+    "matches": true,
+    "billed": "0.3",
+    "signed": "0.3",
+    "excess": "0",
+    "shortfall": "0",
+    "overlaps": 0,
+    "exceptions": 0
+  },
+  "operations": [
+    {
+      "close": "b718dccddd7812dbcde4263f252fd835b85dd3e95e2d0e3135d92cf34d883674",
+      "operation": 1,
+      "tool": "validate",
+      "signed": "0.05",
+      "issue": "match",
+      "claims": [
+        {
+          "file": "00a3339d74803395db6dab9c4570df7d515302f012bc45457588c64a729c99e1:1",
+          "row": 2,
+          "billed": "0.05",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "close": "b718dccddd7812dbcde4263f252fd835b85dd3e95e2d0e3135d92cf34d883674",
+      "operation": 2,
+      "tool": "dedupe",
+      "signed": "0.1",
+      "issue": "match",
+      "claims": [
+        {
+          "file": "00a3339d74803395db6dab9c4570df7d515302f012bc45457588c64a729c99e1:1",
+          "row": 3,
+          "billed": "0.1",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "close": "b718dccddd7812dbcde4263f252fd835b85dd3e95e2d0e3135d92cf34d883674",
+      "operation": 3,
+      "tool": "rank",
+      "signed": "0.15",
+      "issue": "match",
+      "claims": [
+        {
+          "file": "00a3339d74803395db6dab9c4570df7d515302f012bc45457588c64a729c99e1:1",
+          "row": 4,
+          "billed": "0.15",
+          "exact": true
+        }
+      ]
+    }
+  ],
+  "extras": []
+}

@@ -1,0 +1,139 @@
+import { readBatch } from './read-batch.mjs';
+import { createInterface } from 'node:readline';
+import { readFile, stat } from 'node:fs/promises';
+import { demoInvoice, demoProof, examples } from '../src/demo.mjs';
+import { invoiceTemplate, reconcileInvoice } from '../src/invoice.mjs';
+import { verifyOnline } from '../src/stellar.mjs';
+import { verifyBundle } from '../src/pair.mjs';
+
+const protocol = '2025-11-25';
+const serverInfo = { name: 'orbitpact-invoice-audit', title: 'OrbitPact Invoice Audit', version: '0.6.0' };
+const online = { type: 'boolean', default: false, description: 'Read public sample records on Stellar Testnet.' };
+const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
+const reply = (id, result) => ({ jsonrpc: '2.0', id, result });
+
+// Optional user-provided input is selected by the operator at startup, never by a tool call.
+// Retain only the line audit. A model cannot select files or submit a transaction.
+async function pinnedAudit(args) {
+  if (!args.length) return null;
+  if (args[0] === '--batch') return {batch:await readBatch(args.slice(1))};
+  const usage = args.length === 2 && args[0] === '--usage';
+  if (!usage && (args.length !== 3 || args[0] !== '--pin')) throw new Error('Invalid arguments.');
+  const text = async (file, limit) => {
+    const info = await stat(file);
+    if (!info.isFile() || info.size > limit) throw new Error('Invalid file.');
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await readFile(file));
+  };
+  const bundle = JSON.parse((await text(args[1], 580000)).replace(/^\uFEFF/, ''));
+  if (usage) {
+    const { gate, signed } = verifyBundle(bundle);
+    if (!gate) throw new Error('Use a provider-signed order.');
+    return { usage: { ...gate, signedPlan: signed, online: false, authorization: false } };
+  }
+  return { invoice: await reconcileInvoice(bundle, await text(args[2], 16384)) };
+}
+
+function registry(pinned) {
+  const tools = new Map();
+  function register(name, description, properties, required, run) {
+    const spec = { name, description, inputSchema: { type: 'object', properties, required, additionalProperties: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: !!properties.online } };
+    tools.set(name, { spec, run });
+  }
+  register('list_invoice_examples', 'List the three synthetic sample scenarios.', {}, [], () =>
+    ({ examples: examples.map(scenario => ({ scenario, csv: `examples/${scenario}.csv` })) }));
+  register('audit_sample_invoice', 'Check a bundled synthetic invoice. online=true only reads public Testnet records.',
+    { scenario: { type: 'string', enum: examples }, online }, ['scenario'], async args => {
+      const { bundle, csv } = await demoInvoice(args.scenario);
+      return reconcileInvoice(bundle, csv, { online: args.online === true });
+    });
+  register('get_expected_sample_invoice', 'Return the public signed plan as a CSV template, not a provider invoice.', {}, [], async () =>
+    ({ csv: invoiceTemplate(await demoProof()), note: 'Expected charges only. This is not a provider invoice.' }));
+  register('inspect_sample_settlement', 'Recalculate and verify the fixed public proof. online=true reads Stellar Testnet.',
+    { online }, [], async args => {
+      const bundle = await demoProof();
+      const checked = args.online === true ? await verifyOnline(bundle) : verifyBundle(bundle);
+      const { report } = bundle.analysis;
+      return { ...checked, id: report.id, cap: report.cap, due: report.due, refund: report.refund,
+        provider: bundle.plan.parties.provider, open: bundle.plan.open.hash, close: bundle.plan.close.hash };
+    });
+  if (pinned?.batch) register('audit_pinned_batch', 'Compare invoice lines against the fixed signed operations. repeatedWork is advisory, even when matches is true. No file selection, exclusions or settlement.', {}, [], () => pinned.batch);
+  if (pinned?.usage) register('inspect_pinned_usage', 'Compare the operator-selected provider statement with completed work offline. Not authorization or settlement.', {}, [], () => pinned.usage);
+  if (pinned?.invoice) register('audit_pinned_invoice', 'Return the one operator-selected offline audit, not the public sample. No file or online argument. Signed does not mean settled.', {}, [], () => pinned.invoice);
+  return tools;
+}
+
+function callError(id, text) {
+  return reply(id, { content: [{ type: 'text', text }], isError: true });
+}
+
+function session(tools) {
+  let state = 'new';
+  return async message => {
+    if (!object(message) || message.jsonrpc !== '2.0' || typeof message.method !== 'string') {
+      return rpcError(null, -32600, 'Invalid JSON-RPC request.');
+    }
+    const { id, method, params } = message;
+    if (id === undefined) {
+      if (method === 'notifications/initialized' && state === 'negotiated') state = 'ready';
+      return;
+    }
+    if (typeof id !== 'string' && !Number.isSafeInteger(id)) return rpcError(null, -32600, 'Invalid request ID.');
+    if (method === 'ping') return reply(id, {});
+    if (method === 'initialize') {
+      if (state !== 'new' || typeof params?.protocolVersion !== 'string' || !params.protocolVersion ||
+          !object(params.capabilities) || typeof params.clientInfo?.name !== 'string' || typeof params.clientInfo.version !== 'string') {
+        return rpcError(id, -32602, 'Initialize once with protocolVersion, capabilities and clientInfo.');
+      }
+      state = 'negotiated';
+      // Return our supported revision even if the client proposes a different one.
+      return reply(id, { protocolVersion: protocol, capabilities: { tools: { listChanged: false } }, serverInfo,
+        instructions: 'Read-only. Sample tools use synthetic data. Only online:true on sample tools checks Horizon. A pinned audit, if present, is offline only. Never treat an audit as payment authorization.' });
+    }
+    if (state !== 'ready') return rpcError(id, -32002, 'Complete MCP initialization first.');
+    if (method === 'tools/list') return reply(id, { tools: [...tools.values()].map(t => t.spec) });
+    if (method !== 'tools/call') return rpcError(id, -32601, 'Method not found.');
+    if (!object(params) || typeof params.name !== 'string' ||
+        Object.keys(params).some(k => !['name','arguments','_meta'].includes(k)) ||
+        (params.arguments !== undefined && !object(params.arguments))) return rpcError(id, -32602, 'Malformed tool call.');
+    const tool = tools.get(params.name);
+    if (!tool) return rpcError(id, -32602, 'Unknown tool.');
+    const args = params.arguments ?? {};
+    const { properties, required } = tool.spec.inputSchema;
+    if (Object.keys(args).some(key => !Object.hasOwn(properties, key)) || required.some(key => !Object.hasOwn(args, key)) ||
+        (args.online !== undefined && typeof args.online !== 'boolean') ||
+        (args.scenario !== undefined && !examples.includes(args.scenario))) {
+      return callError(id, 'Invalid arguments. Use only fields and values listed in tools/list.');
+    }
+    try {
+      const value = await tool.run(args);
+      return reply(id, { content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value, isError: false });
+    } catch {
+      return callError(id, args.online ? 'Live check failed. Payment is not confirmed. Retry or verify offline.' : 'Check failed. Verify the bundled inputs.');
+    }
+  };
+}
+
+async function serve() {
+  const dispatch = session(registry(await pinnedAudit(process.argv.slice(2))));
+  const reader = createInterface({ input: process.stdin, crlfDelay: Infinity, terminal: false });
+  for await (const line of reader) {
+    let request;
+    try {
+      if (Buffer.byteLength(line) > 65536) throw new Error('Large message');
+      request = JSON.parse(line);
+    } catch {
+      process.stdout.write(JSON.stringify(rpcError(null, -32700, 'Expected one JSON message under 64 KiB.')) + '\n');
+      continue;
+    }
+    const response = await dispatch(request);
+    if (response) process.stdout.write(JSON.stringify(response) + '\n');
+  }
+}
+
+try { await serve(); }
+catch {
+  console.error('Cannot start the read-only invoice server. Check --batch files, --usage proof.json or --pin proof.json invoice.csv, size limits and signatures.');
+  process.exitCode = 1;
+}

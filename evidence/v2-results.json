@@ -1,0 +1,29 @@
+{
+  "network": "Stellar Testnet",
+  "capturedAt": "2026-12-20T08:50:35.925Z",
+  "head": 6346595,
+  "records": {
+    "open": {
+      "successful": true,
+      "hash": "1276e17a9f662e599a7324d7e712c69603da9a2d607dae0693c35716f1d8d485",
+      "source_account": "GB5MMKHGYAXXAUWERJHCPNDOU3MVXAQR3F4YJRFXTAH26CRK3NXIPB4E",
+      "fee_charged": "500",
+      "result_xdr": "AAAAAAAAAfQAAAAAAAAABQAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAARAAAAAAAAAAAAAAAFAAAAAAAAAAA=",
+      "ledger": 6346585,
+      "created_at": "2026-12-20T08:49:41Z",
+      "memo_type": "hash",
+      "memo": "SLVcpyVIlhDCBExbUlrpSHdcO0mTzqgSNHb1vl8lbdM="
+    },
+    "close": {
+      "successful": true,
+      "hash": "4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6",
+      "source_account": "GB5MMKHGYAXXAUWERJHCPNDOU3MVXAQR3F4YJRFXTAH26CRK3NXIPB4E",
+      "fee_charged": "500",
+      "result_xdr": "AAAAAAAAAfQAAAAAAAAABQAAAAAAAAABAAAAAAAAAAAAAAABAAAAAAAAAAAAAAABAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAA==",
+      "ledger": 6346586,
+      "created_at": "2026-12-20T08:49:46Z",
+      "memo_type": "hash",
+      "memo": "SLVcpyVIlhDCBExbUlrpSHdcO0mTzqgSNHb1vl8lbdM="
+    }
+  }
+}

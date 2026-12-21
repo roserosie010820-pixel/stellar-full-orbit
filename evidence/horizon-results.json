@@ -1,0 +1,25 @@
+{
+  "network": "Stellar Testnet",
+  "capturedAt": "2026-12-20T06:36:53.583Z",
+  "head": 6344991,
+  "records": {
+    "open": {
+      "successful": true,
+      "hash": "772adb03d9b7a11e1cf115d02f4662b6b6ba04380d2b2a1f39603237aad50850",
+      "source_account": "GDB7SJCEDEWJ5CUU74Q7DYS5Y5X3GMR4PNLELKOOLNE5FF2OHWRNZVIE",
+      "fee_charged": "500",
+      "result_xdr": "AAAAAAAAAfQAAAAAAAAABQAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAARAAAAAAAAAAAAAAAFAAAAAAAAAAA=",
+      "ledger": 6343156,
+      "created_at": "2026-12-20T04:03:56Z"
+    },
+    "close": {
+      "successful": true,
+      "hash": "b718dccddd7812dbcde4263f252fd835b85dd3e95e2d0e3135d92cf34d883674",
+      "source_account": "GDB7SJCEDEWJ5CUU74Q7DYS5Y5X3GMR4PNLELKOOLNE5FF2OHWRNZVIE",
+      "fee_charged": "500",
+      "result_xdr": "AAAAAAAAAfQAAAAAAAAABQAAAAAAAAABAAAAAAAAAAAAAAABAAAAAAAAAAAAAAABAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAA==",
+      "ledger": 6343157,
+      "created_at": "2026-12-20T04:04:01Z"
+    }
+  }
+}

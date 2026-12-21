@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OrbitPact — Settlement receipt</title>
+  <link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/ui.css"><link rel="stylesheet" href="/invoice.css"><link rel="stylesheet" href="/batch.css"><link rel="stylesheet" href="/receipt.css"><script type="module" src="/ui.js"></script>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 1 9M12 7v5l3 2"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2c2 2 5 3 9 4v5q0 7-9 11-9-4-9-11V6q6-1 9-4Z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 15V3l-5 5m5-5 5 5"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12l-5-5m5 5 5-5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="wallet" viewBox="0 0 24 24"><path d="M3 7V6q0-2 2-2h13M3 7h16q2 0 2 2v9q0 2-2 2H5q-2 0-2-2Z"/><path d="M21 11h-5a2 2 0 0 0 0 4h5"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5ZM14 3v6h5M9 13h6m-6 4h5"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16a2 2 0 0 1-2-2V5q0-2 2-2h9q2 0 2 2"/></symbol>
+  </svg>
+  <header><div class="shell top">
+    <a href="/" class="brand"><img src="/logo.svg" width="36" alt="">OrbitPact</a>
+    <nav aria-label="Workspace">
+      <button id="receipt-tab" class="current"><svg><use href="#wallet"/></svg>Receipt</button>
+      <button id="review-tab"><svg><use href="#grid"/></svg>Review</button>
+      <button id="invoice-tab"><svg><use href="#file"/></svg>Invoices</button>
+      <button id="batch-tab"><svg><use href="#copy"/></svg>Batch</button>
+      <button id="history-tab"><svg><use href="#clock"/></svg>History</button>
+      <button id="verify-tab"><svg><use href="#shield"/></svg>Verify</button>
+    </nav>
+    <div class="right"><span class="net" title="Target network, not a live connectivity indicator"><svg><use href="#shield"/></svg>Stellar Testnet</span><button class="primary" id="new"><svg><use href="#plus"/></svg>New review</button></div>
+  </div></header>
+  <main class="shell">
+    <section id="receipt-view" aria-label="Signed correction and Stellar settlement">Preparing receipt…</section>
+    <div id="review-view" hidden>
+    <section class="hero">
+      <img src="/cargo.svg" alt="">
+      <div class="overline"><span></span>Procurement workspace</div>
+      <h1>Quote review</h1>
+      <p>Compare bids. Check tool bills against Stellar receipts.</p>
+      <div class="hero-actions"><button class="accent" id="import"><svg><use href="#upload"/></svg>Import quotes</button><button class="ghost" id="try-invoice"><svg><use href="#shield"/></svg>Audit sample bill</button></div>
+    </section>
+    <section id="summary" aria-live="polite">Preparing a local example…</section>
+    <section id="meter" class="card" aria-label="Provider usage and payment check" hidden></section>
+    <div class="layout"><section id="report" class="card"></section><aside id="budget" class="card"></aside></div>
+    <section id="proof"></section>
+    </div>
+    <section id="invoice-view" aria-label="Invoice reconciliation" hidden>Preparing invoice check…</section>
+    <section id="batch-view" aria-label="Batch reconciliation" hidden></section>
+    <footer><span>OrbitPact &nbsp; / &nbsp; Local workspace</span><button id="template"><svg><use href="#down"/></svg>Sample quotes CSV</button><span>USD quotes · Test XLM service fees · No mainnet funds</span></footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="title"><div class="dialog-head"><h2 id="title"></h2><button id="dismiss" aria-label="Close dialog"><svg><use href="#close"/></svg></button></div><div id="content"></div><p class="error" id="error" role="alert" hidden></p></dialog>
+  <div id="toast" role="status" hidden></div>
+</body></html>
