@@ -1,7 +1,7 @@
 import { Networks, TransactionBuilder } from '@stellar/stellar-sdk';
 import { formatXlm, parseXlm } from './accounting.mjs';
 import { verifyBundle } from './pair.mjs';
-import { testnet, verifyOnline } from './stellar.mjs';
+import { testnet, readHistory } from './stellar.mjs';
 
 // The operation ordinal belongs to the signed transaction. The much longer
 // operation ID is a Horizon index, not a signed field. Keep it as a string.
@@ -34,8 +34,8 @@ export function mapOperations(bundle, records) {
 // No read until local verification has passed. This never updates the offline
 // batch export, which must be reproducible without live network responses.
 export async function traceOperations(bundle, net = testnet) {
-  const {receipts} = await verifyOnline(bundle,net);
+  const {receipts,online,history,balanceStatus} = await readHistory(bundle,net);
   const close = bundle.plan.close.hash;
   const operations = mapOperations(bundle, await net.operations(close));
-  return {online:true,close,ledger:receipts.close.ledger,operations,checkedAt:new Date().toISOString()};
+  return {online,history,balanceStatus,close,ledger:receipts.close.ledger,operations,checkedAt:new Date().toISOString()};
 }

@@ -1,3 +1,4 @@
+import manifest from '../package.json' with {type:'json'};
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { once } from 'node:events';
@@ -27,7 +28,7 @@ export function client(args = [], timeoutMs = 15000) {
     } finally { clearTimeout(timer); }
   }
   async function init(version = '2025-11-25') {
-    const response = await request('initialize', { protocolVersion: version, capabilities:{}, clientInfo:{name:'OrbitPact-QA',version:'0.7.0'} });
+    const response = await request('initialize', { protocolVersion: version, capabilities:{}, clientInfo:{name:'OrbitPact-QA',version:manifest.version} });
     if (response.result?.protocolVersion !== '2025-11-25' || !response.result?.capabilities.tools) throw new Error('MCP negotiation failed.');
     send({ jsonrpc:'2.0', method:'notifications/initialized' });
     return response.result;

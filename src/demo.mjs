@@ -18,6 +18,8 @@ export const batchExamples = new Map([
   ['partial', ['corrected', 'ranking']],
   ['split', ['checks', 'ranking']],
   ['repeat', ['v2-corrected', 'v2-reissued']],
+  ['first', ['v2-corrected']],
+  ['later', ['v2-reissued']],
   ['separate', ['corrected', 'v2-corrected']],
 ]);
 
@@ -25,7 +27,7 @@ export async function demoBatch(name) {
   const files = batchExamples.get(name);
   if (!files) throw new Error('Choose a bundled batch example.');
   const invoices = await Promise.all(files.map(id => readFile(new URL(`../examples/${id}.csv`, import.meta.url), 'utf8')));
-  const proofs = name === 'repeat' ? [await correctedProof()] : [await demoProof()];
+  const proofs = files[0].startsWith('v2-') ? [await correctedProof()] : [await demoProof()];
   if (name === 'separate') proofs.push(await correctedProof());
   return {proofs, invoices, names:files.map(f => `${f}.csv`)};
 }

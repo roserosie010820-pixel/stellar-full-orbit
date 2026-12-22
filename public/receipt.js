@@ -1,4 +1,4 @@
-import { $, icon, safe, xlm, short, link, api, run, saveFile } from './common.js';
+import { accountNote, $, icon, safe, xlm, short, link, api, run, saveFile } from './common.js';
 
 // Loading a receipt is read-only. A separate explicit action starts a local job.
 // Re-entering resets online confirmation.
@@ -109,7 +109,7 @@ function render(replay) {
       </aside>
     </div>
     <section class="receipt-next" aria-labelledby="receipt-next-title"><div><span class="receipt-section-kicker">Next check</span><h2 id="receipt-next-title">Could two invoices claim the same work?</h2><p>Compare two payout claims against distinct settlement proofs. A repeated payment and a repeated result need different reviews.</p></div>
-      <button class="primary" id="receipt-batch">Compare bills ${icon('arrow')}</button></section>
+      <button class="primary" id="receipt-batch">Review two periods ${icon('arrow')}</button></section>
     <p class="receipt-limit">This archive uses synthetic quotes and billing errors. Its Stellar transactions are public Testnet records. A signature and payment record do not prove service quality; checking only reads Horizon and cannot move funds.</p>`;
   inspectStep(0);
   for (const el of root.querySelectorAll('[data-step]')) el.onclick = () => inspectStep(Number(el.dataset.step));
@@ -127,11 +127,11 @@ async function check() {
   try {
     const live = await api('receipt/live');
     if (ticket !== visit) return;
-    if (!live.online || live.close !== data.bundle.plan.close.hash || live.operations.length !== data.operations.length) {
+    if (!live.history || live.close !== data.bundle.plan.close.hash || live.operations.length !== data.operations.length) {
       throw new Error('Unexpected settlement.');
     }
-    note.className = 'confirmed';
-    note.textContent = `Confirmed on Testnet · 2 transactions, ${live.operations.length} operations · ${new Date(live.checkedAt).toLocaleString('en-US')}`;
+    note.className = live.online ? 'confirmed' : 'unavailable';
+    note.textContent = `Testnet history · 2 transactions, ${live.operations.length} operations verified. ${accountNote(live.balanceStatus)} · ${new Date(live.checkedAt).toLocaleString('en-US')}`;
   } catch {
     if (ticket !== visit) return;
     note.className = 'unavailable';

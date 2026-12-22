@@ -67,3 +67,27 @@ Pass multiple proofs and invoices as individual arguments. `--exclude <full file
 | Shared signed operation | 22 | 0 | 0 | 6 |
 
 This experiment measures operation overlap, not repeated-work advisories. These are deliberately small synthetic cases within one known tariff, not a real-world detection rate or a comparison with commercial products. A spreadsheet that already has reliable operation keys could implement the same join. OrbitPact supplies the verified mapping, event checks, review and replay. [Oracle's multi-field checks](https://docs.oracle.com/en/cloud/saas/financials/25d/fappp/how-can-i-find-duplicate-invoices-without-considering-the.html) and [invoice audit report](https://docs.oracle.com/en/cloud/saas/financials/25d/ocuar/payables-invoice-audit-listing.html) document the broader workflow, not demand for this product. This approach is a poor fit for teams without buyer proofs, itemized deterministic usage or operation-level billing.
+
+
+## Local cross-period register
+
+This is separate from a one-batch review and from browser **order History**. A human explicitly records complete, fully matched fee references. Viewing, exporting, importing, tracing or reading Horizon does not write. An invoice can claim matched *whole* steps now while leaving other signed steps unclaimed; partial amounts for one step do not combine. Disputed lines or exclusions must be resolved before recording.
+
+**Two-period sample:** Receipt → **Review two periods** → `first` → **Record 3 fees → Confirm local record → Open next bill**. The reordered second sample is independently exact, but points at the same three paid operations. Three overlaps; `0.30 XLM` signed value counted once. The second record is refused. This is synthetic local input over old Testnet evidence, not an assertion that a real customer billed twice.
+
+- Collision identity: Stellar Testnet + settlement close hash + 1-based paid operation. The match surfaces every current file/row/price and the prior review. It counts each *shared signed operation* once—never sums repeat invoices. This is not an amount lost, claimed or transferred.
+- Confirmation re-runs proofs, CSVs and exclusions against the live register head; stale tabs fail. Restart replays the local sequence. Damaged data is an error, not an empty register.
+- Reversal is an append-only reference to its record; it is not a refund. A JSON snapshot omits source CSVs, quotes, amounts, signer addresses, envelopes and account identities. Keep source files separately.
+- Hash chaining detects inconsistent accidental changes. No key signs it: a person controlling local files can rewrite it. It is neither Stellar data nor a synced, shared or tamper-proof ledger. Copies can be indistinguishable. Do not feed merchant-facing decisions on this basis alone.
+
+**Replay a collision.** Export both `review-*.json` and `claims-*.json`; keep the buyer-owned proof and CSV:
+
+```sh
+node scripts/register.mjs --check review.json claims.json evidence/15b679ad-09ad-4890-99c6-a74d506dddbb.json examples/v2-reissued.csv
+```
+
+Exit `2`: valid inputs, registered conflict; `0`: no conflicts and exact whole claims; `1`: invalid file/proof/register. The read-only CLI never updates the register or queries Horizon.
+
+### Optional read-only MCP view
+
+A reviewer may select a snapshot + proof + invoice at process launch. That session exposes `check_pinned_claims({})` only. It returns current overlap references and signed-value subtotal; no register writes, runtime path selection, other history, live data or authority. Hosts can forward MCP output to an LLM. Pin only material permitted for that host. This single-process pin is a local inspection aid, not a standalone MCP client or background agent. See [launch details](mcp.md#pin-a-cross-period-register-check).

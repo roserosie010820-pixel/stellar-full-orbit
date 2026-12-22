@@ -1,4 +1,4 @@
-import { $, icon, safe, xlm, short, link, modal, toast, show, error, api, saveFile, run } from './common.js';
+import { accountNote, $, icon, safe, xlm, short, link, modal, toast, show, error, api, saveFile, run } from './common.js';
 import { receiptView } from './receipt.js';
 import { batches } from './batch.js';
 import { invoices } from './invoice.js';
@@ -50,7 +50,7 @@ function render(bundle, sample = false) {
   $('exercise').hidden = !guided;
   if (guided) {
     const step = !held ? 3 : bundle.proposal ? 2 : 1;
-    $('exercise').innerHTML = `<div><span>LOCAL EXERCISE &nbsp; / &nbsp; SYNTHETIC</span>
+    $('exercise').innerHTML = `<div><span>LOCAL EXERCISE &nbsp; / &nbsp; TEST BILL</span>
       <h1>${['Would you pay this bill?', 'Check the revised charges', 'Corrected, not paid'][step-1]}</h1></div>
       <ol aria-label="Dispute progress">${['Hold','Review','Accept'].map((text,i) =>
         `<li ${i+1===step?'aria-current="step"':''}><span>${i+1<step ? icon('check') : i+1}</span>${text}</li>`).join('')}</ol>`;
@@ -131,6 +131,13 @@ async function runSample(scenario, button) {
   }
 }
 invoices.onHold(() => runSample('offset', $('try-hold')));
+invoices.onBatch(async data => {
+  await batches.fromInvoice(data);
+  if ($('invoice-view').hidden || modal.open) return;
+  view('batch');
+  window.scrollTo(0,0);
+  $('claims-history').focus({preventScroll:true});
+});
 
 function edit(csv = '', cap = '0.4', focusCap = false) {
   show('New quote review', `<p>One item with equal quantities in USD. One quote per supplier, up to 200 rows. Prices exclude tax.</p>
@@ -143,9 +150,9 @@ function edit(csv = '', cap = '0.4', focusCap = false) {
     <p>Format 0.05, duplicates 0.10, comparison 0.15, freight stress 0.25. Stops before exceeding the cap.</p>
     <div class="fields"><label for="provider-mode">Local tool billing</label></div>
     <p id="meter-help">The tool signs its charges. Choose a test error to see a hold before payment.</p>
-    <select id="provider-mode" aria-describedby="meter-help"><option value="clean">Actual usage</option><option value="offset">Test: same total, wrong lines</option><option value="retry">Test: duplicate after retry</option></select>
+    <select id="provider-mode" aria-describedby="meter-help"><option value="clean">Actual usage</option><option value="exchange">Two-turn dispute · same total, wrong lines</option><option value="offset">Test: both bills supplied together</option><option value="retry">Test: duplicate after retry</option></select>
     <button id="analyze" class="primary wide">Run review ${icon('arrow')}</button>
-    <p class="caption">Saved locally. No funds move until you approve.</p>`);
+    <p class="caption" id="order-scope">Saved locally. No payment on this screen.</p>`);
   $('csv').value = csv;
   $('cap').value = cap;
   if (focusCap) $('cap').select();
@@ -158,18 +165,26 @@ function edit(csv = '', cap = '0.4', focusCap = false) {
       $('error').hidden = true;
     } catch { error(new Error('Use UTF-8 CSV.')); }
   };
+  $('provider-mode').onchange = () => {
+    const twoTurn = $('provider-mode').value === 'exchange';
+    $('analyze').textContent = twoTurn ? 'Start unpaid dispute' : 'Run review';
+    $('order-scope').textContent = twoTurn ? 'Minimum 0.15 XLM. Synthetic billing error. Saved locally. Never payable.' : 'Saved locally. No payment on this screen.';
+  };
   run('load-example', () => { $('csv').value = example.analysis.report.csv; });
   for (const button of document.querySelectorAll('[data-cap]')) button.onclick = () => { $('cap').value = button.dataset.cap; };
   run('analyze', async () => {
     const button = $('analyze');
     button.disabled = true;
     try {
-      const result = await api('runs', { csv: $('csv').value, cap: $('cap').value, scenario: $('provider-mode').value });
+      const input = {csv:$('csv').value,cap:$('cap').value};
+      const scenario = $('provider-mode').value;
+      const result = scenario === 'exchange' ? await api('disputes',input) : await api('runs',{...input,scenario});
       if (!button.isConnected || !modal.open) return;
       render(result);
       view('review');
       modal.close();
-      $('summary').scrollIntoView({ block: 'nearest' });
+      if (scenario === 'exchange') focusReview();
+      else $('summary').scrollIntoView({ block: 'nearest' });
     } finally { button.disabled = false; }
   });
 }
@@ -278,16 +293,17 @@ function verify(bundle, online = false) {
     try {
       const result = await api('verify', { bundle: input, online });
       if (ticket !== revision || !box.isConnected) return;
-      if (result.online && current?.receipts && proofKey(current) === proofKey(input)) {
-        checkedLive.add(proofKey(current));
+      if (online && current?.receipts && proofKey(current) === proofKey(input)) {
+        if (result.online) checkedLive.add(proofKey(current));
+        else checkedLive.delete(proofKey(current));
         render(current, isSample);
       }
       const r = input.analysis.report;
       const gate = result.gate;
-      box.innerHTML = `<div class="verdict ${gate && !gate.matches?'error':''}"><b>${result.online?'Both transactions confirmed':'Recalculation passed'}</b>
+      box.innerHTML = `<div class="verdict ${(gate && !gate.matches) || (result.history && !result.online)?'error':''}"><b>${result.history?'Both transactions confirmed':'Recalculation passed'}</b>
         ${gate ? `<p>Provider signature valid · ${gate.eventCount} completed · ${gate.matches ? 'charges match' : 'payment on hold'}. Bill v${gate.revision}.</p><p class="digest-line">${safe(gate.provider)}</p>` : ''}
         <p>${safe(r.outputs.rank?.leader || 'No single winner')} · ${xlm(r.due)} XLM due · ${xlm(r.refund)} unused</p>
-        <p>${result.signed?'Transaction signatures and operation order match.':gate?'No buyer payment signed.':'Unsigned local report. Originals are not authenticated.'} ${result.online?`Ledgers ${result.receipts.open.ledger} and ${result.receipts.close.ledger}.`:'Ledger inclusion and fees not checked.'}</p>
+        <p>${result.signed?'Transaction signatures and operation order match.':gate?'No buyer payment signed.':'Unsigned local report. Originals are not authenticated.'} ${result.history?`Ledgers ${result.receipts.open.ledger} and ${result.receipts.close.ledger}. ${accountNote(result.balanceStatus)}`:'Ledger inclusion and fees not checked.'}</p>
         ${result.signed ? `<div class="tx-links">Fund ${link(input.plan.open)} · Settle ${link(input.plan.close)}</div>` : ''}</div>`;
     } catch (e) {
       if (ticket !== revision || !box.isConnected) return;
@@ -312,9 +328,9 @@ function showReceipt() {
   view('receipt');
   return receiptView.open(async () => {
     view('batch');
-    await batches.open('repeat');
+    await batches.open('first');
     window.scrollTo(0,0);
-    $('batch-view').querySelector('[data-batch=repeat]')?.focus({preventScroll:true});
+    $('batch-view').querySelector('[data-batch=first]')?.focus({preventScroll:true});
   }, bundle => invoices.upload(bundle, () => view('invoice')), button => runSample('dispute', button));
 }
 run('receipt-tab', showReceipt);

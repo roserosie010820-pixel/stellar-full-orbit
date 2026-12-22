@@ -14,10 +14,12 @@ export async function compareRules() {
   const subsets = [];
   for (let mask=1; mask<8; mask++) {
     const rows = lines.filter((row,i) => mask & (1<<i));
-    subsets.push({mask, close:rows[0].split(',')[0], text:[header,...rows].join('\n')+'\n',
+    // No proof or trusted key is given to the spreadsheet-style rule.
+    const columns = rows.map(row => row.split(',').slice(0,3).join(','));
+    subsets.push({mask, columns, close:rows[0].split(',')[0], text:[header,...rows].join('\n')+'\n',
       total:rows.reduce((n,row) => n + parseXlm(row.split(',')[3]),0n)});
   }
-  const rules = Object.fromEntries(['identical_bytes','same_close','total_above_signed','operation_overlap'].map(name =>
+  const rules = Object.fromEntries(['identical_bytes','same_close','total_above_signed','total_differs','group_csv_fields','operation_overlap'].map(name =>
     [name,{flaggedOverlap:0, missedOverlap:0, falseAlarm:0, correctlyClear:0}]));
   const cases = [];
   const signed = parseXlm(bundle.analysis.report.due);
@@ -26,7 +28,9 @@ export async function compareRules() {
     const expected = (first.mask & second.mask) !== 0;
     const report = auditBatch({proofs:[bundle],invoices:[first.text,second.text]});
     const flags = {identical_bytes:first.text === second.text, same_close:first.close === second.close,
-      total_above_signed:first.total+second.total > signed, operation_overlap:report.summary.overlaps > 0};
+      total_above_signed:first.total+second.total > signed, total_differs:first.total+second.total !== signed,
+      group_csv_fields:first.columns.some(k => second.columns.includes(k)),
+      operation_overlap:report.summary.overlaps > 0};
     for (const [name,flag] of Object.entries(flags)) {
       const column = expected ? (flag?'flaggedOverlap':'missedOverlap') : (flag?'falseAlarm':'correctlyClear');
       rules[name][column]++;

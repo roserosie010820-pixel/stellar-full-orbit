@@ -1,3 +1,6 @@
+import manifest from '../package.json' with {type:'json'};
+import { compareRegister } from '../src/register.mjs';
+import { readJson } from '../src/usage.mjs';
 import { readBatch } from './read-batch.mjs';
 import { createInterface } from 'node:readline';
 import { readFile, stat } from 'node:fs/promises';
@@ -7,7 +10,7 @@ import { verifyOnline } from '../src/stellar.mjs';
 import { verifyBundle } from '../src/pair.mjs';
 
 const protocol = '2025-11-25';
-const serverInfo = { name: 'orbitpact-invoice-audit', title: 'OrbitPact Invoice Audit', version: '0.7.0' };
+const serverInfo = { name: 'orbitpact-invoice-audit', title: 'OrbitPact Invoice Audit', version: manifest.version };
 const online = { type: 'boolean', default: false, description: 'Read public sample records on Stellar Testnet.' };
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
@@ -17,6 +20,13 @@ const reply = (id, result) => ({ jsonrpc: '2.0', id, result });
 // Retain only the line audit. A model cannot select files or submit a transaction.
 async function pinnedAudit(args) {
   if (!args.length) return null;
+  if (args[0] === '--register') {
+    const snapshot = await readJson(args[1],1500000);
+    const report = await readBatch(args.slice(2));
+    // Only conflicting references, never the whole register or a write API.
+    const {head,reviewId,conflicts,sharedSignedXlm,exact,remaining} = compareRegister(snapshot,report);
+    return {prior:{head,reviewId,conflicts,sharedSignedXlm,exact,remaining,online:false,authorization:false}};
+  }
   if (args[0] === '--batch') return {batch:await readBatch(args.slice(1))};
   const usage = args.length === 2 && args[0] === '--usage';
   if (!usage && (args.length !== 3 || args[0] !== '--pin')) throw new Error('Invalid arguments.');
@@ -58,6 +68,7 @@ function registry(pinned) {
       return { ...checked, id: report.id, cap: report.cap, due: report.due, refund: report.refund,
         provider: bundle.plan.parties.provider, open: bundle.plan.open.hash, close: bundle.plan.close.hash };
     });
+  if (pinned?.prior) register('check_pinned_claims', 'Compare a fixed invoice batch to a local register snapshot. Shared amounts count signed operations once. No approval, live status, file selection or register writes.', {}, [], () => pinned.prior);
   if (pinned?.batch) register('audit_pinned_batch', 'Compare invoice lines against the fixed signed operations. repeatedWork is advisory, even when matches is true. No file selection, exclusions or settlement.', {}, [], () => pinned.batch);
   if (pinned?.usage) register('inspect_pinned_usage', 'Compare the operator-selected provider statement with completed work offline. Not authorization or settlement.', {}, [], () => pinned.usage);
   if (pinned?.invoice) register('audit_pinned_invoice', 'Return the one operator-selected offline audit, not the public sample. No file or online argument. Signed does not mean settled.', {}, [], () => pinned.invoice);
@@ -134,6 +145,6 @@ async function serve() {
 
 try { await serve(); }
 catch {
-  console.error('Cannot start the read-only invoice server. Check --batch files, --usage proof.json or --pin proof.json invoice.csv, size limits and signatures.');
+  console.error('Cannot start the read-only invoice server. Check --register snapshot.json files, --batch files, --usage proof.json or --pin proof.json invoice.csv, size limits and signatures.');
   process.exitCode = 1;
 }

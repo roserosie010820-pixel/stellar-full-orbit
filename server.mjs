@@ -3,13 +3,14 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { workspace, createBundle } from './src/workspace.mjs';
 import { sample, validId } from './src/quotes.mjs';
-import { NetworkError, verifyOnline } from './src/stellar.mjs';
+import { NetworkError, readHistory } from './src/stellar.mjs';
 import { verifyBundle } from './src/pair.mjs';
 
 import { disputeNote } from './src/dispute.mjs';
 import { correctedAnalysis, inspectAnalysis } from './src/meter.mjs';
 import { demoReceipt, confirmReceipt } from './src/receipt.mjs';
 import { traceOperations } from './src/operations.mjs';
+import { compareRegister } from './src/register.mjs';
 import { auditBatch, batchCsv } from './src/batch.mjs';
 import { demoProof, demoInvoice, demoBatch } from './src/demo.mjs';
 import { auditUsage } from './src/usage.mjs';
@@ -18,6 +19,8 @@ import { invoiceTemplate, reconcileInvoice } from './src/invoice.mjs';
 const assets = new Map([
   ['/', ['index.html', 'text/html']], ['/ui.css', ['ui.css', 'text/css']],
   ['/ui.js', ['ui.js', 'text/javascript']], ['/cargo.svg', ['cargo.svg', 'image/svg+xml']],
+  ['/columns.js', ['columns.js', 'text/javascript']],
+  ['/register.js', ['register.js', 'text/javascript']],
   ['/batch.js', ['batch.js', 'text/javascript']], ['/batch.css', ['batch.css', 'text/css']],
   ['/receipt.js', ['receipt.js', 'text/javascript']], ['/receipt.css', ['receipt.css', 'text/css']],
   ['/logo.svg', ['logo.svg', 'image/svg+xml']],
@@ -74,6 +77,7 @@ export function createServer(store = workspace(), { allowTestnet = false } = {})
           return send(200, await readFile(new URL(`./public/${filename}`, import.meta.url)), type);
         }
         if (pathname === '/api/mode') return send(200, {settlement:allowTestnet === true});
+        if (pathname === '/api/register') return send(200, await store.register.read());
         if (pathname === '/api/runs') return send(200, await store.list());
         if (pathname === '/api/sample') return send(200, createBundle(sample, '0.40'));
         if (pathname.startsWith('/api/demo-batch/')) return send(200, await demoBatch(pathname.slice('/api/demo-batch/'.length)));
@@ -87,18 +91,27 @@ export function createServer(store = workspace(), { allowTestnet = false } = {})
         if (pathname.startsWith('/api/runs/') && validId(id)) return send(200, present(await store.get(id)));
       }
       if (req.method === 'POST') {
+        if (pathname === '/api/register') {
+          const request = await body(req,2000000);
+          const allowed = request.action === 'record'
+            ? ['action','head','reviewId','proofs','invoices','excluded'] : ['action','head','target'];
+          if (Object.keys(request).some(k => !allowed.includes(k))) throw new Error('Unexpected register input.');
+          return send(200,await store.register.change(request));
+        }
         if (pathname === '/api/batch') {
           const input = await body(req, 2000000);
           if (Object.keys(input).some(k => !['proofs','invoices','excluded','replay'].includes(k))) {
             throw new Error('Batch review only accepts proof and invoice inputs, exclusions or a replay.');
           }
           const report = auditBatch(input);
-          return send(200, {report, csv:batchCsv(report)});
+          // Keep the reproducible offline export separate from mutable local state.
+          const register = compareRegister(await store.register.read(),report);
+          return send(200, {report, csv:batchCsv(report), register});
         }
         const data = await body(req);
         if (pathname === '/api/trace') return send(200, await traceOperations(data.bundle));
         if (pathname === '/api/runs') return send(201, present(await store.create(data.csv, data.cap, data.sampleId, data.scenario)));
-        if (pathname === '/api/disputes') return send(201, present(await store.startDispute()));
+        if (pathname === '/api/disputes') return send(201, present(await store.startDispute(data)));
         if (pathname === '/api/request-correction') return send(200, present(await store.requestCorrection(data.id, data.fingerprint)));
         if (pathname === '/api/correct') return send(200, present(await store.correct(data.id, data.fingerprint, data.proposal)));
         if (pathname === '/api/settle') {
@@ -110,11 +123,11 @@ export function createServer(store = workspace(), { allowTestnet = false } = {})
         }
         if (pathname === '/api/invoice-template') return send(200, { csv: invoiceTemplate(data.bundle) });
         if (pathname === '/api/invoice') {
-          const audit = await reconcileInvoice(data.bundle, data.csv, { online: data.online === true });
+          const audit = await reconcileInvoice(data.bundle, data.csv, { online: data.online === true, separateSnapshot:true });
           return send(200, audit);
         }
         if (pathname === '/api/verify') {
-          const result = data.online === true ? await verifyOnline(data.bundle) : verifyBundle(data.bundle);
+          const result = data.online === true ? await readHistory(data.bundle) : verifyBundle(data.bundle);
           return send(200, result);
         }
       }

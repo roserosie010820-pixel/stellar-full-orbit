@@ -3,7 +3,7 @@ import { Networks, TransactionBuilder } from '@stellar/stellar-sdk';
 import { parseXlm, formatXlm } from './accounting.mjs';
 import { matchLines } from './match.mjs';
 import { verifyBundle } from './pair.mjs';
-import { verifyOnline } from './stellar.mjs';
+import { readHistory, verifyOnline } from './stellar.mjs';
 
 const header = 'settlement_tx,provider,tool,amount_xlm';
 
@@ -48,7 +48,7 @@ export function charges(csv, plan) {
 
 // This tariff permits a tool at most once. Prefer an exact row regardless of file order.
 // Missing and excess charges never cancel one another out, even if the totals agree.
-export async function reconcileInvoice(bundle, csv, { online = false, net } = {}) {
+export async function reconcileInvoice(bundle, csv, { online = false, net, separateSnapshot = false } = {}) {
   const items = signedItems(bundle);
   const { analysis: { report, fingerprint }, plan } = bundle;
   const rows = charges(csv, plan);
@@ -62,8 +62,11 @@ export async function reconcileInvoice(bundle, csv, { online = false, net } = {}
   };
   // Never infer a payment from the presence of saved receipt fields.
   if (online === true) {
-    const { receipts } = await verifyOnline(bundle, net);
-    result.online = true;
+    const check = await (separateSnapshot ? readHistory : verifyOnline)(bundle, net);
+    const { receipts } = check;
+    result.online = check.online;
+    result.history = check.history;
+    result.balanceStatus = check.balanceStatus;
     result.checkedAt = new Date().toISOString();
     result.ledger = { open: receipts.open.ledger, close: receipts.close.ledger,
       fees: formatXlm(parseXlm(receipts.open.fee) + parseXlm(receipts.close.fee)),

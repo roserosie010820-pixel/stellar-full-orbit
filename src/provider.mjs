@@ -35,8 +35,17 @@ export async function meteredOrder(csv, cap, id, scenario = 'clean') {
 
 // A short-lived, local provider for the guided synthetic example. The worker
 // retains its signing identity solely in memory, never in buyer order storage.
-export async function beginExchange() {
-  const base = analyze(sample, '0.4');
+export async function beginExchange(input = {}) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Invalid dispute input.');
+  const custom = Object.keys(input).length > 0;
+  if (custom && (typeof input.csv !== 'string' || typeof input.cap !== 'string' ||
+      Object.keys(input).some(k => !['csv','cap'].includes(k)))) {
+    throw new Error('Provide only your quote CSV and cap.');
+  }
+  const base = custom ? analyze(input.csv,input.cap) : analyze(sample,'0.4');
+  if (base.report.calls.filter(c => c.status === 'done').length < 2) {
+    throw new Error('Set the cap to at least 0.15 XLM to compare two fees in a dispute.');
+  }
   const child = fork(worker, ['--exchange'], {
     env: workerEnv(), execArgv: [], windowsHide: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
   });

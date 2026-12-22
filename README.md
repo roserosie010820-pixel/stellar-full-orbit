@@ -14,7 +14,7 @@ The offline file checks both provider signatures against its bundled public key,
 
 ### Full app
 
-Clone this repository, enter its root and use Node.js 22.12+ with npm 10+ (tested on Node 24.22.0, npm 11.19.1). No wallet, keys, build step, extension, database or LLM.
+Clone this repository, enter its root and use Node.js 22.12+ with npm 10+ (tested on Node 24.22.0, npm 11.19.1). No user wallet or user signing keys; short-lived demo signing keys stay in memory. No build step, hosted database or LLM. Cross-period claims use a separate local JSON register, not a synchronised ledger.
 
 ```sh
 npm run demo
@@ -24,8 +24,8 @@ Open [OrbitPact](http://127.0.0.1:4173/#receipt) → **Try a payment hold**. Tha
 
 - On a fresh checkout `demo` runs `npm ci --ignore-scripts --no-audit --no-fund` using the lockfile. This needs registry access or a populated npm cache. Existing `node_modules` is not replaced: use a fresh checkout if it is incomplete. For manual setup, run `npm ci --ignore-scripts` in a fresh clone, then `npm start`.
 - **Review mode:** the server rejects payments. It listens on IPv4 loopback only. No required environment variables; use `PORT` to change the port. Stop with Ctrl+C. New jobs (including source CSV) persist in `.local/orders/` on this machine. Use synthetic data and do not expose the workspace to others.
-- `npm run judge` works offline after install. Look for `HOLD`, `ARCHIVE v2`, `ADVISORY` and finally `PASS`. It runs a fresh provider process, checks a pinned original and separate reply, rejects a bad bill and a not-yet-accepted proposal, builds unsigned drafts for a correction, replays both archived pairs, tests six batches, a saved review, [28 synthetic comparisons](docs/batch.md#controlled-comparison-where-simple-rules-fail) and real read-only MCP subprocesses.
-- `npm run judge -- --online` also reads four existing transactions, both sets of balances and ten close operations from Horizon. Missing or inconsistent evidence fails the online check. It does not pay or update the archives. See [Testnet reference](README.md#testnet-reference) for direct links and limitations. Neither command writes order history.
+- `npm run judge` works offline after install. It exercises the local provider exchange, unsigned correction drafts, signed archives, synthetic batches, [28 controlled comparisons](docs/batch.md#controlled-comparison-where-simple-rules-fail) and read-only MCP subprocesses. Persistent register UI and the clean-checkout path are separately tested by `npm test` and recorded in the private handoff logs.
+- `npm run judge -- --online` reads four previously published transactions, both sets of balances and ten close operations from Horizon. Missing or inconsistent evidence fails the online check. It does not pay or update the archives. See [Testnet reference](README.md#testnet-reference) for direct links and limitations. Neither command writes order history.
 
 ## Judge walkthrough
 
@@ -40,7 +40,8 @@ Open [OrbitPact](http://127.0.0.1:4173/#receipt) → **Try a payment hold**. Tha
 4. **See archived payment → Review path → Check on Stellar.** Select each of the three mapped tool calls to compare original rows, the buyer-approved correction and its exact operation. Recheck the two transactions and five settlement operations on Horizon. Expand **Inspect hashes and return** to see which approval both memos bind. The archive starts unconfirmed; a failed recheck removes the live-confirmed state.
 5. **Compare bills → V2 duplicate.** Two differently ordered files each match alone. Together they claim **0.60 against 0.30**. Trace an operation. If the issuer confirms a copy, exclude `v2-reissued.csv`, export the review JSON, restore the file, then replay the JSON. No file is silently discarded.
 6. **Two payouts.** Still 0.60, but now six distinct payment operations. The lines match. Both jobs produced identical results from the same parsed quotes, so **Review question** asks why both runs were ordered. It sends nothing. **Valid split** shows why rejecting every repeated transaction hash would also be wrong.
-7. **Receipt → Check invoice CSV.** The buyer proof is preselected. Choose [v2-original.csv](examples/v2-original.csv) and **Match locally**. Repeat from Receipt with [v2-corrected.csv](examples/v2-corrected.csv). Both total 0.30. Only the second matches. These CSVs project the signed lines onto the eventual close for comparison; the original was not paid. CSV row numbers include a header, statement rows do not.
+7. **Receipt → Check invoice CSV.** The buyer proof is preselected. Choose [v2-original.csv](examples/v2-original.csv) and **Match locally**. Repeat from Receipt with [v2-corrected.csv](examples/v2-corrected.csv). Both total 0.30. Only the second matches. These CSVs project the signed lines onto the eventual close; the original was not paid. CSV row numbers include a header, statement rows do not.
+8. **Receipt → Review two periods.** Viewing the synthetic first bill does not record it. Select **Record 3 fees** and confirm locally, then **Open next bill**. A differently ordered, independently matching second bill repeats the same three operations from the earlier record. The signed value is **0.30 XLM counted once**. Export an internal review note and register snapshot; keep the proofs/CSVs and replay the collision with the [CLI](docs/batch.md#local-cross-period-register). Reversal preserves its history and is not a refund. The register is only for this workspace on this computer—not chain state, identity verification, synced or tamper-proof storage.
 
 Want a different input? **New review → Load sample → 1 stroop short** stops before ranking. **Invoices → Try a payment hold** is the older one-shot comparison: both revisions arrive together. The archive also predates the two-turn exercise. No external vendor was contacted.
 
@@ -70,13 +71,13 @@ node scripts/orbit.mjs audit evidence/15b679ad-09ad-4890-99c6-a74d506dddbb.json 
 
 ## Bring your own data
 
-**Batch → Open batch:** [Multi-proof import, exclusion, line CSV and replay](docs/batch.md). This compares the current signed inputs, not earlier months. A cross-plan work advisory can accompany matching invoice lines; it is not a fraud finding.
+**Batch → Open batch:** [Multi-proof import, exclusion, line CSV and replay](docs/batch.md). This compares signed inputs in the current batch and against your separate, explicitly confirmed workspace-local register. A cross-plan work advisory is not a fraud finding.
 
 **Invoices → Open files:** select a trusted *OrbitPact v1 or v2 proof with a signed transaction pair* (up to 580 KB) and an invoice. The proof includes source quotes. Prefer your own approval record rather than a proof supplied only by the biller. The **Expected CSV** button creates a template, not independent billing evidence. This does not parse general invoice PDFs, arbitrary Stellar transfers or monthly multi-task statements.
 
-- Exact header: `settlement_tx,provider,tool,amount_xlm`. One Testnet close hash, one recipient and 1–80 positive charges, at most 16 KiB UTF-8. Fields are unquoted identifiers or decimal amounts (up to seven fractional digits). See [a sample invoice](examples/overbill.csv). A different payee or settlement stops comparison.
+- Accept either exact header `settlement_tx,provider,tool,amount_xlm` or a plain 4–32-column CSV you manually map in the browser; the supported finance example has `invoice_id,amount,merchant,service,transaction,currency` and is in [examples/finance-export.csv](examples/finance-export.csv). Mapping requires a visible preview and explicit XLM-unit confirmation; no conversion or formula. Quoted fields, PDF parsing, mixed currency, 1–80 positive charges over 16 KiB or a different payee/settlement are unsupported or rejected.
 - This tariff allows each tool at most once. Prefer an exact charge, otherwise assign the largest candidate to the matching operation. Other rows for that tool are duplicates. Missing, unexpected, blocked and incorrectly priced lines fail. Refunds and fees never count as tool revenue. Disputed amounts are reported separately, not netted. The audit hashes the original invoice text; different line endings change that digest.
-- The app does not persist uploaded invoice files. The browser sends them to the local Node process, never to Horizon. The minimal audit and note still contain billing details and public IDs. Review files before sharing.
+- Uploaded invoice files are not saved in order History. An explicit local register entry contains only close-hash/operation references, time, head and review ID. Keep buyer proofs, original/projected CSV and snapshot separately for replay. Export and internal notes can contain linkable billing references; review them before sharing.
 
 **Review → Import quotes:** UTF-8 CSV up to 32 KiB, one item, equal quantities, one independent quote per supplier, 2–200 rows. Quoted commas supported; no multiline cells. This is an illustrative landed-cost comparison, not purchasing advice or a purchase order. Tax, delivery performance, warranty and quality are not considered.
 
@@ -129,7 +130,7 @@ A second reviewer can [reproduce an exclusion](docs/batch.md#cli-and-handoff) wi
 |---|---|
 | `npm test` | Offline unit, local HTTP, real stdio subprocess, signed-pair reconstruction and simulated ledger failure/retry. Fixtures are not Testnet proof. |
 | `node scripts/compare.mjs` | All 28 synthetic pairs, baseline decisions and known overlaps. |
-| `npm run mcp:qa` | Exercise all four default MCP tools without an LLM. For an optional, independent host check, see [MCP Inspector](docs/mcp.md#independent-host-check-with-mcp-inspector); it requires its own supported Node version and is not a project dependency. |
+| `npm run mcp:qa` | Exercise four default MCP tools without an LLM. A launch-time pinned register + invoice adds one fixed-input read-only tool; see [MCP modes](docs/mcp.md). Optional MCP Inspector requires its own supported Node version. |
 | `npm run mcp:qa -- --online` | Also read the public Testnet evidence. For a required local proxy, `node --use-env-proxy scripts/mcp-qa.mjs --online`. |
 | `python -B scripts/browser_qa.py --offline` | Optional: existing Python Playwright, Edge (`EDGE_PATH` if needed) and Node 24.5+. Creates an isolated local profile. Screenshots go under `.local/` unless `--refresh-screens` is supplied. |
 | `python -B scripts/browser_qa.py` | Same UI tests plus read-only online checks. No settlement request permitted by the test. |

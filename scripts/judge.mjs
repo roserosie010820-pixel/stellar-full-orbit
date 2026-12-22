@@ -5,6 +5,7 @@ import { Keypair, Networks, TransactionBuilder } from '@stellar/stellar-sdk';
 import { readFile } from 'node:fs/promises';
 import { mapOperations, traceOperations } from '../src/operations.mjs';
 import { demoReceipt, confirmReceipt, correctedId } from '../src/receipt.mjs';
+import { emptyRegister, compareRegister, updateRegister } from '../src/register.mjs';
 import { auditBatch } from '../src/batch.mjs';
 import { demoProof, demoInvoice, demoBatch, examples } from '../src/demo.mjs';
 import { buildPair, receipt, verifyBundle, hex } from '../src/pair.mjs';
@@ -174,16 +175,40 @@ async function walkthrough() {
   assert.equal(rules.operation_overlap.missedOverlap + rules.operation_overlap.falseAlarm,0);
   console.log('   28 synthetic file pairs from three charges. Overlap only; not field accuracy.');
   console.table(rules);
+  assert.deepEqual(rules.group_csv_fields,rules.operation_overlap);
+  console.log('   Grouping CSV fields also gets these overlaps right. A hold on an incomplete pair is not proof of duplication.');
+  const originalBatch = await demoBatch('first');
+  const reviewedFirst = auditBatch(originalBatch);
+  const later = auditBatch(await demoBatch('later'));
+  const otherProof = structuredClone(originalBatch);
+  otherProof.proofs[0].analysis.report.csv = otherProof.proofs[0].analysis.report.csv.replace('10.20','10.21');
+  assert.deepEqual(otherProof.invoices,originalBatch.invoices);
+  assert.throws(() => auditBatch(otherProof), /intact/);
+  console.log('   Same invoice bytes, different buyer quote: the evidence no longer matches. Rejected.');
+  const empty = emptyRegister();
+  const book = updateRegister(empty,{...originalBatch,action:'record',head:empty.head,reviewId:reviewedFirst.reviewId});
+  assert.ok(reviewedFirst.summary.matches && later.summary.matches);
+  const collision = compareRegister(book,later);
+  assert.deepEqual(collision.conflicts.map(c => c.operation),[1,2,3]);
+  assert.ok(!collision.canRecord && !collision.authorization && !collision.online);
+  const undone = updateRegister(book,{action:'reverse',head:book.head,target:book.head});
+  assert.equal(compareRegister(undone,later).canRecord,true);
+  console.log('   NEXT PERIOD: three earlier claims, no second record. Reversal retained. In memory only.');
   if (online) {
     const freshRead = await confirmReceipt(replay);
     assert.equal(freshRead.ledger,v2.receipts.close.ledger);
+    if (!freshRead.online) throw new Error(`v2 transactions and operations verified; current account check ${freshRead.balanceStatus}`);
     console.log('6  LIVE: v2 pair, corrected recipient, fees, balances, reserves and all five operation IDs confirmed.');
     const live = await traceOperations(proof);
     assert.deepEqual(live.operations,archivedOps);
-    assert.equal(live.online,true);
+    if (!live.online) throw new Error(`v1 transactions and operations verified; current account check ${live.balanceStatus}`);
     console.log('   LIVE: Horizon verified both v1 transactions, fees, sponsored reserves, balances and all five operation IDs.');
   } else console.log('6  OFFLINE: no live lookup. To check Horizon: npm run judge -- --online');
   console.log('PASS   |   Synthetic scenarios   |   No new transfer   |   No LLM');
 }
 try { await walkthrough(); }
-catch (err) { console.error(`CHECK FAILED: ${err.message}. Do not infer current settlement.`); process.exitCode = 1; }
+catch (err) {
+  console.error(`CHECK FAILED: ${err.message.replace(/[.]+$/, '')}. No full confirmation.`);
+  if (online) console.error('For an existing Windows HTTP proxy, see README: Optional Windows proxy. Offline replay: npm run judge.');
+  process.exitCode = 1;
+}

@@ -13,8 +13,8 @@ function table(lines, report) {
 function guidedAction({dispute, proposal, gate}) {
   if (gate.matches) return `<small>Not paid. Settlement disabled for this exercise. Both signed bills are in your proof.</small>
     <button id="open-archive" class="primary wide">See archived payment ${icon('arrow')}</button>
-    <small>Different order · same scenario · Stellar Testnet</small>`;
-  if (proposal) return `<small>The same signer removed the duplicate and fixed the rate. The original is still on hold.</small>
+    <small>Different order · archived sample · Stellar Testnet</small>`;
+  if (proposal) return `<small>The same signer corrected the disputed lines. The original is still on hold.</small>
     <button id="correct-bill" class="primary wide">Accept signed correction ${icon('arrow')}</button>
     <small>Accept this version locally. No payment.</small>`;
   return `<button id="request-bill" class="primary wide">Request correction ${icon('arrow')}</button>

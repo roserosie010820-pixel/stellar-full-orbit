@@ -76,3 +76,30 @@
 .op-live:not(:empty) {background:#edf4ef;padding:10px 12px;line-height:1.6;font-size:12px;color:#34584b;overflow-wrap:anywhere}
 .op-live b {display:block;font-size:13px}
 @media (max-width:600px){.op-close button{font-size:11px;padding:0 7px}.op-close button svg{display:none}.op-target .op-id{font-size:11px}}
+
+/* Prior claims are deliberately outside the single-batch totals. */
+.claims-card {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 24px;background:#e7f2e8;border:1px solid #c3daca;border-radius:16px;padding:16px 23px;margin-bottom:14px;scroll-margin-top:135px}
+.claims-card.prior {background:#fff5e7;border-color:#ecc999;color:#773711}
+.claims-card .claims-eyebrow {font:600 11px/1.4 Consolas,monospace;letter-spacing:1px;text-transform:uppercase}
+.claims-card h2 {font-size:21px;letter-spacing:-.45px;margin:4px 0;line-height:1.15}
+.claims-card p,.register-log p {font-size:13px;margin:4px 0;line-height:1.45;overflow-wrap:anywhere;color:inherit}
+.claims-actions {display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.claims-actions button,.register-log button {font-size:13px;padding:0 13px;min-height:38px;white-space:normal}
+.claims-card .period-guide {grid-column:1/-1;border-top:1px solid #12372b28;padding-top:10px;margin:0;font-weight:600}
+.prior-claim summary,.register-log summary {cursor:pointer;font-size:13px;font-weight:600;overflow-wrap:anywhere;padding:6px 0}
+.prior-claim p,.claims-digest,.register-log details p {overflow-wrap:anywhere;font:12px/1.5 Consolas,monospace}
+.claims-list small,.register-log small,.register-log b {display:block;overflow-wrap:anywhere}
+.register-log article {padding:14px 0;border-top:1px solid var(--line)}
+.register-log small,.claims-list small {font-size:12px;color:var(--sub);margin-bottom:4px}
+@media(max-width:1050px){.claims-card {grid-template-columns:minmax(0,1fr);gap:9px;padding:14px 16px}.claims-actions {justify-content:flex-start}}
+@media(max-width:600px){.claims-actions button {font-size:12px;padding:0 10px;flex-grow:1}.claims-card h2{font-size:19px}.claims-card .claims-eyebrow{font-size:10px}.claims-card {padding:13px}.claims-card p{font-size:12px}}
+.snapshot-warning {color:#903e0e}
+
+.claims-card.pending {background:#f9fbfa;border-color:var(--line)}
+.claims-actions {max-width:460px}
+.claims-copy .register-feedback:empty {display:none}
+.register-feedback {font-size:12px!important;font-weight:600;color:var(--pine)!important;background:#eaf5e8;border-radius:8px;padding:8px 11px}
+.register-feedback:empty {padding:0;margin:0}
+@media(max-width:1050px){.claims-actions {max-width:none}}
+.claims-list>div>span {min-width:0;overflow-wrap:anywhere}
+.claims-list>div>b {flex-shrink:0}

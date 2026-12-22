@@ -1,4 +1,6 @@
-import { $, icon, safe, xlm, short, show, modal, toast, error, api, run, saveFile } from './common.js';
+import { accountNote, $, icon, safe, xlm, short, show, modal, toast, error, api, run, saveFile } from './common.js';
+
+import { registerPanel, wireRegister } from './register.js';
 
 const root = $('batch-view');
 const samples = {reissue:'Reissued bill', offset:'Same total', partial:'Partial overlap', split:'Valid split', repeat:'V2 duplicate', separate:'Two payouts'};
@@ -35,13 +37,16 @@ async function load(input, options = {}, dialogButton) {
 }
 
 async function open(name) {
-  if (!name && active) return;
+  if (!name && active) {
+    try { return await refreshRegister(); }
+    catch (e) { active = undefined; root.textContent = 'Register unavailable. Reopen this batch before proceeding.'; throw e; }
+  }
   name ??= 'reissue';
   if (!active) root.textContent = 'Checking each signed operation…';
   try { await load(api(`demo-batch/${name}`).then(data => ({...data,name}))); }
   catch (e) {
     if (!active) {
-      root.innerHTML = '<p class="error">Could not check these sample files.</p><button id="batch-retry">Retry batch</button>';
+      root.innerHTML = '<p class="error">Unable to load the batch or local register. Check the files before retrying.</p><button id="batch-retry">Retry batch</button>';
       run('batch-retry', () => open(name));
     }
     error(e);
@@ -49,14 +54,18 @@ async function open(name) {
 }
 
 const badge = n => `<span class="file-key">${String(n+1).padStart(2,'0')}</span>`;
-function mapRows(r) {
+function mapRows(r, register) {
+  const prior = new Set(register.conflicts.map(c => `${c.close}:${c.operation}`));
   const claim = c => `<span class="claim">${badge(r.files.findIndex(f => f.id === c.file))} Row ${c.row}
     <strong>${xlm(c.billed)}</strong>${c.exact === false ? '<small>Price differs</small>' : ''}</span>`;
-  const row = (a, refs) => `<div class="op-row ${a.issue === 'match' ? '' : 'op-review'}">
+  const row = (a, refs) => {
+    const seen = prior.has(`${a.close}:${a.operation}`);
+    return `<div class="op-row ${a.issue === 'match' && !seen ? '' : 'op-review'}">
     <div class="op-target"><small>${a.operation ? `Op ${a.operation} · ${xlm(a.signed)} XLM` : 'No payment op'}</small>
       <b>${Object.hasOwn(tools,a.tool) ? tools[a.tool] : safe(a.tool)}</b></div>
     <div class="op-claims">${refs.map(claim).join('') || '—'}</div>
-    <span class="finding">${issues[a.issue]}</span></div>`;
+    <span class="finding">${seen ? (a.issue === 'match' ? 'On file' : `${issues[a.issue]} · On file`) : issues[a.issue]}</span></div>`;
+  };
   return r.plans.map(plan => `<section class="op-set">
     <div class="op-close"><span>Settlement <code>${short(plan.close)}</code></span>
       <button class="outline" data-trace="${plan.close}">${icon('shield')}Trace on Stellar</button></div>
@@ -92,7 +101,7 @@ async function trace(button, proofs) {
   try {
     const read = await api('trace',{bundle});
     if (!button.isConnected) return;
-    if (!read.online || read.close !== close) throw new Error('Wrong settlement.');
+    if (!read.history || read.close !== close) throw new Error('Wrong settlement.');
     const rows = section.querySelectorAll('.op-target');
     const anchor = op => `<a class="op-id" href="https://horizon-testnet.stellar.org/operations/${op.id}" target="_blank" rel="noreferrer">${op.id}${icon('external')}</a>`;
     const tail = [];
@@ -102,6 +111,7 @@ async function trace(button, proofs) {
       } else rows[op.operation-1].insertAdjacentHTML('beforeend',anchor(op));
     }
     note.innerHTML = `<b>Testnet ledger ${read.ledger} · ${read.operations.length} operations confirmed</b>
+      <b class="${read.online ? '' : 'snapshot-warning'}">${accountNote(read.balanceStatus)}</b>
       <span>Horizon · ${safe(new Date(read.checkedAt).toLocaleString('en-US'))} · ${tail.join(' · ')}</span>`;
   } catch (e) {
     section.querySelectorAll('.op-id').forEach(a => a.remove());
@@ -135,14 +145,20 @@ function askRequester(r) {
   run('save-question', () => saveFile(`question-${r.batchId.slice(0,12)}.txt`,text,'text/plain'));
 }
 
-function display({data,report:r,csv,labels,replayed}) {
+async function refreshRegister() {
+  if (!active) return;
+  await load(active.data,active.replayed ? {replay:active.report} : {excluded:active.report.excluded});
+}
+
+function display({data,report:r,csv,labels,replayed,register}) {
   const s = r.summary;
   const unchanged = !r.excluded.length;
   const balanced = !s.matches && s.billed === s.signed;
   const both = r.plans.length === 1 && r.files.length === 2 && r.files.every(f => f.standaloneMatch) && unchanged && s.overlaps;
   const distinct = r.repeatedWork?.length && s.matches;
-  const title = distinct ? 'The lines match. Why repeat the work?' : both ? 'Two bills. One payout plan.' : balanced ? 'Same total. Different work.' : s.matches ? 'Every charge has its own operation.' : 'Review the unmatched charges.';
-  const message = distinct ? 'No payment operation is shared, but the same results appear in different signed plans.' : both ? 'Each bill matches alone. Together they claim the same signed operations twice.' :
+  const claimed = register.conflicts.length;
+  const title = claimed ? (register.conflicts.every(c => register.reproduced.includes(c.entry)) && s.matches ? 'This review is already on file.' : 'These fees appeared in an earlier batch.') : distinct ? 'The lines match. Why repeat the work?' : both ? 'Two bills. One payout plan.' : balanced ? 'Same total. Different work.' : s.matches ? 'Every charge has its own operation.' : 'Review the unmatched charges.';
+  const message = claimed ? 'Check the earlier record before accepting these lines. A second claim is not a second payment.' : distinct ? 'No payment operation is shared, but the same results appear in different signed plans.' : both ? 'Each bill matches alone. Together they claim the same signed operations twice.' :
     balanced ? 'The total looks right. Excess claims hide an equal shortfall on other steps.' :
     s.matches ? 'Each signed fee is claimed once, at the expected price.' : 'Check the flagged rows. Missing charges never offset excess claims.';
   const total = (label,value) => `<div><small>${label}</small><b>${xlm(value)} <span>XLM</span></b></div>`;
@@ -152,20 +168,21 @@ function display({data,report:r,csv,labels,replayed}) {
       <div class="case-buttons" role="group" aria-label="Sample batch">${Object.entries(samples).map(([name,label]) =>
         `<button data-batch="${name}" aria-pressed="${data.name === name}">${label}</button>`).join('')}</div>
       <span class="batch-proof">${icon('shield')}Signatures checked · Local audit</span></div>
-    <div class="batch-stats card ${s.matches ? 'clean' : ''}" aria-live="polite">
-      <div><small>${distinct ? 'Check repeated work' : s.matches ? 'Review complete' : 'Needs review'}</small><b>${distinct ? 'Lines match' : s.matches ? 'All matched' : s.overlaps ?
+    ${registerPanel(register,data.name)}
+    <div class="batch-stats card ${s.matches && !claimed ? 'clean' : ''}" aria-live="polite">
+      <div><small>${distinct ? 'Check repeated work' : s.matches ? 'This batch only' : 'Needs review'}</small><b>${distinct ? 'Lines match' : s.matches ? (claimed ? 'Lines match here' : 'All matched') : s.overlaps ?
         `${s.overlaps} shared ${s.overlaps === 1?'operation':'operations'}` : `${s.exceptions} ${s.exceptions === 1?'finding':'findings'}`}</b></div>
       ${total('Claimed',s.billed)}${total('Signed once',s.signed)}${total('Excess',s.excess)}${total('Shortfall',s.shortfall)}
     </div>
     <div class="layout batch-grid"><section class="card claim-map"><div class="heading"><h3>${icon('grid')}Payment operations</h3>
       <button class="subtle" id="batch-csv">${icon('down')}Line CSV</button></div>
       <p>Each fee comes from one signed operation. The numbered labels identify invoice files and rows.</p>
-      ${mapRows(r)}<p>Refunds, account merges and network fees are not billable steps.</p></section>
+      ${mapRows(r,register)}<p>Refunds, account merges and network fees are not billable steps.</p></section>
     <aside class="card batch-files"><div class="heading"><h3>${icon('file')}Invoice files</h3>
       <span class="tag">${data.name ? 'Synthetic bills' : 'Local files'}</span></div>
       ${fileRows(r,labels)}${workNotice(r.repeatedWork)}
-      <div class="resolution ${s.matches ? 'ok' : ''}"><b>${replayed ? 'Review reproduced' : unchanged ? 'No files excluded' : `${r.excluded.length} excluded by reviewer`}</b>
-      <p>${unchanged ? s.overlaps ? 'Ask the issuer which charges belong. Excluding a file never removes its signed obligations.' : 'Only the files in this batch were checked.' :
+      <div class="resolution ${s.matches && !claimed ? 'ok' : ''}"><b>${replayed ? 'Review reproduced' : unchanged ? 'No files excluded' : `${r.excluded.length} excluded by reviewer`}</b>
+      <p>${unchanged ? s.overlaps ? 'Ask the issuer which charges belong. Excluding a file never removes its signed obligations.' : 'Review JSON covers these files only. Prior claims are in the separate register.' :
         `Originally ${xlm(r.original.billed)} XLM claimed · ${r.original.overlaps} shared ops. The original rows remain in the review JSON.`}</p></div>
       <button id="batch-export" class="primary wide">${icon('down')}Export review JSON</button>
       <button id="batch-replay" class="outline wide">${icon('shield')}Replay saved review</button>
@@ -174,7 +191,7 @@ function display({data,report:r,csv,labels,replayed}) {
       <p>Batch: ${r.batchId}<br>Review: ${r.reviewId}</p>
       ${r.files.map((f,i) => `<p>${badge(i)} ${f.id} · settlement ${short(f.close)}</p>`).join('')}
       ${r.plans.map(p => `<p>Funding: ${p.open}<br>Settlement: ${p.close}</p>`).join('')}
-      <p>Trace on Stellar reads one proof at a time. Changing files clears these checks. Results cover this selection only, not previous months.</p></details>`;
+      <p>Trace on Stellar reads one proof at a time. Changing files clears these checks. Review JSON covers only these inputs. The separate register checks prior records in this workspace.</p></details>`;
   for (const button of root.querySelectorAll('[data-trace]')) button.onclick = () => trace(button,data.proofs);
   for (const el of root.querySelectorAll('[data-batch]')) el.onclick = async () => {
     await open(el.dataset.batch);
@@ -190,6 +207,7 @@ function display({data,report:r,csv,labels,replayed}) {
       root.querySelector(`[data-file="${index}"]`)?.focus({preventScroll:true});
     } catch (e) { if (button.isConnected) display(active); error(e); }
   };
+  wireRegister({data,report:r,register,open,refresh:refreshRegister});
   run('work-note', () => askRequester(r));
   run('batch-upload', () => importFiles(false));
   run('batch-replay', () => importFiles(true));
@@ -252,4 +270,4 @@ function selectProof(verify) {
   for (const button of $('content').querySelectorAll('[data-proof]')) button.onclick = () => verify(proofs[Number(button.dataset.proof)]);
 }
 
-export const batches = {open,selectProof};
+export const batches = {open,selectProof,fromInvoice:data => load(data)};

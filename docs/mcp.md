@@ -69,7 +69,7 @@ The result still exposes tool identifiers, charges, findings, invoice hash and p
 
 Choose **Try a payment hold → Export proof** in your own workspace. Instead of `--pin`, use `node scripts/demo-agent.mjs --usage /absolute/path/buyer-review.json`. The optional fifth tool is then `inspect_pinned_usage`, taking `{}` only. It returns the signer, revision, line comparison and any original discrepancy, never the source quotes. `signedPlan` refers to a buyer transaction pair; a provider signature alone is not a buyer approval. `authorization:false` and `online:false` are deliberate. This tool cannot change a revision or pay.
 
-Use a trusted buyer-owned proof, not a self-asserted provider identity. For independent vendor files use [the detached CLI or browser](provider.md#try-a-detached-check) with a previously known signer key. No private key is required. The three pinned launch modes are mutually exclusive.
+Use a trusted buyer-owned proof, not a self-asserted provider identity. For independent vendor files use [the detached CLI or browser](provider.md#try-a-detached-check) with a previously known signer key. No private key is required. The four pinned launch modes are mutually exclusive.
 
 ## Pin an entire batch
 
@@ -78,3 +78,14 @@ node scripts/demo-agent.mjs --batch evidence/a93b5640-e787-4059-8e83-ac6d4d483d1
 ```
 
 The fifth tool `audit_pinned_batch` accepts only `{}`. It returns the [offline batch comparison](batch.md), including the original file IDs and conflicting row references, but not the filenames, source quotes or signed transaction envelopes. A human selects all paths when starting the process. No tool argument can change them, exclude a file, change a decision, read live data for this batch or make a payment. Invalid inputs stop startup. `npm run judge` compares the structured MCP response with the local calculation for the same two CSVs.
+
+
+## Pin a cross-period register check
+
+For an **internal** review, select the exported snapshot first, then a trusted buyer-owned proof and the invoice:
+
+```sh
+node scripts/demo-agent.mjs --register claims.json evidence/15b679ad-09ad-4890-99c6-a74d506dddbb.json examples/v2-reissued.csv
+```
+
+This exclusive launch mode validates those inputs once and exposes `check_pinned_claims({})`. The tool cannot write/reverse the register, query Stellar, list other entries, or select runtime files. Output is limited to the register head, current review, remaining operations and conflicting operation/file-row-price references; each shared signed value is counted once per operation. It is not proof of second payment or abuse. Hosts may forward MCP output to an LLM; use only billing material the reviewer is allowed to share. The local snapshot is unsigned, so check it through your own process and keep proofs/CSVs for replay. `npm test` checks the snapshot is unchanged. Regular `npm run mcp:qa` still tests the four unpinned default tools.

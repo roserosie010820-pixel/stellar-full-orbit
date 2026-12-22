@@ -7,6 +7,7 @@ import { verifyBundle } from './pair.mjs';
 import { disputeNote, withProposal } from './dispute.mjs';
 import { beginExchange, meteredOrder } from './provider.mjs';
 import { correctedAnalysis } from './meter.mjs';
+import { claimRegister } from './register.mjs';
 import { settle, verifyOnline } from './stellar.mjs';
 
 export function createBundle(csv, cap, id) {
@@ -42,13 +43,13 @@ export function workspace(root = fileURLToPath(new URL('../.local/orders/', impo
     stopped = true;
     for (const id of sessions.keys()) forget(id);
   }
-  async function startDispute() {
+  async function startDispute(input = {}) {
     if (stopped) throw new Error('Workspace closed.');
     if (sessions.size + starting >= 4) throw new Error('Four local providers waiting. Resolve a hold in History or wait five minutes.');
     starting++;
     let session;
     try {
-      session = await beginExchange();
+      session = await beginExchange(input);
       const bundle = { ...session.bundle, purpose: 'local-dispute' };
       const { id } = bundle.analysis.report;
       disputeNote(bundle.analysis);
@@ -169,5 +170,5 @@ export function workspace(root = fileURLToPath(new URL('../.local/orders/', impo
       return settle(bundle, data => saveJson(path(id), data), net);
     });
   }
-  return { create, get, list, pay, correct, startDispute, requestCorrection, close };
+  return { create, get, list, pay, correct, startDispute, requestCorrection, close, register:claimRegister(root) };
 }

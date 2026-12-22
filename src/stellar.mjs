@@ -110,6 +110,8 @@ async function ensure(tx, net) {
   throw new NetworkError('Not indexed yet. Resume this order to inspect and retry the same signed transaction hashes.');
 }
 
+class SnapshotDrift extends NetworkError {}
+
 export function balanceReceipt(plan, analysis, open, close, [buyer, provider]) {
   if (!plan.baseline || !buyer || !provider) throw new NetworkError('Missing independent Testnet balance checks.');
   const due = parseXlm(analysis.report.due);
@@ -118,7 +120,7 @@ export function balanceReceipt(plan, analysis, open, close, [buyer, provider]) {
   const expectedBuyer = parseXlm(plan.baseline.buyer) - due - actualFees;
   if (expectedProvider !== parseXlm(provider.balance) || expectedBuyer !== parseXlm(buyer.balance)
       || plan.baseline.buyerSponsoring !== buyer.sponsoring) {
-    throw new NetworkError(`Balance mismatch; buyer expected ${expectedBuyer} got ${parseXlm(buyer.balance)}, provider expected ${expectedProvider} got ${parseXlm(provider.balance)}, sponsored reserves ${plan.baseline.buyerSponsoring} → ${buyer.sponsoring}. NOT VERIFIED.`);
+    throw new SnapshotDrift(`Balance mismatch; buyer expected ${expectedBuyer} got ${parseXlm(buyer.balance)}, provider expected ${expectedProvider} got ${parseXlm(provider.balance)}, sponsored reserves ${plan.baseline.buyerSponsoring} → ${buyer.sponsoring}. NOT VERIFIED.`);
   }
   return { buyerStart: plan.baseline.buyer, buyerEnd: buyer.balance,
     providerStart: plan.baseline.provider, providerEnd: provider.balance,
@@ -146,17 +148,51 @@ export async function settle(bundle, save, net = testnet) {
   return complete;
 }
 
-export async function verifyOnline(bundle, net = testnet) {
+// History and a present account snapshot answer different questions. Never
+// turn a missing/changed snapshot into a full confirmation. In particular,
+// validate any *saved* evidence before attributing drift to current accounts.
+export async function readHistory(bundle, net = testnet) {
   const check = verifyBundle(bundle);
   if (!check.signed) throw new Error('No signed Testnet transactions in this bundle.');
   await net.checkNetwork();
   const [open, close] = await Promise.all(['open', 'close'].map(async phase =>
     receipt(bundle.plan, phase, await net.lookup(bundle.plan[phase].hash))));
-  const balances = balanceReceipt(bundle.plan, bundle.analysis, open, close,
-    await Promise.all([net.getAccount(bundle.plan.parties.buyer), net.getAccount(bundle.plan.parties.provider)]));
-  const receipts = { open, close, balances };
-  matchReceipts(bundle.receipts, receipts);
-  return { ...check, online: true, receipts };
+  const {plan,analysis,receipts:saved} = bundle;
+  if (close.ledger < open.ledger) throw new Error('Invalid ledger order.');
+  if (saved) {
+    const b = saved.balances;
+    if (!b) throw new Error('Missing saved balance evidence.');
+    const balances = balanceReceipt(plan,analysis,open,close,[
+      {balance:b.buyerEnd,sponsoring:b.buyerSponsoringEnd}, {balance:b.providerEnd},
+    ]);
+    matchReceipts(saved,{open,close,balances});
+  }
+  const partial = { ...check, history:true, receipts:{open,close} };
+  if (!plan.baseline) return {...partial,balanceStatus:'unavailable'};
+  let accounts;
+  try {
+    accounts = await Promise.all([net.getAccount(plan.parties.buyer),net.getAccount(plan.parties.provider)]);
+  } catch (e) {
+    if (!(e instanceof NetworkError)) throw e;
+    return {...partial,balanceStatus:'unavailable'};
+  }
+  let balances;
+  try { balances = balanceReceipt(plan,analysis,open,close,accounts); }
+  catch (e) {
+    if (!(e instanceof NetworkError)) throw e;
+    return {...partial,balanceStatus:e instanceof SnapshotDrift ? 'different' : 'unavailable'};
+  }
+  const receipts = {open,close,balances};
+  matchReceipts(saved,receipts);
+  return {...partial,online:true,balanceStatus:'matched',receipts};
+}
+
+// Strict consumers (including payment recovery, CLI and MCP) must never
+// accept partial verification as success.
+export async function verifyOnline(bundle, net = testnet) {
+  const read = await readHistory(bundle,net);
+  if (!read.online) throw new NetworkError(`Transactions confirmed; current balance check ${read.balanceStatus}. NOT FULLY VERIFIED.`);
+  return read;
 }
 
 

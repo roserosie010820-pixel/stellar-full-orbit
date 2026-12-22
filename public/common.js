@@ -1,6 +1,11 @@
 const $ = id => document.getElementById(id);
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const safe = value => String(value).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+export function accountNote(status) {
+  if (status === 'matched') return 'Current balances and reserves match.';
+  if (status === 'different') return 'Current balances or reserves differ. Account check incomplete.';
+  return 'Current account check unavailable. Only historical transactions verified.';
+}
 const xlm = value => { const [a,b=''] = String(value).split('.'); return `${a}.${b.padEnd(2,'0')}`; };
 const short = s => `${s.slice(0, 9)}…${s.slice(-7)}`;
 const link = tx => `<a target="_blank" rel="noreferrer" href="https://horizon-testnet.stellar.org/transactions/${tx.hash}">${short(tx.hash)} ${icon('external')}</a>`;

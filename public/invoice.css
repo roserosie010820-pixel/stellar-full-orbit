@@ -188,3 +188,16 @@
 }
 #reply-drop[hidden] {display:none}
 #reply-drop {margin-top:12px;overflow-wrap:anywhere}
+
+#column-map {background:var(--paper);padding:14px;border-radius:12px;margin-bottom:12px}
+#column-map h3 {margin:0 0 5px;font-size:16px}
+#column-map label {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:5px;font-size:13px;padding:4px 0}
+#column-map select {width:100%;min-width:0;padding:6px;font-size:13px;border:1px solid #afc2b4;color:var(--ink);background:white;border-radius:6px}
+#column-map pre {overflow-wrap:anywhere;white-space:pre-wrap;font:12px/1.5 Consolas,monospace}
+#column-map .map-confirm {display:flex;align-items:flex-start;gap:9px;line-height:1.5}
+#map-confirm {width:18px;height:18px;flex-shrink:0;accent-color:var(--pine);margin:0}
+#send-to-batch {white-space:normal;width:100%;margin-top:14px}
+
+#map-preview {overflow-wrap:anywhere;word-break:break-word}
+#column-map label {overflow-wrap:anywhere}
+@media(max-width:420px) {#column-map label:not(.map-confirm){grid-template-columns:1fr}#column-map select {font-size:16px}}

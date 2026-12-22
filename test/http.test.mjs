@@ -194,3 +194,27 @@ test('guided dispute: separate signed proposal, explicit acceptance, no payment 
   assert.equal(fixed.plan,undefined);
   assert.equal((await (await api('/api/runs')).json()).length,1);
 });
+
+test('custom quotes use a fresh two-turn dispute at the requested cap and stay unpaid', async t => {
+  const api = await app(t,true);
+  const csv = 'vendor,line,units,unit_usd,freight_usd\nAster,D-1,23,12.50,0\nMarlin,D-2,23,11.70,32';
+  for (const bad of [{csv},{cap:'0.55'}, {csv,cap:'0.1499999'}, {csv,cap:'0.55',scenario:'clean'}, {csv:null,cap:'0.55'},[]]) {
+    assert.equal((await api('/api/disputes',bad)).status,400);
+  }
+  for (const [cap,count] of [['0.15',2],['0.55',4]]) {
+    const original = await (await api('/api/disputes',{csv,cap})).json();
+    assert.equal(original.analysis.report.csv,csv);
+    assert.equal(original.gate.eventCount,count);
+    assert.equal(original.gate.expected,cap);
+    assert.equal(original.gate.billed,cap);
+    assert.ok(!original.gate.matches && !original.gate.canCorrect);
+    assert.ok(!JSON.stringify(original.dispute).includes('Aster'));
+    const ref = {id:original.analysis.report.id,fingerprint:original.analysis.fingerprint};
+    const proposal = await (await api('/api/request-correction',ref)).json();
+    assert.ok(!proposal.gate.matches && proposal.proposal.matches);
+    const fixed = await (await api('/api/correct',{...ref,proposal:proposal.proposal.fingerprint})).json();
+    assert.ok(fixed.gate.matches && !fixed.plan && !fixed.receipts);
+    assert.equal(fixed.analysis.meter.provider,original.analysis.meter.provider);
+    assert.equal((await api('/api/settle',{id:ref.id,fingerprint:fixed.analysis.fingerprint})).status,400);
+  }
+});

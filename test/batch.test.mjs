@@ -256,3 +256,17 @@ test('work comparison uses every completed step, not the price, winning quote or
   corrupted.analysis.report.calls[0].outputHash = changed.analysis.report.calls[0].outputHash;
   assert.throws(() => auditBatch({proofs:[first,corrupted],invoices:[invoiceTemplate(first)]}),/intact/);
 });
+
+test('stronger CSV grouping ties overlap detection, not proof verification, on the same 28 pairs', async () => {
+  const {rules,cases} = await compareRules();
+  assert.deepEqual(rules.group_csv_fields,{flaggedOverlap:22,missedOverlap:0,falseAlarm:0,correctlyClear:6});
+  assert.deepEqual(rules.total_differs,{flaggedOverlap:20,missedOverlap:2,falseAlarm:3,correctlyClear:3});
+  assert.ok(cases.every(c => c.expected === c.group_csv_fields && c.operation_overlap === c.group_csv_fields));
+  const reissue = await demoBatch('later');
+  const good = auditBatch(reissue);
+  const other = structuredClone(reissue);
+  other.proofs[0].analysis.report.csv = other.proofs[0].analysis.report.csv.replace('10.20','10.21');
+  assert.deepEqual(other.invoices,reissue.invoices);
+  assert.ok(good.summary.matches);
+  assert.throws(() => auditBatch(other),/intact/);
+});
