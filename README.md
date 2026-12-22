@@ -6,6 +6,16 @@ A procurement team buys a supplier comparison from a metered tool. The tool char
 
 The original bill was held locally. **Only its signed correction was paid on [Stellar Testnet](https://horizon-testnet.stellar.org/transactions/4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6).** The provider received 0.30 test XLM, the buyer received 0.10 back, and the temporary account closed. The supplier quotes, provider and billing mistakes are synthetic. No goods were purchased.
 
+## Who this is for—and the actual difference
+
+OrbitPact is a buyer-side review tool for accounts-payable, procurement, or FinOps teams checking itemized bills from metered tools and API services. A provider can issue the signed usage statement; the buyer still owns the expected-work record and decides what to accept.
+
+The point is **not a better duplicate-detection formula**. In the checked-in 28-pair synthetic comparison, simple CSV-field grouping catches the same overlaps as OrbitPact. The product twist is connecting buyer-approved work and output hashes → provider-signed usage and linked correction → invoice lines → exact Stellar close operations → explicit cross-period claim review. See [the evidence map and honest comparison](docs/positioning-and-validation.md).
+
+The payment demo uses a temporary Stellar account with a `preAuthTx` signer restricted to one exact close transaction; it does not give an AI model a general spending key. This is a Testnet workflow demo, not production. The cross-period register is local, not shared or tamper-proof. No customer, real-user trial, external provider integration, x402/MPP, or new Soroban contract is claimed.
+
+For reviewers: [three-minute test](docs/positioning-and-validation.md#three-minute-reviewer-test). For a future participant: [consented usability protocol](docs/pilot-validation.md), prepared but not yet run with a real person.
+
 ## How to run
 
 **No Node yet?** After downloading this repository, double-click [receipt-lab.html](receipt-lab.html) in a browser with Web Crypto Ed25519 support (tested in Edge). Switch between English and 中文. Decide whether to hold the archived bill, follow a charge to its operation, then split the fees across two files. Try to make the totals match while claiming the wrong work. Export **A.csv**, **B.csv** and **Proof JSON** for **Batch → Open batch** in the full app.
