@@ -1,3 +1,4 @@
 # Preserve invoice bytes and example review IDs across Windows / Unix clones.
 examples/*.csv text eol=lf
 *.png binary
+receipt-lab.html text eol=lf

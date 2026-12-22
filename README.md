@@ -8,6 +8,12 @@ The original bill was held locally. **Only its signed correction was paid on [St
 
 ## How to run
 
+**No Node yet?** After downloading this repository, double-click [receipt-lab.html](receipt-lab.html) in a browser with Web Crypto Ed25519 support (tested in Edge). Switch between English and 中文. Decide whether to hold the archived bill, follow a charge to its operation, then split the fees across two files. Try to make the totals match while claiming the wrong work. Export **A.csv**, **B.csv** and **Proof JSON** for **Batch → Open batch** in the full app.
+
+The offline file checks both provider signatures against its bundled public key, saved output hashes, memo references and payment rows. Trust the file's source. This is one synthetic case, not a new order or a live ledger check. It does not rerun the job or verify transaction envelopes. For those checks and a fresh local dispute, use the full app below.
+
+### Full app
+
 Clone this repository, enter its root and use Node.js 22.12+ with npm 10+ (tested on Node 24.22.0, npm 11.19.1). No wallet, keys, build step, extension, database or LLM.
 
 ```sh
