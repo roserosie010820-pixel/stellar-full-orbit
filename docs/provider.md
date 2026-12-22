@@ -24,13 +24,33 @@ Run separately. Exit **2** is the expected first result (authentic, disputed); *
 
 In the browser use **Invoices → Open files → Before payment: check signed usage**. Enter the pinned address above and select the two example files. Inspect the original, then **Check signed correction**. Changing either file or the pin clears the result. The local API accepts the same data as `{order,response,provider,correction}` at `POST /api/usage` with JSON and `X-OrbitPact: 1`. This path cannot create orders, sign a buyer transaction, store imported data or submit a payment.
 
+## Check a later reply
+
+A buyer can keep the first signed bill, return only disputed rows and verify a later correction without trusting a replacement copy of the original. The following **fixture** splits the two existing `provider.json` statements into an [original](../examples/original-only.json) and a [standalone reply](../examples/reply.json); their timing is not evidence of a real vendor exchange.
+
+```sh
+node scripts/usage.mjs examples/order.json examples/original-only.json GD4MJIKCMB5DTF64YBOHQ7TNVK2YCT2EVYBAI32FAGFPA4PDGGT4FMZ2 --dispute
+node scripts/usage.mjs examples/order.json examples/original-only.json GD4MJIKCMB5DTF64YBOHQ7TNVK2YCT2EVYBAI32FAGFPA4PDGGT4FMZ2 --reply examples/reply.json
+```
+
+Run separately. The first exits **2** and emits `orbitpact-dispute/1` with order ID, provider, original fingerprint, currency, `authorization:false` and only the findings. It is an unsigned request, not evidence of buyer identity. It still reveals billing details. The second exits **0** only for a verified correction. A reply contains exactly `charges` and `signature`, never a new provider, order, event list or selected revision. Pass it as `reply` to the same `/api/usage` endpoint instead of `correction:true`. A mismatched reply fails; no local order is changed.
+
+**Browser:** Invoices → Open files → Before payment: check signed usage. Use the public pin above, `order.json` and `original-only.json`. Select **Check locally**, inspect the dispute, then **Add later reply JSON** → `reply.json`. This only checks the files. For a new local exchange instead, retain **Provider JSON** *before* requesting a correction, **Request + quotes**, the demo public key, then **Reply only** after the proposal. Never share source quotes as a dispute note.
+
+## Two-turn local provider
+
+The Receipt exercise runs a fresh [provider process](../scripts/provider.mjs) under the local server. Its first response has one signed original. After **Request correction**, the server reconstructs the disputed rows from its saved order. The worker compares them with its own execution log, signs the recorded usage (not requested prices) and exits. Both sides use the same tariff and matching code. This is an actual local message exchange, **not** an independent merchant or a remote integration. `npm run judge` exercises it without writing history.
+
+- The buyer [appends](../src/dispute.mjs) the reply only if the signature, predecessor and replayed work match. The original remains active until the user accepts the specific proposal fingerprint. Local acceptance is not a buyer signature. Inspect both fingerprints under **Signer & usage events**. The exercise is never eligible for settlement in this workspace.
+- Up to four outstanding exercises per server. Request within five minutes; reopening History does not extend that window. If the process or server stops before replying, the original stays on hold; start a new exercise. A saved proposal survives restart. Retrying a request before acceptance retrieves the saved proposal, not another signature. The linked signature proves a relationship, not the time of signing.
+
 ## Issuing new statements
 
 [The reference service](../scripts/provider.mjs) reads one UTF-8 JSON request on stdin and writes one JSON response to stdout. No secrets, paths or flags are required. For an independently generated example run `node --input-type=module -e "import {readFileSync} from 'node:fs';process.stdout.write(readFileSync('examples/order.json'))" | node scripts/provider.mjs` from the repository root. The signer is new each time, so the public fixture pin will **not** match. A disposable tool address is not a trusted identity. This is a format demonstration rather than vendor enrollment.
 
 - **Request:** a lowercase UUID in `id`, the quote CSV string in `csv`, a decimal XLM string in `cap`. The local test switch `scenario` defaults to `clean`. `retry` deliberately repeats the first fee; `offset` adds a duplicate and lowers another line by the same amount. This switch does not change the buyer's pricing, events or authorization policy. No raw buyer report, plan or expected bill is sent to the tool. Input limit 220,000 bytes including JSON escaping, maximum 32 KiB of CSV.
 - **Response:** `provider` is a Stellar G-address, `events` contains `{id,outputHash}` in execution order, `statements` contains one or two `{charges,signature}` objects. Each successful step emits exactly one event identified by `<order UUID>/<tool>` within the provider. Charges reference `{eventId,amount}`; positive canonical XLM strings only (`0.1`, not `0.10`). A charge references an event; a duplicated charge is **not** another completed event. Up to 80 charges per revision. Use compact UTF-8 JSON under 32 KiB. The reference service emits no raw quotes. Output and report hashes are not anonymization.
-- **Replacement:** in the explicit error modes the reference worker issues the original and one linked correction in the same response, then exits. This is not live vendor negotiation. In-app acceptance activates the verified second version, keeps the original and invalidates the earlier approval fingerprint. It does not rerun the tool or pay. Uploaded files are audit-only. The full buyer proof contains private inputs; **Signer & usage events → Provider JSON** omits the quotes, **Request + quotes** includes them.
+- **One-shot replacement:** for the stdin CLI and ordinary quote reviews in the explicit error modes the reference worker issues the original and one linked correction in the same response, then exits. This is not live vendor negotiation. In-app acceptance activates the verified second version, keeps the original and invalidates the earlier approval fingerprint. It does not rerun the tool or pay. Uploaded files are audit-only. The full buyer proof contains private inputs; **Signer & usage events → Provider JSON** omits the quotes, **Request + quotes** includes them.
 
 ## Implement the same format
 

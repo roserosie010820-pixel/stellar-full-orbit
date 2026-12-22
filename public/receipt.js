@@ -1,7 +1,7 @@
 import { $, icon, safe, xlm, short, link, api, run, saveFile } from './common.js';
 
-// This view never creates or approves a job. Re-entering starts with the archive,
-// not a 'confirmed' badge retained from a previous visit.
+// Loading a receipt is read-only. A separate explicit action starts a local job.
+// Re-entering resets online confirmation.
 const root = $('receipt-view');
 const labels = {validate:'Validate quotes',dedupe:'Remove duplicates',rank:'Rank suppliers',refund:'Refund',merge:'Merge'};
 const horizonOp = op => `<a target="_blank" rel="noreferrer" href="https://horizon-testnet.stellar.org/operations/${op.id}">${op.id} ${icon('external')}</a>`;
@@ -52,23 +52,24 @@ function render(replay) {
   }).join('');
   root.innerHTML = `<section class="receipt-intro" aria-labelledby="receipt-title">
       <div class="receipt-intro-copy">
-        <div class="receipt-kicker"><span class="receipt-live-dot" aria-hidden="true"></span><span>Signed usage audit</span><span class="receipt-kicker-divider">/</span><span>Case #${safe(report.id.slice(0,8).toUpperCase())}</span></div>
+        <div class="receipt-kicker"><span class="receipt-live-dot" aria-hidden="true"></span><span>Tool bill audit</span><span class="receipt-kicker-divider">/</span><span>Case #${safe(report.id.slice(0,8).toUpperCase())}</span></div>
         <h1 id="receipt-title">Same total.<br><em>Two charges were wrong.</em></h1>
-        <p>A provider-signed bill charged four items for three work steps. A duplicate hid a shortfall, so the buyer held the original and approved an exact correction.</p>
+        <p>A quote tool signed four charges for three steps. Both bills total ${xlm(gate.billed)} XLM. Only one matches the work.</p>
         <div class="receipt-hero-facts" aria-label="Audit findings">
           <div><b>${xlm(gate.original.excess)} XLM</b><span>duplicate removed</span></div>
           <div><b>${xlm(gate.original.shortfall)} XLM</b><span>shortfall restored</span></div>
           <div><b>${operations.length-2} calls</b><span>mapped to operations</span></div>
         </div>
-        <p class="receipt-truth"><span aria-hidden="true">i</span> Synthetic work data · archived Stellar Testnet transactions</p>
+        <div class="receipt-start"><button id="receipt-try" class="accent" aria-describedby="local-hint">Try a payment hold ${icon('arrow')}</button>
+          <p id="local-hint" class="receipt-truth">Synthetic work data<span>New local order · no payment</span></p></div>
       </div>
       <aside class="receipt-hero-check" aria-label="Settlement verification">
         <span class="receipt-seal">${icon('shield')}</span>
-        <span class="receipt-hero-label">Correction settlement</span>
+        <span class="receipt-hero-label">Archived correction · Testnet</span>
         <strong>${xlm(report.cap)} <small>XLM cap</small></strong>
         <div class="receipt-hero-split"><span>Provider ${xlm(report.due)}</span><span>Refund ${xlm(report.refund)}</span></div>
         <button class="accent" id="receipt-check">${icon('shield')}Check on Stellar</button>
-        <small class="receipt-hero-foot">Read-only verification · no payment</small>
+        <small class="receipt-hero-foot">Read-only · separate from your order</small>
       </aside>
     </section>
     <div class="receipt-status"><span id="receipt-state" role="status">Archive only · ${safe(capturedAt.slice(0,10))} · Not checked online this session</span>
@@ -141,7 +142,7 @@ async function check() {
   }
 }
 
-async function open(onBatch, onInvoice) {
+async function open(onBatch, onInvoice, onTry) {
   const ticket = ++visit;
   data = undefined;
   root.textContent = 'Replaying provider signatures and settlement records…';
@@ -150,13 +151,14 @@ async function open(onBatch, onInvoice) {
     if (ticket !== visit) return;
     data = result;
     render(result);
+    run('receipt-try',()=>onTry($('receipt-try')));
     run('receipt-batch',onBatch);
     run('receipt-invoice',()=>onInvoice(result.bundle));
   } catch {
     if (ticket !== visit) return;
     data = undefined;
     root.innerHTML = '<p role="alert">Receipt unavailable. Check the local evidence files and server.</p><button class="outline" id="receipt-retry">Retry receipt</button>';
-    run('receipt-retry',()=>open(onBatch,onInvoice));
+    run('receipt-retry',()=>open(onBatch,onInvoice,onTry));
   }
 }
 export const receiptView = { open, proof:()=>data?.bundle };

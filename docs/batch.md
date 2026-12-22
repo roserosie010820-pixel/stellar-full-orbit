@@ -4,7 +4,7 @@
 
 ## Two-minute walkthrough
 
-Start the [local app](../README.md#run-locally) and open [Batch](http://127.0.0.1:4173/#batch). No login or wallet.
+Start the [local app](../README.md#how-to-run) and open [Batch](http://127.0.0.1:4173/#batch). No login or wallet.
 
 | Click | CSVs in `examples/` | What you should see |
 |---|---|---|

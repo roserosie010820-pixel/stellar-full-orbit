@@ -10,9 +10,9 @@ import { demoProof, demoInvoice, demoBatch, examples } from '../src/demo.mjs';
 import { buildPair, receipt, verifyBundle, hex } from '../src/pair.mjs';
 import { reconcileInvoice } from '../src/invoice.mjs';
 import { correctedAnalysis } from '../src/meter.mjs';
-import { meteredOrder } from '../src/provider.mjs';
+import { withProposal, disputeNote } from '../src/dispute.mjs';
+import { beginExchange } from '../src/provider.mjs';
 import { auditUsage, readJson } from '../src/usage.mjs';
-import { sample } from '../src/quotes.mjs';
 import { compareRules } from './compare.mjs';
 import { client } from './stdio-client.mjs';
 
@@ -29,29 +29,41 @@ async function walkthrough() {
   const result = auditUsage(order, answer, trusted);
   assert.ok(!result.matches && result.billed === result.expected && result.canCorrect);
   assert.throws(() => auditUsage(order, answer, Keypair.random().publicKey()), /public key/);
-  console.log('1  Detached files: provider signature matches a pinned public key. Other signer rejected.');
+  const original = await readJson(root('examples/original-only.json'), 32768);
+  const reply = await readJson(root('examples/reply.json'), 32768);
+  assert.deepEqual(auditUsage(order,original,trusted).dispute, result.dispute);
+  assert.deepEqual(auditUsage(order,original,trusted,false,reply), auditUsage(order,answer,trusted,true));
+  console.log('1  Detached files: original + later reply match the pinned signer and two-version proof. Other signer rejected.');
 
-  const fresh = await meteredOrder(sample, '0.4', undefined, 'offset');
-  const { gate } = verifyBundle(fresh);
-  assert.deepEqual([gate.matches,gate.billed,gate.expected,gate.excess,gate.shortfall], [false,'0.3','0.3','0.05','0.05']);
-  // A dry run only: no signatures on transaction envelopes, no funded accounts.
-  const parties = {buyer:Keypair.random().publicKey(), task:Keypair.random().publicKey(),
-    provider:gate.provider, sequence:'100'};
-  assert.throws(() => buildPair(fresh.analysis,parties), /on hold/);
-  const revised = correctedAnalysis(fresh.analysis);
-  const next = verifyBundle({ schema:fresh.schema, analysis:revised });
-  assert.ok(next.gate.matches && !next.signed && !next.online && !fresh.plan);
-  assert.equal(next.gate.original.fingerprint,gate.fingerprint);
-  assert.equal(next.gate.provider,gate.provider);
-  const draft = buildPair(revised,parties);
-  for (const tx of [draft.open,draft.close]) {
-    assert.equal(tx.signatures.length,0);
-    assert.equal(hex(tx.memo.value),revised.fingerprint);
-  }
-  assert.equal(hex(draft.open.operations[2].signer.preAuthTx),hex(draft.close.hash()));
-  assert.deepEqual(draft.close.operations.slice(0,3).map(op => op.destination),Array(3).fill(gate.provider));
-  console.log('2  New local tool run: 3 events, 4 lines. Both totals 0.30 XLM. HOLD: 0.05 over / 0.05 under.');
-  console.log('   Held bill rejected by transaction builder. Correction: 3 matches; both draft memos and payee checked. No payment signed.');
+  const worker = await beginExchange();
+  const fresh = worker.bundle;
+  try {
+    const { gate } = verifyBundle(fresh);
+    assert.deepEqual([gate.matches,gate.billed,gate.expected,gate.excess,gate.shortfall], [false,'0.3','0.3','0.05','0.05']);
+    // A dry run only: no signatures on transaction envelopes, no funded accounts.
+    const parties = {buyer:Keypair.random().publicKey(), task:Keypair.random().publicKey(),
+      provider:gate.provider, sequence:'100'};
+    assert.throws(() => buildPair(fresh.analysis,parties), /on hold/);
+    const note = disputeNote(fresh.analysis);
+    assert.ok(!gate.canCorrect && note.findings.length === 2 && !note.authorization);
+    const proposal = withProposal(fresh.analysis, await worker.revise(note));
+    assert.throws(() => buildPair(proposal,parties), /on hold/);
+    const revised = correctedAnalysis(proposal);
+    const next = verifyBundle({ schema:fresh.schema, analysis:revised });
+    assert.ok(next.gate.matches && !next.signed && !next.online && !fresh.plan);
+    assert.equal(next.gate.original.fingerprint,gate.fingerprint);
+    assert.equal(next.gate.provider,gate.provider);
+    const draft = buildPair(revised,parties);
+    for (const tx of [draft.open,draft.close]) {
+      assert.equal(tx.signatures.length,0);
+      assert.equal(hex(tx.memo.value),revised.fingerprint);
+    }
+    assert.equal(hex(draft.open.operations[2].signer.preAuthTx),hex(draft.close.hash()));
+    assert.deepEqual(draft.close.operations.slice(0,3).map(op => op.destination),Array(3).fill(gate.provider));
+    console.log('2  New local tool run: 3 events, 4 lines. Both totals 0.30 XLM. HOLD: 0.05 over / 0.05 under.');
+    console.log('   Disputed rows 3 + 4. Same worker returned a linked signature. Still held until explicit acceptance.');
+    console.log('   Held bill rejected by transaction builder. Correction: 3 matches; both draft memos and payee checked. No payment signed.');
+  } finally { worker.close(); }
 
   const replay = await demoReceipt();
   const v2 = replay.bundle;

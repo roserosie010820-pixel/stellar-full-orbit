@@ -29,6 +29,13 @@ function source() {
   show('Source quotes', `<p>Original input · local copy</p><pre>${safe(csv)}</pre><button class="primary wide" id="reuse">Edit as new review ${icon('arrow')}</button>`);
   run('reuse', () => edit(csv, current.analysis.report.cap));
 }
+function focusReview() {
+  const target = $('exercise').hidden ? $('summary') : $('exercise');
+  target.tabIndex = -1;
+  target.focus({ preventScroll:true });
+  target.scrollIntoView({block:'start',behavior:'instant'});
+}
+
 function render(bundle, sample = false) {
   current = bundle;
   isSample = sample;
@@ -38,13 +45,31 @@ function render(bundle, sample = false) {
   const dup = dedupe?.repeats.length ?? 0;
   const verified = receipts && checkedLive.has(proofKey(bundle));
   const held = bundle.gate?.matches === false;
+  const guided = bundle.purpose === 'local-dispute';
+  $('quote-hero').hidden = guided;
+  $('exercise').hidden = !guided;
+  if (guided) {
+    const step = !held ? 3 : bundle.proposal ? 2 : 1;
+    $('exercise').innerHTML = `<div><span>LOCAL EXERCISE &nbsp; / &nbsp; SYNTHETIC</span>
+      <h1>${['Would you pay this bill?', 'Check the revised charges', 'Corrected, not paid'][step-1]}</h1></div>
+      <ol aria-label="Dispute progress">${['Hold','Review','Accept'].map((text,i) =>
+        `<li ${i+1===step?'aria-current="step"':''}><span>${i+1<step ? icon('check') : i+1}</span>${text}</li>`).join('')}</ol>`;
+  }
   const legacy = !sample && !plan && !bundle.gate;
   const state = verified ? 'Confirmed now' : receipts ? 'Receipt saved · verify online' : plan ? 'Pending confirmation' :
-    sample ? 'Local preview' : held ? 'On hold' : legacy ? 'Legacy · read only' : 'Awaiting approval';
+    sample ? 'Local preview' : held ? 'On hold' : guided ? 'Unpaid' : legacy ? 'Legacy · read only' : 'Awaiting approval';
   showMeter(bundle, updated => {
     render(updated);
-    $('summary').scrollIntoView({ block:'start' });
-    toast('Correction checked. No payment made.');
+    if (!$('review-view').hidden && !modal.open) {
+      focusReview();
+      if (!guided) toast('Correction checked. No payment made.');
+    }
+  }, async () => {
+    await showReceipt();
+    if (!$('receipt-view').hidden) {
+      window.scrollTo({top:0,behavior:'instant'});
+      $('receipt-check')?.focus({preventScroll:true});
+    }
   });
   const editText = sample ? 'Edit sample' : 'View input';
   $('summary').innerHTML = `<div class="row-wrap"><h2>${sample ? 'Sample comparison' : `Review #${r.id.slice(0,8).toUpperCase()}`}</h2><span class="tag ${held?'hold':verified?'green':''}">${state}</span></div>
@@ -67,9 +92,9 @@ function render(bundle, sample = false) {
     <div class="refund"><span>${verified?'Confirmed return':receipts?'Saved return · recheck':plan?'Planned return':'Unused budget'}</span><b>${xlm(r.refund)} XLM</b></div>
     <div class="checks">${r.calls.map(c=>`<div class="call ${c.status}"><span class="icon">${icon(c.status==='done'?'check':'stop')}</span><span>${safe(c.label)}</span><b>${c.status==='done'?xlm(c.price):'Blocked'}</b></div>`).join('')}</div>
     ${blocked?`<p class="reason">Next check costs ${xlm(r.calls.at(-1).price)} XLM. Nothing billed for it.</p>`:''}
-    <button class="primary wide" id="settle" ${sending || held || legacy ? 'disabled':''}>${sending?'Confirming on Testnet…':receipts?'Verify on Stellar':plan?'Resume settlement':held?'Payment on hold':legacy?'New review required':sample?'Run metered review':'Review settlement'} ${icon(held?'stop':'arrow')}</button>
-    <p class="caption">${verified?'Both ledgers and balances checked live this session':receipts?'Saved receipts are not independently checked yet':plan?'Not confirmed · Retry the same signed plan':held?'Resolve disputed charges first':sample?'Run the local provider · No payment':legacy?'Edit the cap to start a signed usage review':'Test XLM only · No wallet required'}</p>`;
-  $('proof').innerHTML = `<div class="card proof-bar"><span class="stamp">${icon('shield')}</span><div><strong>${bundle.gate?'Approval fingerprint':'Review fingerprint'}</strong><p>${short(fingerprint)} · ${receipts?'Testnet receipts included':plan?'Signed, not confirmed':'Not yet on Stellar'}</p></div>
+    <button class="primary wide" id="settle" ${sending || held || legacy || guided ? 'disabled':''}>${sending?'Confirming on Testnet…':receipts?'Verify on Stellar':plan?'Resume settlement':held?'Payment on hold':guided?'Settlement disabled':legacy?'New review required':sample?'Run metered review':'Review settlement'} ${icon(held?'stop':'arrow')}</button>
+    <p class="caption">${verified?'Both ledgers and balances checked live this session':receipts?'Saved receipts are not independently checked yet':plan?'Not confirmed · Retry the same signed plan':guided?'Local exercise · No transaction':held?'Resolve disputed charges first':sample?'Run the local provider · No payment':legacy?'Edit the cap to start a signed usage review':'Test XLM only · No wallet required'}</p>`;
+  $('proof').innerHTML = `<div class="card proof-bar"><span class="stamp">${icon('shield')}</span><div><strong>${held?'Held bill fingerprint':bundle.gate?'Approval fingerprint':'Review fingerprint'}</strong><p>${short(fingerprint)} · ${receipts?'Testnet receipts included':plan?'Signed, not confirmed':guided?'Local only':'Not yet on Stellar'}</p></div>
       <button class="outline" id="audit">Verify proof ${icon('arrow')}</button></div>
     ${plan?`<div class="card chain"><h3>${receipts?'Testnet receipts':'Pending transaction IDs'}</h3>
       ${['open','close'].map(phase=>`<div><b>${phase==='open'?'Fund':'Settle'}</b>${link(plan[phase])}<span>${verified?`Ledger ${safe(receipts[phase].ledger)} · Fee ${safe(receipts[phase].fee)} XLM`:receipts?`Saved ledger ${safe(receipts[phase].ledger)} · online recheck needed`:'Not verified'}</span></div>`).join('')}
@@ -78,7 +103,7 @@ function render(bundle, sample = false) {
   run('edit', () => edit(r.csv, r.cap, true));
   run('source', () => sample ? edit(r.csv,r.cap) : source());
   run('export', () => {
-    const { gate, ...proof } = bundle;
+    const { gate, dispute, proposal, ...proof } = bundle;
     saveFile(`orbitpact-${r.id.slice(0,8)}.json`,JSON.stringify(proof,null,2),'application/json');
     toast('Export includes the input CSV. Share only with your reviewer.');
   });
@@ -90,15 +115,18 @@ async function runSample(scenario, button) {
   const { csv, cap, id } = example.analysis.report;
   button.disabled = true;
   const label = button.innerHTML;
+  button.setAttribute('aria-busy','true');
   button.textContent = 'Running local tool…';
   try {
-    const result = await api('runs', { csv, cap, scenario, sampleId: scenario === 'clean' ? id : undefined });
+    const result = scenario === 'dispute' ? await api('disputes', {}) :
+      await api('runs', { csv, cap, scenario, sampleId: scenario === 'clean' ? id : undefined });
     if (!button.isConnected || button.closest('[hidden]') || modal.open) return;
     render(result);
     view('review');
-    $('summary').scrollIntoView({block:'start'});
+    focusReview();
   } finally {
     button.disabled = false;
+    button.removeAttribute('aria-busy');
     button.innerHTML = label;
   }
 }
@@ -153,7 +181,7 @@ async function history() {
        <span><b>${safe(item.leader || `#${item.id.slice(0,8)}`)}</b><small>${new Date(item.mtimeMs).toLocaleString('en-US')}</small></span>
        <span>${item.due?`${xlm(item.due)} XLM`:''}<small>${item.status}</small></span>${icon('arrow')}</button>`).join('') || '<p class="empty">No saved reviews yet. Run a review to start.</p>'}`);
   for (const button of document.querySelectorAll('.past')) button.onclick = async () => {
-    try { render(await api(`runs/${button.dataset.id}`)); view('review'); modal.close(); }
+    try { render(await api(`runs/${button.dataset.id}`)); view('review'); modal.close(); focusReview(); }
     catch (e) { error(e); }
   };
 }
@@ -161,6 +189,7 @@ function confirmPayment() {
   const approved = current;
   const { report } = approved.analysis;
   const pending = Boolean(approved.plan);
+  if (approved.purpose === 'local-dispute') throw new Error('This local exercise can never settle.');
   if (!pending && !current.gate?.matches) throw new Error('Check provider charges first.');
   const steps = report.calls.filter(c => c.status === 'done').length;
   const maxFee = ((6 + steps + (report.refund === '0' ? 0 : 1)) / 10000).toFixed(4);
@@ -286,7 +315,7 @@ function showReceipt() {
     await batches.open('repeat');
     window.scrollTo(0,0);
     $('batch-view').querySelector('[data-batch=repeat]')?.focus({preventScroll:true});
-  }, bundle => invoices.upload(bundle, () => view('invoice')));
+  }, bundle => invoices.upload(bundle, () => view('invoice')), button => runSample('dispute', button));
 }
 run('receipt-tab', showReceipt);
 async function route() {

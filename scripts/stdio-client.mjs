@@ -27,7 +27,7 @@ export function client(args = [], timeoutMs = 15000) {
     } finally { clearTimeout(timer); }
   }
   async function init(version = '2025-11-25') {
-    const response = await request('initialize', { protocolVersion: version, capabilities:{}, clientInfo:{name:'OrbitPact-QA',version:'0.6.0'} });
+    const response = await request('initialize', { protocolVersion: version, capabilities:{}, clientInfo:{name:'OrbitPact-QA',version:'0.7.0'} });
     if (response.result?.protocolVersion !== '2025-11-25' || !response.result?.capabilities.tools) throw new Error('MCP negotiation failed.');
     send({ jsonrpc:'2.0', method:'notifications/initialized' });
     return response.result;

@@ -1,0 +1,17 @@
+{
+  "charges": [
+    {
+      "eventId": "285218ef-fe5e-412d-88f7-4599a3b26a51/validate",
+      "amount": "0.05"
+    },
+    {
+      "eventId": "285218ef-fe5e-412d-88f7-4599a3b26a51/dedupe",
+      "amount": "0.1"
+    },
+    {
+      "eventId": "285218ef-fe5e-412d-88f7-4599a3b26a51/rank",
+      "amount": "0.15"
+    }
+  ],
+  "signature": "cTcU6nSk2C/Hh9sP1ANSc8SxAJ+ZuuFbGs8TgQwNqZUrLG+DTvVENSCoM9xqCHKvIKphI9PLK2bTwOhvNc2UAw=="
+}

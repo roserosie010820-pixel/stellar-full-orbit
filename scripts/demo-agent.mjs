@@ -7,7 +7,7 @@ import { verifyOnline } from '../src/stellar.mjs';
 import { verifyBundle } from '../src/pair.mjs';
 
 const protocol = '2025-11-25';
-const serverInfo = { name: 'orbitpact-invoice-audit', title: 'OrbitPact Invoice Audit', version: '0.6.0' };
+const serverInfo = { name: 'orbitpact-invoice-audit', title: 'OrbitPact Invoice Audit', version: '0.7.0' };
 const online = { type: 'boolean', default: false, description: 'Read public sample records on Stellar Testnet.' };
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });

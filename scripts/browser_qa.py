@@ -204,7 +204,7 @@ try:
             page.evaluate('window.scrollTo(0,0)')
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),width
             assert page.locator('#meter table').evaluate('t=>t.offsetWidth <= t.parentElement.clientWidth + 1'),width
-            if width in (1440,390): page.screenshot(path=str(screens/f'hold-{width}.png'),full_page=True)
+            if width in (1440,390): page.screenshot(path=str(screens/f'hold-{width}.png'),full_page=True,animations='disabled')
         page.set_viewport_size({'width':1280,'height':900})
         page.click('#meter-refs summary')
         with page.expect_download() as raw: page.click('#download-meter')
@@ -334,8 +334,8 @@ try:
         for width in [1440,1151,1024,971,900,821,820,621,491,390,320]:
             page.set_viewport_size({'width':width,'height':950});page.mouse.move(0,0)
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
-            assert page.evaluate("[...document.querySelectorAll('#receipt-view button,nav button,#receipt-view table')].every(e=>e.scrollWidth<=e.clientWidth+1)"),width
-            if width in [1440,390]:page.screenshot(path=str(screens/f'receipt-{width}.png'),full_page=True)
+            assert page.evaluate("[...document.querySelectorAll('#receipt-view button,nav,nav button,#receipt-view table,#receipt-view td')].every(e=>e.scrollWidth<=e.clientWidth+1)"),width
+            if width in [1440,390]:page.screenshot(path=str(screens/f'receipt-{width}.png'),full_page=True,animations='disabled')
         page.emulate_media(reduced_motion='reduce')
         assert page.locator('.receipt-intro').evaluate('(e)=>getComputedStyle(e).animationName')=='none'
         assert page.locator('.receipt-step').first.evaluate('(e)=>parseFloat(getComputedStyle(e).transitionDuration)<0.001')
@@ -397,6 +397,84 @@ try:
         assert page.evaluate("fetch('/api/runs').then(r=>r.json())")==start_history
         assert not errors,errors
         print('PASS v2 receipt: 11 widths, keyboard, 5 IDs, archive, offline recovery, proof export, two 0.60 batches, no history or settlement writes; live:',live)
+        page.emulate_media(reduced_motion='reduce')
+        for width in [1440,390]:
+            page.set_viewport_size({'width':width,'height':900})
+            page.mouse.move(0,0)
+            page.goto('about:blank');page.goto(url)
+            expect(page.locator('#receipt-try')).to_be_visible()
+            assert page.locator('#receipt-try').bounding_box()['y']<780
+            page.locator('#receipt-try').focus();page.keyboard.press('Enter')
+            expect(page.locator('#exercise')).to_be_focused()
+            expect(page.locator('#meter')).to_contain_text('Payment on hold')
+            expect(page.locator('#settle')).to_be_disabled()
+            expect(page.locator('#correct-bill')).to_have_count(0)
+            assert page.locator('#exercise').bounding_box()['y']>=page.locator('header').bounding_box()['height']
+            def export_json(selector,name):
+                with page.expect_download() as dl:page.click(selector)
+                path=work/name;dl.value.save_as(str(path));return json.loads(path.read_text(encoding='utf8'))
+            note=export_json('#dispute-note','dispute.json')
+            assert len(note['findings'])==2 and not note['authorization'] and not any(s in str(note) for s in ['Juniper','unit_usd','outputHash','signature'])
+            def review_widths(phase):
+                for w in [1440,1151,1024,971,900,821,820,621,491,390,320]:
+                    page.set_viewport_size({'width':w,'height':900})
+                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(phase,w)
+                    assert page.evaluate("[...document.querySelectorAll('#meter button,#exercise li,header nav')].every(e=>e.scrollWidth<=e.clientWidth+1)"),(phase,w)
+                page.set_viewport_size({'width':width,'height':900})
+                page.mouse.move(0,0);page.evaluate('window.scrollTo(0,0)')
+                if phase=='proposal':page.screenshot(path=str(screens/f'proposal-{width}.png'),full_page=True,animations='disabled')
+            page.click('#meter-refs summary')
+            first=export_json('#download-meter','signed-first.json')
+            order=export_json('#download-request','buyer-request.json')
+            page.click('#meter-refs summary')
+            review_widths('held')
+            held=export_json('#export','local-original.json')
+            assert len(held['analysis']['meter']['statements'])==1 and 'dispute' not in held and 'gate' not in held
+            assert note['original']==held['analysis']['fingerprint'] and note['order']==held['analysis']['report']['id']
+            assert note['order']!='15b679ad-09ad-4890-99c6-a74d506dddbb'
+            page.locator('#request-bill').focus();page.keyboard.press('Enter')
+            expect(page.locator('#meter')).to_contain_text('Signed revision ready');expect(page.locator('#exercise')).to_be_focused()
+            expect(page.locator('#summary .tag')).to_contain_text('On hold');expect(page.locator('#settle')).to_be_disabled()
+            expect(page.locator('#meter-refs')).to_contain_text('Linked correction')
+            page.click('#earlier summary');assert page.locator('#earlier .flag').count()==2
+            review_widths('proposal')
+            page.click('#verify-tab');page.click('#recheck');expect(page.locator('#verdict')).to_contain_text('payment on hold');page.click('#dismiss')
+            page.locator('#correct-bill').focus();page.keyboard.press('Enter')
+            expect(page.locator('#exercise')).to_contain_text('Corrected, not paid');expect(page.locator('#exercise')).to_be_focused()
+            expect(page.locator('#settle')).to_be_disabled();expect(page.locator('#meter')).to_contain_text('Settlement disabled')
+            review_widths('accepted')
+            fixed=export_json('#export','local-accepted.json')
+            assert fixed['analysis']['meter']['active']==1 and 'plan' not in fixed and 'receipts' not in fixed
+            assert held['analysis']['meter']['statements'][0]==fixed['analysis']['meter']['statements'][0]
+            assert held['analysis']['report']==fixed['analysis']['report'] and held['analysis']['meter']['provider']==fixed['analysis']['meter']['provider']
+            page.click('#meter-refs summary')
+            second=export_json('#download-reply','reply.json')
+            assert first['statements']+[second]==fixed['analysis']['meter']['statements']
+            assert order['id']==note['order']
+            page.click('#open-archive');expect(page.locator('#receipt-check')).to_be_focused()
+            expect(page.locator('#receipt-state')).to_contain_text('Archive only')
+            assert '15B679AD' in page.inner_text('.receipt-kicker')
+        saved=page.evaluate("fetch('/api/runs').then(r=>r.json())")
+        page.click('#invoice-tab');page.click('#invoice-import');page.click('#usage-switch')
+        expect(page.locator('#reply-drop')).not_to_be_visible()
+        page.locator('#order-file').set_input_files(str(work/'buyer-request.json'))
+        page.locator('#provider-file').set_input_files(str(work/'signed-first.json'))
+        page.fill('#trusted-key',note['provider']);page.click('#usage-check')
+        expect(page.locator('#usage-result')).to_contain_text('Disputed charges')
+        expect(page.locator('#reply-drop')).to_be_visible()
+        assert export_json('#usage-note','verified-dispute.json')==note
+        page.locator('#reply-file').set_input_files(str(root/'examples/reply.json'))
+        expect(page.locator('#error')).to_be_visible();expect(page.locator('#usage-result')).to_be_empty()
+        page.locator('#reply-file').set_input_files(str(work/'reply.json'))
+        expect(page.locator('#usage-result')).to_contain_text('Charges match')
+        checked=export_json('#usage-export','reply-findings.json')
+        assert checked['fingerprint']==fixed['analysis']['fingerprint'] and checked['original']['fingerprint']==note['original']
+        assert not checked['authorization'] and not checked['online']
+        page.fill('#trusted-key','');expect(page.locator('#usage-result')).to_be_empty();expect(page.locator('#reply-drop')).not_to_be_visible()
+        page.click('#dismiss');assert page.evaluate("fetch('/api/runs').then(r=>r.json())")==saved
+        print('PASS detached: original + later reply exported separately, alternate order refused, exact dispute and accepted digest reproduced, no history change')
+        assert not errors,errors
+        print('PASS guided keyboard: new hold -> JSON dispute -> linked proposal still held -> accepted but unpaid -> separate archive; 11 widths per state; local only')
         print('QA screens:',screens.name)
         ctx.close()
 finally:

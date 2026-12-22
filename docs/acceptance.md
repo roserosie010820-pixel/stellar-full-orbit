@@ -2,10 +2,13 @@
 
 See [event details](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) and [official rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules). This checklist covers local behavior and independent verification. It is not evidence of entry or eligibility.
 
-Run the three commands in [Run locally](../README.md#run-locally). No credentials or new transaction needed.
+Use `npm run demo` as described in [How to run](../README.md#how-to-run). Run `npm run judge` separately for the offline script. No credentials or new transaction needed.
 
 | Question | Action | Expected result |
 |---|---|---|
+| Will a new signed bill actually be held? | Receipt → Try a payment hold → Export proof. | One signed statement, no payment plan. Row 3 is underpriced, row 4 is a duplicate. Both totals 0.30. |
+| Does the supplier reply after the dispute? | Download dispute JSON → Request correction → Verify locally before accepting. | A second statement arrives from the same local worker, but the first remains active. The dispute omits quotes; no provider contact outside the machine. |
+| Does the proposal unlock payment? | Accept signed correction → Export proof → See archived payment. | Both revisions, `active:1`, no plan or payment. The archive is a different order. Try [a detached reply](provider.md#check-a-later-reply) to avoid even creating a local order. |
 | Which version was paid? | Receipt → #3 → Inspect hashes and return → Check on Stellar. | Original and replacement total 0.30. Approval `48b55c…` binds the corrected three lines. Ledgers 6346585/6346586; ranking ID 27258379311255555. A failed read removes the live label. |
 | Can I compare the files myself? | Receipt → Check invoice CSV → `examples/v2-original.csv` → Match locally; repeat with `examples/v2-corrected.csv`. | Same preselected v2 proof; only the corrected lines match. These files are unsigned projections, not two invoices issued by a real vendor. |
 | Does 0.60 always mean duplicate billing? | Receipt → Compare bills → V2 duplicate, then Two payouts → Review question. | Three shared operations vs six distinct ones. In the second case the parsed quotes and all three output hashes recur. Ask why. The draft excludes quotes and is not sent. |

@@ -1,0 +1,40 @@
+{
+  "provider": "GD4MJIKCMB5DTF64YBOHQ7TNVK2YCT2EVYBAI32FAGFPA4PDGGT4FMZ2",
+  "events": [
+    {
+      "id": "285218ef-fe5e-412d-88f7-4599a3b26a51/validate",
+      "outputHash": "5e093ecb80674e3ee255005a0f205e823b31f32a1fc87315159474444d8a5382"
+    },
+    {
+      "id": "285218ef-fe5e-412d-88f7-4599a3b26a51/dedupe",
+      "outputHash": "4a75e8f115ddda0531962d2f6813065dfc141e51d76d7222dff69e347d85c687"
+    },
+    {
+      "id": "285218ef-fe5e-412d-88f7-4599a3b26a51/rank",
+      "outputHash": "33efc324975a97c751de8b6a5744e059fd4ebffa00e4c0ad6c6eb2e47658f633"
+    }
+  ],
+  "statements": [
+    {
+      "charges": [
+        {
+          "eventId": "285218ef-fe5e-412d-88f7-4599a3b26a51/validate",
+          "amount": "0.05"
+        },
+        {
+          "eventId": "285218ef-fe5e-412d-88f7-4599a3b26a51/dedupe",
+          "amount": "0.1"
+        },
+        {
+          "eventId": "285218ef-fe5e-412d-88f7-4599a3b26a51/rank",
+          "amount": "0.1"
+        },
+        {
+          "eventId": "285218ef-fe5e-412d-88f7-4599a3b26a51/validate",
+          "amount": "0.05"
+        }
+      ],
+      "signature": "4MGUG3DbxTlfZU0u5DqvU7mkIk2Wr2Q4+hw+mO/OqXHMzFfjp+tq+lxJvQZU/MJrrhXH9spCBy9SSKU/Lp7AAQ=="
+    }
+  ]
+}

@@ -1,10 +1,11 @@
 {
   "name": "orbitpact",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "Signed usage checks and operation-level duplicate invoice review on Stellar",
   "type": "module",
   "scripts": {
+    "demo": "node scripts/demo.mjs",
     "start": "node server.mjs",
     "test": "node --test",
     "judge": "node scripts/judge.mjs",

@@ -6,6 +6,8 @@ import { sample, validId } from './src/quotes.mjs';
 import { NetworkError, verifyOnline } from './src/stellar.mjs';
 import { verifyBundle } from './src/pair.mjs';
 
+import { disputeNote } from './src/dispute.mjs';
+import { correctedAnalysis, inspectAnalysis } from './src/meter.mjs';
 import { demoReceipt, confirmReceipt } from './src/receipt.mjs';
 import { traceOperations } from './src/operations.mjs';
 import { auditBatch, batchCsv } from './src/batch.mjs';
@@ -39,11 +41,16 @@ async function body(req, limit = 600000) {
 // Derived presentation state is never taken from a stored or uploaded proof.
 function present(bundle) {
   const { gate } = verifyBundle(bundle);
+  if (bundle.purpose === 'local-dispute' && gate && !gate.matches) {
+    const dispute = disputeNote(bundle.analysis);
+    const proposal = gate.canCorrect ? inspectAnalysis(correctedAnalysis(bundle.analysis)).gate : undefined;
+    return { ...bundle, gate, dispute, proposal };
+  }
   return { ...bundle, gate };
 }
 
 export function createServer(store = workspace(), { allowTestnet = false } = {}) {
-  return http.createServer(async (req, res) => {
+  const server = http.createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'");
     res.setHeader('Referrer-Policy', 'no-referrer');
@@ -91,13 +98,15 @@ export function createServer(store = workspace(), { allowTestnet = false } = {})
         const data = await body(req);
         if (pathname === '/api/trace') return send(200, await traceOperations(data.bundle));
         if (pathname === '/api/runs') return send(201, present(await store.create(data.csv, data.cap, data.sampleId, data.scenario)));
-        if (pathname === '/api/correct') return send(200, present(await store.correct(data.id, data.fingerprint)));
+        if (pathname === '/api/disputes') return send(201, present(await store.startDispute()));
+        if (pathname === '/api/request-correction') return send(200, present(await store.requestCorrection(data.id, data.fingerprint)));
+        if (pathname === '/api/correct') return send(200, present(await store.correct(data.id, data.fingerprint, data.proposal)));
         if (pathname === '/api/settle') {
           if (allowTestnet !== true) return send(403, {error:'Settlement disabled. This workspace is in review mode.'});
           return send(200, present(await store.pay(data.id, data.fingerprint)));
         }
         if (pathname === '/api/usage') {
-          return send(200, auditUsage(data.order, data.response, data.provider, data.correction === true));
+          return send(200, auditUsage(data.order, data.response, data.provider, data.correction === true, data.reply));
         }
         if (pathname === '/api/invoice-template') return send(200, { csv: invoiceTemplate(data.bundle) });
         if (pathname === '/api/invoice') {
@@ -117,14 +126,22 @@ export function createServer(store = workspace(), { allowTestnet = false } = {})
       send(400, { error: e.message.slice(0, 250) });
     }
   });
+  server.once('close', () => store.close?.());
+  return server;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+function listen(allowTestnet) {
   const port = Number(process.env.PORT ?? 4173);
-  const args = process.argv.slice(2);
-  const allowTestnet = args.length === 1 && args[0] === '--allow-testnet';
-  if (args.length && !allowTestnet) throw new Error('Usage: node server.mjs [--allow-testnet]');
   const server = createServer(workspace(), { allowTestnet });
   server.on('error', e => { console.error(`Cannot start on ${port}: ${e.code}`); process.exitCode = 1; });
   server.listen(port, '127.0.0.1', () => console.log(`OrbitPact • http://127.0.0.1:${server.address().port} • ${allowTestnet ? 'Testnet settlement enabled' : 'Review mode · settlement disabled'}`));
+}
+
+export function startReview() { listen(false); }
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const args = process.argv.slice(2);
+  const allowTestnet = args.length === 1 && args[0] === '--allow-testnet';
+  if (args.length && !allowTestnet) throw new Error('Usage: node server.mjs [--allow-testnet]');
+  listen(allowTestnet);
 }

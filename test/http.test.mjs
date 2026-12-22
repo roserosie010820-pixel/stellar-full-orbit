@@ -163,3 +163,34 @@ test('review mode is server-enforced: a matched order cannot be submitted with a
   assert.match((await response.json()).error,/disabled/);
   assert.equal((await (await api('/api/runs/'+id)).json()).plan,undefined);
 });
+
+test('guided dispute: separate signed proposal, explicit acceptance, no payment even on a write-enabled server', async t => {
+  const api = await app(t, true);
+  const held = await (await api('/api/disputes', {})).json();
+  const order = { id:held.analysis.report.id, fingerprint:held.analysis.fingerprint };
+  assert.equal(held.analysis.meter.statements.length, 1);
+  assert.equal(held.gate.canCorrect, false);
+  assert.equal(held.dispute.original, order.fingerprint);
+  assert.equal(held.proposal, undefined);
+  assert.equal((await api('/api/correct', order)).status, 400);
+  const pending = await (await api('/api/request-correction', order)).json();
+  assert.equal(pending.gate.matches, false);
+  assert.equal(pending.gate.canCorrect, true);
+  assert.equal(pending.proposal.matches, true);
+  assert.deepEqual(pending.dispute, held.dispute);
+  assert.deepEqual(await (await api('/api/runs/'+order.id)).json(),pending);
+  assert.equal((await api('/api/correct', order)).status, 400);
+  const approval = { ...order, proposal:pending.proposal.fingerprint };
+  const fixed = await (await api('/api/correct', approval)).json();
+  assert.equal(fixed.gate.original.fingerprint, order.fingerprint);
+  assert.equal(fixed.analysis.fingerprint, approval.proposal);
+  assert.deepEqual(fixed.analysis.report, held.analysis.report);
+  assert.deepEqual(fixed.analysis.meter.events, held.analysis.meter.events);
+  assert.equal(fixed.analysis.meter.provider, held.analysis.meter.provider);
+  assert.equal((await api('/api/request-correction', order)).status,400);
+  const blocked = await api('/api/settle', { id:order.id, fingerprint:approval.proposal });
+  assert.equal(blocked.status, 400);
+  assert.match((await blocked.json()).error, /never settle/);
+  assert.equal(fixed.plan,undefined);
+  assert.equal((await (await api('/api/runs')).json()).length,1);
+});

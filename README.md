@@ -6,28 +6,37 @@ A procurement team buys a supplier comparison from a metered tool. The tool char
 
 The original bill was held locally. **Only its signed correction was paid on [Stellar Testnet](https://horizon-testnet.stellar.org/transactions/4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6).** The provider received 0.30 test XLM, the buyer received 0.10 back, and the temporary account closed. The supplier quotes, provider and billing mistakes are synthetic. No goods were purchased.
 
-## Run locally
+## How to run
 
-**How to run:** clone this repository, enter its root and use Node.js 22.12+ with npm 10+ (tested on Node 24.22.0). No separate build, wallet, database, extension, user key, paid API or LLM. Installation requires registry access or a populated npm cache.
+Clone this repository, enter its root and use Node.js 22.12+ with npm 10+ (tested on Node 24.22.0, npm 11.19.1). No wallet, keys, build step, extension, database or LLM.
 
 ```sh
-npm ci --ignore-scripts
-npm run judge
-npm start
+npm run demo
 ```
 
-Open [Receipt](http://127.0.0.1:4173/#receipt). Start with the three-step Review path, then select any charge to connect the signed row to its exact operation. Set `PORT` for this process if needed. Stop with Ctrl+C. The server listens on IPv4 loopback only. **Review mode is the default:** it allows local jobs and corrections, but rejects payment requests on the server. A new review saves its input and result in `.local/orders/` on this machine. Use synthetic data. Do not expose it to other users.
+Open [OrbitPact](http://127.0.0.1:4173/#receipt) → **Try a payment hold**. That starts a new local tool process. **Check on Stellar** reads a *different*, previously settled Testnet example. No new transaction is needed.
 
-- `npm run judge` works offline after install. Look for `HOLD`, `ARCHIVE v2`, `ADVISORY` and finally `PASS`. It runs a fresh provider process, checks a pinned example, rejects a bad bill, builds unsigned drafts for a correction, replays both archived pairs, tests six batches, a saved review, [28 synthetic comparisons](docs/batch.md#controlled-comparison-where-simple-rules-fail) and real read-only MCP subprocesses.
+- On a fresh checkout `demo` runs `npm ci --ignore-scripts --no-audit --no-fund` using the lockfile. This needs registry access or a populated npm cache. Existing `node_modules` is not replaced: use a fresh checkout if it is incomplete. For manual setup, run `npm ci --ignore-scripts` in a fresh clone, then `npm start`.
+- **Review mode:** the server rejects payments. It listens on IPv4 loopback only. No required environment variables; use `PORT` to change the port. Stop with Ctrl+C. New jobs (including source CSV) persist in `.local/orders/` on this machine. Use synthetic data and do not expose the workspace to others.
+- `npm run judge` works offline after install. Look for `HOLD`, `ARCHIVE v2`, `ADVISORY` and finally `PASS`. It runs a fresh provider process, checks a pinned original and separate reply, rejects a bad bill and a not-yet-accepted proposal, builds unsigned drafts for a correction, replays both archived pairs, tests six batches, a saved review, [28 synthetic comparisons](docs/batch.md#controlled-comparison-where-simple-rules-fail) and real read-only MCP subprocesses.
 - `npm run judge -- --online` also reads four existing transactions, both sets of balances and ten close operations from Horizon. Missing or inconsistent evidence fails the online check. It does not pay or update the archives. See [Testnet reference](README.md#testnet-reference) for direct links and limitations. Neither command writes order history.
 
 ## Judge walkthrough
 
-1. **Receipt → Review path → Check on Stellar.** Select each of the three mapped tool calls to compare original rows, the buyer-approved correction and its exact operation. Recheck the two transactions and five settlement operations on Horizon. Expand **Inspect hashes and return** to see which approval both memos bind. The archive starts unconfirmed; a failed recheck removes the live-confirmed state.
-2. **Compare bills → V2 duplicate.** Two differently ordered files each match alone. Together they claim **0.60 against 0.30**. Trace an operation. If the issuer confirms a copy, exclude `v2-reissued.csv`, export the review JSON, restore the file, then replay the JSON. No file is silently discarded.
-3. **Two payouts.** Still 0.60, but now six distinct payment operations. The lines match. Both jobs produced identical results from the same parsed quotes, so **Review question** asks why both runs were ordered. It sends nothing. **Valid split** shows why rejecting every repeated transaction hash would also be wrong.
-4. **Receipt → Check invoice CSV.** The buyer proof is preselected. Choose [v2-original.csv](examples/v2-original.csv) and **Match locally**. Repeat from Receipt with [v2-corrected.csv](examples/v2-corrected.csv). Both total 0.30. Only the second matches. These CSVs project the signed lines onto the eventual close for comparison; the original was not paid. CSV row numbers include a header, statement rows do not.
-5. **Invoices → Try a payment hold.** This creates a *new local* order. Inspect **Signer & usage events**, then **Accept signed correction → Original bill**. The old revision stays visible. **Review settlement** shows the payment breakdown and `Settlement disabled`. This fresh job is unpaid. Try **New review → Load sample → 1 stroop short** to stop before ranking.
+**A. Stop a bad bill.** Synthetic job, fresh local signatures, always unpaid.
+
+1. **Receipt → Try a payment hold.** Four charges for three completed steps. Both totals are 0.30. Open **Signer & usage events** or export the proof: there is only one signed bill, not a prepared replacement. **Download dispute JSON** lists the two disputed rows without source quotes.
+2. **Request correction** within five minutes. A separate local worker checks the dispute against its execution log, then signs a linked reply. The proposed bill has three matches. The original is **still on hold**. Expand **Original bill**, or use **Verify → Verify locally** to check the active revision.
+3. **Accept signed correction.** Same job, signer and outputs; new fingerprint. Both versions stay in the export. No buyer payment was signed. This exercise cannot settle even in write-enabled mode. [Desktop](evidence/proposal-1440.png) · [Mobile](evidence/proposal-390.png) · [Recheck a later reply from files](docs/provider.md#check-a-later-reply).
+
+**B. Trace the paid version.** Separate Testnet archive, synthetic business case.
+
+4. **See archived payment → Review path → Check on Stellar.** Select each of the three mapped tool calls to compare original rows, the buyer-approved correction and its exact operation. Recheck the two transactions and five settlement operations on Horizon. Expand **Inspect hashes and return** to see which approval both memos bind. The archive starts unconfirmed; a failed recheck removes the live-confirmed state.
+5. **Compare bills → V2 duplicate.** Two differently ordered files each match alone. Together they claim **0.60 against 0.30**. Trace an operation. If the issuer confirms a copy, exclude `v2-reissued.csv`, export the review JSON, restore the file, then replay the JSON. No file is silently discarded.
+6. **Two payouts.** Still 0.60, but now six distinct payment operations. The lines match. Both jobs produced identical results from the same parsed quotes, so **Review question** asks why both runs were ordered. It sends nothing. **Valid split** shows why rejecting every repeated transaction hash would also be wrong.
+7. **Receipt → Check invoice CSV.** The buyer proof is preselected. Choose [v2-original.csv](examples/v2-original.csv) and **Match locally**. Repeat from Receipt with [v2-corrected.csv](examples/v2-corrected.csv). Both total 0.30. Only the second matches. These CSVs project the signed lines onto the eventual close for comparison; the original was not paid. CSV row numbers include a header, statement rows do not.
+
+Want a different input? **New review → Load sample → 1 stroop short** stops before ranking. **Invoices → Try a payment hold** is the older one-shot comparison: both revisions arrive together. The archive also predates the two-turn exercise. No external vendor was contacted.
 
 ![Receipt comparing the held and corrected charges with the actual Testnet close](evidence/receipt-1440.png)
 
@@ -77,7 +86,7 @@ Juniper's duplicate is kept once. Marlin's lower unit price loses after freight:
 
 ## Optional Testnet write — not part of the read-only walkthrough
 
-**Skip this section when judging.** `npm start` rejects `/api/settle` with HTTP 403. Only an operator explicitly starting `node server.mjs --allow-testnet` enables the browser payment action. A separate **Review settlement → Approve & settle** then submits a new synthetic payment. The CLI command `npm run testnet` is also a write, independent of the web server. The settlement API is local and trusts the operator. The CLI is restricted to the public quote example. Never use Mainnet keys or real funds. Friendbot funds two ephemeral in-memory identities, one for the buyer and one for a demo tool recipient. The disposable provider signs its bill before approval; the buyer and task keys are created during preparation. No private keys are saved. This demo discards the provider key, so the recipient cannot spend the test proceeds. This is not a third-party seller, custody product, escrow, MPP/x402 service or Soroban contract.
+**Skip this section when judging.** `npm start` rejects `/api/settle` with HTTP 403. For ordinary local reviews only, an operator explicitly starting `node server.mjs --allow-testnet` enables the browser payment action. The guided Receipt exercise is always excluded. A separate **Review settlement → Approve & settle** then submits a new synthetic payment. The CLI command `npm run testnet` is also a write, independent of the web server. The settlement API is local and trusts the operator. The CLI is restricted to the public quote example. Never use Mainnet keys or real funds. Friendbot funds two ephemeral in-memory identities, one for the buyer and one for a demo tool recipient. The disposable provider signs its bill before approval; the buyer and task keys are created during preparation. No private keys are saved. This demo discards the provider key, so the recipient cannot spend the test proceeds. This is not a third-party seller, custody product, escrow, MPP/x402 service or Soroban contract.
 
 `npm run testnet` starts a **new** order and prints the ID. To resume an interrupted CLI run, use `npm run testnet -- <order-id>` in the same checkout; for a browser run inspect **History**. First check both existing hashes; never resubmit a successful transaction. Never create a second order to retry. One local process per workspace: do not run a separate settlement process on the same order. Signed envelopes are saved before submission in `.local/orders/`. They can still be submitted while valid, so keep pending files private and do not delete them. Restart reuses the same hashes; it cannot repair a permanently failed close, which could leave the task funded. No Mainnet recovery guarantee. After successful CLI verification a synthetic bundle is written to `evidence/`; the browser exports via **Export proof**. The parties, amounts, approval fingerprint and transactions are public. No original quote text is put on-chain.
 
@@ -99,9 +108,14 @@ node --use-env-proxy server.mjs
 ## Evidence boundary
 
 This repository is a competition prototype. It currently has **no real user trial, no customer, no revenue, and no production deployment**. Supplier quotes, invoices, billing errors, and local review sessions are synthetic. The archived Stellar Testnet transactions were created for this demo and do not represent a customer payment or commercial use. OrbitPact makes no adoption, savings, or Mainnet readiness claim.
+
 ## Who can use this today?
 
-The narrow fit is a buyer who can retain an independent order, replay a deterministic tool and receive itemized fees. A developer can try the [detached provider interface](docs/provider.md#try-a-detached-check); a second reviewer can [reproduce an exclusion](docs/batch.md#cli-and-handoff) without trusting the first calculation. If a spreadsheet already has trustworthy operation keys, it can do the same join. OrbitPact builds and verifies those keys from the buyer record. It cannot verify arbitrary AI output, infer purchase intent, authenticate a business or replace an ERP. No customer trials, measured savings or Mainnet readiness are claimed.
+Start with a team that pays for deterministic API calls, possibly ordered by an agent. The first integration is **a file check before approval**, not a new wallet or ERP migration. Keep the buyer request, independently pin the tool’s Stellar public key and ask the provider for signed, event-level charges. If it disagrees, return just the disputed rows and later verify a [reply](docs/provider.md#check-a-later-reply). An agent can inspect a pinned proof via [MCP](docs/mcp.md) but cannot accept or send money.
+
+For finance, [periodic duplicate-invoice review](https://docs.oracle.com/en/cloud/saas/financials/25d/ocuar/payables-invoice-audit-listing.html) is an existing task. OrbitPact adds evidence **inside a payout**. On [28 deliberately constructed pairs](docs/batch.md#controlled-comparison-where-simple-rules-fail), checking for an excess total missed 7 overlaps; blocking every repeated close incorrectly flagged 6 disjoint pairs. The operation comparison isolated all 22 overlaps on that set. This is neither a comparison against an ERP nor a field accuracy estimate.
+
+A second reviewer can [reproduce an exclusion](docs/batch.md#cli-and-handoff) without trusting the first calculation. If a spreadsheet already has trustworthy operation keys, it can do the same join. OrbitPact builds and verifies those keys from the buyer record. It cannot verify arbitrary AI output, infer purchase intent, authenticate a business or replace an ERP. No customer trials, measured savings or Mainnet readiness are claimed.
 
 ## Developer checks
 

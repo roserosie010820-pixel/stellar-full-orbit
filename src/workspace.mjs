@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { analyze, sample, validId } from './quotes.mjs';
 import { verifyBundle } from './pair.mjs';
-import { meteredOrder } from './provider.mjs';
+import { disputeNote, withProposal } from './dispute.mjs';
+import { beginExchange, meteredOrder } from './provider.mjs';
 import { correctedAnalysis } from './meter.mjs';
 import { settle, verifyOnline } from './stellar.mjs';
 
@@ -27,6 +28,39 @@ export async function saveJson(path, object) {
 // One local process per workspace. Single-flight prevents repeated UI clicks creating new plans.
 export function workspace(root = fileURLToPath(new URL('../.local/orders/', import.meta.url)), net) {
   const jobs = new Map();
+  // One provider process per unanswered example; never persist the identity.
+  const sessions = new Map();
+  let starting = 0, stopped = false;
+  function forget(id) {
+    const session = sessions.get(id);
+    if (!session) return;
+    clearTimeout(session.timer);
+    sessions.delete(id);
+    session.close();
+  }
+  function close() {
+    stopped = true;
+    for (const id of sessions.keys()) forget(id);
+  }
+  async function startDispute() {
+    if (stopped) throw new Error('Workspace closed.');
+    if (sessions.size + starting >= 4) throw new Error('Four local providers waiting. Resolve a hold in History or wait five minutes.');
+    starting++;
+    let session;
+    try {
+      session = await beginExchange();
+      const bundle = { ...session.bundle, purpose: 'local-dispute' };
+      const { id } = bundle.analysis.report;
+      disputeNote(bundle.analysis);
+      await mkdir(root, { recursive: true });
+      await writeFile(path(id), JSON.stringify(bundle), { flag: 'wx', mode: 0o600, flush: true });
+      if (stopped) throw new Error('Workspace closed.');
+      session.timer = setTimeout(() => forget(id), 300000);
+      sessions.set(id, session);
+      return bundle;
+    } catch (err) { session?.close(); throw err; }
+    finally { starting--; }
+  }
   function path(id) {
     if (!validId(id)) throw new Error('Invalid order ID.');
     return join(root, `${id}.json`);
@@ -97,16 +131,36 @@ export function workspace(root = fileURLToPath(new URL('../.local/orders/', impo
     jobs.set(id, { kind, fingerprint, job });
     return job;
   }
-  function correct(id, fingerprint) {
-    return change('correct', id, fingerprint, async bundle => {
+  function requestCorrection(id, fingerprint) {
+    return change('request', id, fingerprint, async bundle => {
+      if (bundle.purpose !== 'local-dispute' || bundle.plan) throw new Error('Not an open local dispute.');
+      const note = disputeNote(bundle.analysis);
+      if (bundle.analysis.meter.statements.length === 2) return bundle; // Lost response: do not sign twice.
+      const session = sessions.get(id);
+      if (!session) throw new Error('Local provider expired. This order stays on hold. Start a new local check.');
+      try {
+        const reply = await session.revise(note);
+        const updated = { ...bundle, analysis: withProposal(bundle.analysis, reply) };
+        await saveJson(path(id), updated);
+        return updated;
+      } finally { forget(id); }
+    });
+  }
+  function correct(id, fingerprint, proposal) {
+    if (proposal !== undefined && typeof proposal !== 'string') return Promise.reject(new Error('Invalid correction.'));
+    return change(proposal === undefined ? 'correct' : `correct:${proposal}`, id, fingerprint, async bundle => {
       if (bundle.plan) throw new Error('Already signed.');
       const updated = { ...bundle, analysis: correctedAnalysis(bundle.analysis) };
+      if ((bundle.purpose === 'local-dispute' || proposal !== undefined) && proposal !== updated.analysis.fingerprint) {
+        throw new Error('Correction changed. Review the signed proposal first.');
+      }
       await saveJson(path(id), updated);
       return updated;
     });
   }
   function pay(id, fingerprint) {
     return change('pay', id, fingerprint, async bundle => {
+      if (bundle.purpose === 'local-dispute') throw new Error('This local exercise can never settle.');
       if (bundle.receipts) {
         // A cache hit is not verification.
         await verifyOnline(bundle, net);
@@ -115,5 +169,5 @@ export function workspace(root = fileURLToPath(new URL('../.local/orders/', impo
       return settle(bundle, data => saveJson(path(id), data), net);
     });
   }
-  return { create, get, list, pay, correct };
+  return { create, get, list, pay, correct, startDispute, requestCorrection, close };
 }
