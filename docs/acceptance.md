@@ -2,7 +2,7 @@
 
 See [event details](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) and [official rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules). This checklist covers local behavior and independent verification. It is not evidence of entry or eligibility.
 
-Use `npm run demo` as described in [How to run](../README.md#how-to-run). Run `npm run judge` separately for the offline script. No credentials or new transaction needed.
+Use `npm run demo` as described in [How to run](../README.md#how-to-run). Run `npm run check` for the offline test, judge and MCP gate. No credentials or new transaction needed.
 
 | Question | Action | Expected result |
 |---|---|---|

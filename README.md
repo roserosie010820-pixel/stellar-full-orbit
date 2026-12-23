@@ -12,6 +12,8 @@ OrbitPact is a buyer-side review tool for accounts-payable, procurement, or FinO
 
 The point is **not a better duplicate-detection formula**. In the checked-in 28-pair synthetic comparison, simple CSV-field grouping catches the same overlaps as OrbitPact. The product twist is connecting buyer-approved work and output hashes → provider-signed usage and linked correction → invoice lines → exact Stellar close operations → explicit cross-period claim review. See [the evidence map and honest comparison](docs/positioning-and-validation.md).
 
+OrbitPact sits on the buyer side of the payment lifecycle: it checks whether each billed item maps to buyer-approved work and a Stellar operation, including classic payments created outside OrbitPact. It can complement a payment rail while leaving review decisions with the buyer; x402/MPP and Soroban escrow integrations are not claimed.
+
 The payment demo uses a temporary Stellar account with a `preAuthTx` signer restricted to one exact close transaction; it does not give an AI model a general spending key. This is a Testnet workflow demo, not production. The cross-period register is local, not shared or tamper-proof. No customer, real-user trial, external provider integration, x402/MPP, or new Soroban contract is claimed.
 
 For reviewers: [three-minute test](docs/positioning-and-validation.md#three-minute-reviewer-test). The 0.9.1 **Payment Inspector** extends the evidence trail to ordinary Testnet payment claims, including transactions created outside OrbitPact. The biller’s rows stay local; an independent buyer payee check and optional full-coverage check help separate a matching transfer from a matching invoice. An optional pinned MCP tool gives an agent a redacted read-only triage for one invoice and transaction selected by a person before launch; the agent cannot change the inputs or approve payment.
@@ -19,6 +21,8 @@ For reviewers: [three-minute test](docs/positioning-and-validation.md#three-minu
 ## Payment Inspector
 
 **Start here if you only want to inspect a payment.** Open [`inspector.html`](inspector.html) in a modern browser—no installation, wallet, login, or OrbitPact order is needed. Case A has two 0.30 XLM bills claiming the same three payments. Case B has the same billed total but six different payments; the sample’s repeated outputs call for a buyer review, not automatic deletion of a payout. Case C accepts a Testnet transaction hash and an independently obtained invoice CSV.
+
+**If the judge has one minute:** open `inspector.html`, view **A · Reissued bill**, then click **B · Second run**. A shows one payout claimed by two invoices; B shows two distinct payouts for repeated work. Both synthetic cases run without a network lookup. Use the [three-minute reviewer test](docs/positioning-and-validation.md#three-minute-reviewer-test) for the signed-work and correction flow.
 
 [Watch the 85-second walkthrough](evidence/OrbitPact-0.9.0-demo.mp4) · [English captions](evidence/OrbitPact-0.9.0-demo.en.srt) · [中文字幕](evidence/OrbitPact-0.9.0-demo.zh-CN.srt) · [Inspector screenshot](evidence/payment-inspector.png) · [Full Inspector guide](docs/inspector.md)
 
@@ -45,6 +49,7 @@ Open [OrbitPact](http://127.0.0.1:4173/#receipt) → **Try a payment hold**. Tha
 - `npm run judge` works offline after install. It exercises the local provider exchange, unsigned correction drafts, signed archives, synthetic batches, [28 controlled comparisons](docs/batch.md#controlled-comparison-where-simple-rules-fail) and read-only MCP subprocesses. Persistent register UI and the clean-checkout path are separately tested by `npm test` and recorded in the private handoff logs.
 - `npm run judge -- --online` reads four previously published transactions, both sets of balances and ten close operations from Horizon. Missing or inconsistent evidence fails the online check. It does not pay or update the archives. See [Testnet reference](README.md#testnet-reference) for direct links and limitations. Neither command writes order history.
 - **Payment Inspector:** `npm run inspect -- --example repeat` or `npm run inspect -- --example separate` replays the bundled cases. For a fresh read-only check, use `npm run inspect -- --online <64-character-testnet-hash> <invoice.csv> --csv`. Add `--recipient <G-address> --complete` only when checking coverage against a payee from an independent purchasing record. See [all limits and the seven-column CSV](docs/inspector.md).
+- **Offline acceptance gate:** after dependencies are available, `npm run check` runs unit/integration tests, the deterministic judge replay and MCP protocol QA. It uses bundled evidence and makes no Horizon request or on-chain submission.
 
 ## Judge walkthrough
 

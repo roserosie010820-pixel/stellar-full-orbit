@@ -8,6 +8,7 @@
     "demo": "node scripts/demo.mjs",
     "start": "node server.mjs",
     "test": "node --test",
+    "check": "npm test && npm run judge && npm run mcp:qa",
     "judge": "node scripts/judge.mjs",
     "inspect": "node scripts/inspect.mjs",
     "build:inspector": "node scripts/inspector-page.mjs",
