@@ -2,3 +2,4 @@
 examples/*.csv text eol=lf
 *.png binary
 receipt-lab.html text eol=lf
+inspector.html text eol=lf

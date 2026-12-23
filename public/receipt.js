@@ -52,7 +52,7 @@ function render(replay) {
   }).join('');
   root.innerHTML = `<section class="receipt-intro" aria-labelledby="receipt-title">
       <div class="receipt-intro-copy">
-        <div class="receipt-kicker"><span class="receipt-live-dot" aria-hidden="true"></span><span>Tool bill audit</span><span class="receipt-kicker-divider">/</span><span>Case #${safe(report.id.slice(0,8).toUpperCase())}</span></div>
+        <div class="receipt-kicker"><span class="receipt-live-dot" aria-hidden="true"></span><span>Synthetic bill audit</span><span class="receipt-kicker-divider">/</span><span>Case #${safe(report.id.slice(0,8).toUpperCase())}</span></div>
         <h1 id="receipt-title">Same total.<br><em>Two charges were wrong.</em></h1>
         <p>A quote tool signed four charges for three steps. Both bills total ${xlm(gate.billed)} XLM. Only one matches the work.</p>
         <div class="receipt-hero-facts" aria-label="Audit findings">
@@ -73,7 +73,7 @@ function render(replay) {
       </aside>
     </section>
     <div class="receipt-status"><span id="receipt-state" role="status">Archive only · ${safe(capturedAt.slice(0,10))} · Not checked online this session</span>
-      <div class="receipt-actions"><button class="outline" id="receipt-invoice">${icon('file')}Check invoice CSV</button>
+      <div class="receipt-actions"><a class="inspector" href="/inspector">Payment Inspector ${icon('arrow')}</a><button class="outline" id="receipt-invoice">${icon('file')}Check invoice CSV</button>
       <button class="subtle" id="receipt-save">${icon('down')}Download proof</button></div></div>
     <section class="receipt-flow" aria-labelledby="receipt-flow-title">
       <div class="receipt-flow-heading"><div><span class="receipt-section-kicker">Review path</span><h2 id="receipt-flow-title">Follow each charge to its proof</h2></div><span class="receipt-flow-count">${disputed} disputed lines · ${operations.length-2} approved calls</span></div>
@@ -108,7 +108,7 @@ function render(replay) {
         </details>
       </aside>
     </div>
-    <section class="receipt-next" aria-labelledby="receipt-next-title"><div><span class="receipt-section-kicker">Next check</span><h2 id="receipt-next-title">Could two invoices claim the same work?</h2><p>Compare two payout claims against distinct settlement proofs. A repeated payment and a repeated result need different reviews.</p></div>
+    <section class="receipt-next" aria-labelledby="receipt-next-title"><div><span class="receipt-section-kicker">Next check</span><h2 id="receipt-next-title">Could two invoices claim the same work?</h2><p>Record the first bill locally, then check whether next month’s bill reuses its three payments.</p></div>
       <button class="primary" id="receipt-batch">Review two periods ${icon('arrow')}</button></section>
     <p class="receipt-limit">This archive uses synthetic quotes and billing errors. Its Stellar transactions are public Testnet records. A signature and payment record do not prove service quality; checking only reads Horizon and cannot move funds.</p>`;
   inspectStep(0);

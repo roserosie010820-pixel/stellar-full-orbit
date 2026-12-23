@@ -82,8 +82,8 @@ export const testnet = {
   lookup,
   // A close has at most four steps, a refund and a merge. Never accept
   // pagination or arbitrary URLs from an uploaded proof.
-  async operations(hash) {
-    const page = await request(`${horizon}/transactions/${hash}/operations?order=asc&limit=10`);
+  async operations(hash, limit=10) {
+    const page = await request(`${horizon}/transactions/${hash}/operations?order=asc&limit=${limit===100?100:10}`);
     return page._embedded?.records;
   },
   getAccount: account,

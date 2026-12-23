@@ -218,3 +218,16 @@ test('custom quotes use a fresh two-turn dispute at the requested cap and stay u
     assert.equal((await api('/api/settle',{id:ref.id,fingerprint:fixed.analysis.fingerprint})).status,400);
   }
 });
+
+test('inspector: only a hash, no order persistence, isolated script policy, no payment permissions',async t=>{
+  const api=await app(t,false);
+  const page=await api('/inspector');
+  assert.equal(page.status,200);
+  assert.match(page.headers.get('content-security-policy'),/script-src 'sha256-/);
+  assert.match(await page.text(),/Payment Inspector/);
+  for(const body of [{hash:'bad'},{hash:'f'.repeat(64),csv:'local'}, {hash:['f'.repeat(64)]}]) {
+    assert.equal((await api('/api/inspect',body)).status,400);
+  }
+  assert.deepEqual(await (await api('/api/runs')).json(),[]);
+  assert.equal((await api('/api/settle',{})).status,403);
+});

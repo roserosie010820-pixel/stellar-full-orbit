@@ -12,6 +12,8 @@
 
 This chain is useful only when the buyer has a trustworthy expected-work record, the provider emits signed itemized usage, and bills expose comparable lines. It does not prove that a service output was good or that repeated work was unauthorized.
 
+Version 0.9.0 adds a self-contained Payment Inspector for claims against Testnet classic payment operations, including a standalone no-order path and a local Stellar SDK envelope check. Its concrete extras are an independent buyer-supplied payee check and opt-in coverage limited to payments sent to that payee. It still asks a person to resolve exceptions; it does not prove vendor identity or service delivery. See [the Inspector guide](inspector.md).
+
 ## What the baseline experiment really says
 
 Run `node scripts/compare.mjs` or `npm run judge`. The committed comparison makes seven nonempty subsets of one synthetic three-operation bill and pairs them into 28 cases. Ground-truth overlap is calculated from known operation membership before the audit.
@@ -37,7 +39,7 @@ Expected interpretation: a structured evidence trail and review aid—not an aut
 ## Proof, limits, and next experiment
 
 - Behavior: [judge checklist](acceptance.md), [batch walkthrough](batch.md), [provider statement format](provider.md), [MCP boundary](mcp.md), and automated tests (`npm test`).
-- Stellar artifacts: historical synthetic Testnet transaction hashes and archived responses are in the root README. They are not a new 0.8.0 deployment. This version has no Soroban contract ID.
+- Stellar artifacts: historical synthetic Testnet transaction hashes and archived responses are in the root README. They are historical synthetic Testnet records, not new 0.9.0 deployments. This version has no Soroban contract ID.
 - Adoption: no real user test, customer, pilot, revenue, production provider connection, or measured savings. Automated browser runs are not user evidence.
 - Not implemented: x402/MPP, ZK verification, a smart-account contract, RWA, cross-chain settlement, authenticated multi-user storage, or ERP integration.
 - Next highest-value action: run one [consented usability session](pilot-validation.md) with an AP/procurement/FinOps practitioner who reviews itemized metered-service invoices. Do not add a protocol integration until a concrete user need and complete test case justify it.

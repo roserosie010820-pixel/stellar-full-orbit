@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { inspectLive } from './src/inspect.mjs';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { workspace, createBundle } from './src/workspace.mjs';
@@ -76,6 +77,15 @@ export function createServer(store = workspace(), { allowTestnet = false } = {})
           const [filename, type] = assets.get(pathname);
           return send(200, await readFile(new URL(`./public/${filename}`, import.meta.url)), type);
         }
+        if (pathname === '/inspector') {
+          // The generated page pins its own inline script by digest. Restrict
+          // network requests to the local read-only adapter on this route.
+          const page=await readFile(new URL('./inspector.html',import.meta.url),'utf8');
+          const pin=page.match(/script-src '(sha256-[A-Za-z0-9+/=]+)'/);
+          if (!pin) throw new Error('Rebuild inspector.html.');
+          res.setHeader('Content-Security-Policy',`default-src 'none'; frame-ancestors 'none'; script-src '${pin[1]}'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; form-action 'none'; base-uri 'none'`);
+          return send(200,page,'text/html');
+        }
         if (pathname === '/api/mode') return send(200, {settlement:allowTestnet === true});
         if (pathname === '/api/register') return send(200, await store.register.read());
         if (pathname === '/api/runs') return send(200, await store.list());
@@ -109,6 +119,10 @@ export function createServer(store = workspace(), { allowTestnet = false } = {})
           return send(200, {report, csv:batchCsv(report), register});
         }
         const data = await body(req);
+        if (pathname === '/api/inspect') {
+          if (Object.keys(data).length!==1 || !Object.hasOwn(data,'hash')) throw new Error('Only a transaction hash is accepted.');
+          return send(200, await inspectLive(data.hash));
+        }
         if (pathname === '/api/trace') return send(200, await traceOperations(data.bundle));
         if (pathname === '/api/runs') return send(201, present(await store.create(data.csv, data.cap, data.sampleId, data.scenario)));
         if (pathname === '/api/disputes') return send(201, present(await store.startDispute(data)));

@@ -14,13 +14,21 @@ The point is **not a better duplicate-detection formula**. In the checked-in 28-
 
 The payment demo uses a temporary Stellar account with a `preAuthTx` signer restricted to one exact close transaction; it does not give an AI model a general spending key. This is a Testnet workflow demo, not production. The cross-period register is local, not shared or tamper-proof. No customer, real-user trial, external provider integration, x402/MPP, or new Soroban contract is claimed.
 
-For reviewers: [three-minute test](docs/positioning-and-validation.md#three-minute-reviewer-test). For a future participant: [consented usability protocol](docs/pilot-validation.md), prepared but not yet run with a real person.
+For reviewers: [three-minute test](docs/positioning-and-validation.md#three-minute-reviewer-test). The 0.9.0 **Payment Inspector** extends the evidence trail to ordinary Testnet payment claims, including transactions created outside OrbitPact. The biller’s rows stay local; an independent buyer payee check and optional full-coverage check help separate a matching transfer from a matching invoice.
+
+## Payment Inspector
+
+**Start here if you only want to inspect a payment.** Open [`inspector.html`](inspector.html) in a modern browser—no installation, wallet, login, or OrbitPact order is needed. Case A has two 0.30 XLM bills claiming the same three payments. Case B has the same billed total but six different payments; the sample’s repeated outputs call for a buyer review, not automatic deletion of a payout. Case C accepts a Testnet transaction hash and an independently obtained invoice CSV.
+
+[Watch the 85-second walkthrough](evidence/OrbitPact-0.9.0-demo.mp4) · [English captions](evidence/OrbitPact-0.9.0-demo.en.srt) · [中文字幕](evidence/OrbitPact-0.9.0-demo.zh-CN.srt) · [Inspector screenshot](evidence/payment-inspector.png) · [Full Inspector guide](docs/inspector.md)
+
+The portable page queries public Horizon only after an explicit hash lookup. Its result checks Horizon fields, not the signed transaction envelope. Run the full app and open `/inspector` for an additional Stellar SDK envelope comparison. Neither path sends the invoice CSV to the server or moves funds. The examples use synthetic invoices and historical Stellar Testnet transfers; there are no customers or real user trials.
 
 ## How to run
 
-**No Node yet?** After downloading this repository, double-click [receipt-lab.html](receipt-lab.html) in a browser with Web Crypto Ed25519 support (tested in Edge). Switch between English and 中文. Decide whether to hold the archived bill, follow a charge to its operation, then split the fees across two files. Try to make the totals match while claiming the wrong work. Export **A.csv**, **B.csv** and **Proof JSON** for **Batch → Open batch** in the full app.
+**No Node yet?** Open [`inspector.html`](inspector.html) for payment-claim review, or [receipt-lab.html](receipt-lab.html) for the signed-usage exercise. Both are self-contained browser files. The receipt lab uses Web Crypto Ed25519 (tested in Edge); its synthetic proof exports can be imported into **Batch → Open batch** in the full app.
 
-The offline file checks both provider signatures against its bundled public key, saved output hashes, memo references and payment rows. Trust the file's source. This is one synthetic case, not a new order or a live ledger check. It does not rerun the job or verify transaction envelopes. For those checks and a fresh local dispute, use the full app below.
+The `receipt-lab.html` file checks both provider signatures against its bundled public key, saved output hashes, memo references and payment rows. Trust the file's source. This is one synthetic case, not a new order or a live ledger check. It does not rerun the job or verify transaction envelopes. For those checks and a fresh local dispute, use the full app below.
 
 ### Full app
 
@@ -36,6 +44,7 @@ Open [OrbitPact](http://127.0.0.1:4173/#receipt) → **Try a payment hold**. Tha
 - **Review mode:** the server rejects payments. It listens on IPv4 loopback only. No required environment variables; use `PORT` to change the port. Stop with Ctrl+C. New jobs (including source CSV) persist in `.local/orders/` on this machine. Use synthetic data and do not expose the workspace to others.
 - `npm run judge` works offline after install. It exercises the local provider exchange, unsigned correction drafts, signed archives, synthetic batches, [28 controlled comparisons](docs/batch.md#controlled-comparison-where-simple-rules-fail) and read-only MCP subprocesses. Persistent register UI and the clean-checkout path are separately tested by `npm test` and recorded in the private handoff logs.
 - `npm run judge -- --online` reads four previously published transactions, both sets of balances and ten close operations from Horizon. Missing or inconsistent evidence fails the online check. It does not pay or update the archives. See [Testnet reference](README.md#testnet-reference) for direct links and limitations. Neither command writes order history.
+- **Payment Inspector:** `npm run inspect -- --example repeat` or `npm run inspect -- --example separate` replays the bundled cases. For a fresh read-only check, use `npm run inspect -- --online <64-character-testnet-hash> <invoice.csv> --csv`. Add `--recipient <G-address> --complete` only when checking coverage against a payee from an independent purchasing record. See [all limits and the seven-column CSV](docs/inspector.md).
 
 ## Judge walkthrough
 

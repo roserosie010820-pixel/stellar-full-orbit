@@ -15,6 +15,8 @@ import { withProposal, disputeNote } from '../src/dispute.mjs';
 import { beginExchange } from '../src/provider.mjs';
 import { auditUsage, readJson } from '../src/usage.mjs';
 import { compareRules } from './compare.mjs';
+import { exampleCases, inspectLive } from '../src/inspect.mjs';
+import { compareClaims } from '../src/claims.mjs';
 import { client } from './stdio-client.mjs';
 
 const args = process.argv.slice(2);
@@ -194,7 +196,16 @@ async function walkthrough() {
   const undone = updateRegister(book,{action:'reverse',head:book.head,target:book.head});
   assert.equal(compareRegister(undone,later).canRecord,true);
   console.log('   NEXT PERIOD: three earlier claims, no second record. Reversal retained. In memory only.');
+  const inspections=await exampleCases();
+  for (const [which,expected] of [['repeat',3],['separate',0]]) {
+    const sample=inspections[which], result=compareClaims(sample.refs,sample.csv);
+    assert.equal(result.summary.reused,expected);
+    assert.equal(result.summary.matched,expected?0:6);
+    console.log(`   INSPECT ${which}: ${result.summary.reused} reused payment references. No authorization.`);
+  }
   if (online) {
+    assert.deepEqual(await inspectLive(v2.plan.close.hash),inspections.repeat.refs[0]);
+    console.log('   INSPECT Testnet hash without an order: live payments and envelope match the reference.');
     const freshRead = await confirmReceipt(replay);
     assert.equal(freshRead.ledger,v2.receipts.close.ledger);
     if (!freshRead.online) throw new Error(`v2 transactions and operations verified; current account check ${freshRead.balanceStatus}`);

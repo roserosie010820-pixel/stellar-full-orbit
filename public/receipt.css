@@ -31,6 +31,7 @@
 .receipt-hero-foot {margin-top:9px;color:#bed3c8;font-size:11px}
 .receipt-status {min-height:58px;padding:10px 2px;color:#4d6257;font-size:12px;font-weight:600}
 .receipt-status button {min-height:36px;font-size:12px}
+#receipt-view .receipt-actions .inspector {display:inline-flex;gap:6px;align-items:center;color:#fff;background:#104c3f;padding:8px 13px;border-radius:9px;min-height:36px}#receipt-view .receipt-actions .inspector:hover {background:#1b6452;text-decoration:none}
 .receipt-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #receipt-state {display:flex;align-items:center;gap:9px}
 #receipt-state::before {content:"";width:8px;height:8px;flex:none;border-radius:50%;background:currentColor}

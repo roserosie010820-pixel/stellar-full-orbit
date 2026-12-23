@@ -354,6 +354,7 @@ try:
         expect(page.locator('#receipt-state')).to_contain_text('Not checked online')
         expect(page.locator('#receipt-title')).to_contain_text('Two charges were wrong.')
         expect(page.locator('.receipt-truth')).to_contain_text('Synthetic work data')
+        expect(page.locator('.receipt-actions .inspector')).to_have_css('color','rgb(255, 255, 255)')
         assert page.locator('.receipt-flow [data-step]').count()==3
         assert page.locator('#receipt-view tbody tr').count()==3
         assert page.locator('#receipt-view .changed').count()==2
@@ -460,7 +461,9 @@ try:
                     assert page.evaluate("[...document.querySelectorAll('#meter button,#exercise li,header nav')].every(e=>e.scrollWidth<=e.clientWidth+1)"),(phase,w)
                 page.set_viewport_size({'width':width,'height':900})
                 page.mouse.move(0,0);page.evaluate('window.scrollTo(0,0)')
-                if phase=='proposal':page.screenshot(path=str(screens/f'proposal-{width}.png'),full_page=True,animations='disabled')
+                if phase=='proposal':
+                    expect(page.locator('#toast')).to_be_hidden(timeout=6000)
+                    page.screenshot(path=str(screens/f'proposal-{width}.png'),full_page=True,animations='disabled')
             page.click('#meter-refs summary')
             first=export_json('#download-meter','signed-first.json')
             order=export_json('#download-request','buyer-request.json')

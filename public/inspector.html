@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-%%CSP%%'; base-uri 'none'; form-action 'none'; img-src data:; connect-src 'self' https://horizon-testnet.stellar.org">
+<title>OrbitPact · Payment Inspector</title>
+<link rel="icon" href="data:,">
+<style>%%STYLE%%</style>
+</head>
+<body>
+<header><div class="wrap bar"><div class="brand"><span aria-hidden="true">%%LOGO%%</span>OrbitPact</div><span class="rail" data-zh="付款核对">Payment Inspector</span><span class="net">Stellar Testnet</span><button id="language">中文</button></div></header>
+<main class="wrap">
+  <noscript>This local review requires JavaScript. 请启用 JavaScript，或使用命令行核验。</noscript>
+  <section class="intro">
+    <div id="intro-example"><div class="kicker" data-zh="付款复核   /   合成案例">PAYMENT REVIEW   /   SYNTHETIC CASES</div>
+    <h1 data-zh="两张账单，钱付了几次？">Two bills. How many payouts?</h1>
+    <p data-zh="每组都申报了 0.60 XLM。对照付款操作，再决定该追问什么。">Each pair claims 0.60 XLM. Follow the payments to see what needs review.</p></div>
+    <div id="intro-custom" hidden><div class="kicker" data-zh="只读   /   无需原始订单">READ ONLY   /   NO ORDER REQUIRED</div>
+    <h1 data-zh="核对付款与发票">Check a payment against a bill.</h1>
+    <p data-zh="输入自己的测试网交易，或先试一份存档。可在本机核对独立采购记录中的收款方。">Bring a Testnet hash or try the archive. Optionally check the recipient against your own purchasing record.</p></div>
+    <button class="solid" id="bring" data-zh="核对自己的交易 →">Check your transaction →</button>
+  </section>
+  <nav aria-label="Cases"><button id="repeat" data-zh="A　重开发票">A　Reissued bill</button><button id="separate" data-zh="B　另一次执行">B　Second run</button><button id="custom" data-zh="C　自带凭证">C　Your evidence</button></nav>
+  <div id="case"></div>
+  <section class="card" id="tools" hidden>
+    <div class="split"><h2 data-zh="1　选择要核对的交易">1　Select a transaction</h2><button id="offline" data-zh="使用存档样例">Use archived sample</button></div>
+    <p data-zh="仅限测试网普通付款。查询时只发送交易哈希，不发送发票。无需钱包，切勿填写密钥。">Testnet classic payments only. Only the transaction hash leaves this page on lookup. No wallet or keys.</p>
+    <div class="finder"><input aria-label="Stellar Testnet transaction hash" id="hash" placeholder="Testnet transaction hash" autocomplete="off" spellcheck="false"><button id="lookup" class="solid" data-zh="只读查询">Read Testnet</button></div>
+    <div class="actions"><button id="paste-example" data-zh="填入示例哈希">Fill sample hash</button><button id="template" hidden data-zh="下载付款参考表 ↓">Payment reference ↓</button></div>
+    <p role="status" id="current"></p>
+    <div id="loaded"></div>
+    <div id="bill" hidden>
+      <div class="split"><h2 data-zh="2　对照独立发票">2　Compare an invoice</h2><button id="load-example" data-zh="还原合成发票">Reset synthetic bill</button></div>
+      <p data-zh="仅在本机处理。下载的参考表来自付款本身，不能当作独立发票。可包含多张发票，整张表限同一笔交易。">Local only. A reference generated from a payment is not independent evidence. Use one transaction per file, even across invoice IDs.</p>
+      <details><summary data-zh="查看七个字段和格式">See the seven columns</summary>
+      <code>invoice_id,settlement_tx,op_1based,from,to,asset,amount</code>
+      <p data-zh="UTF-8，最多 128 KiB、200 行。整笔付款，操作号从 1 开始。留空仅在唯一匹配时推断。G 地址、XLM 或 CODE:发行方G地址，最多七位小数。不接受引号或备注。">UTF-8, up to 128 KiB and 200 rows. One whole payment per row. Ordinals start at 1; leave blank only for a unique match. G addresses, XLM or CODE:G…issuer and up to seven decimals. No quotes or notes.</p></details>
+      <label class="pin"><b data-zh="采购记录中的收款方（可选）">Expected recipient from purchasing (optional)</b>
+      <input id="pin" placeholder="G…" spellcheck="false" autocomplete="off"></label>
+      <label class="coverage"><input id="complete" type="checkbox"><span data-zh="完整对账：检查该收款方在这笔交易中的每项普通付款（不含其他收款方）">Full coverage: check every classic payment to this recipient in this transaction only</span></label>
+      <label for="csv" class="kicker" data-zh="发票 CSV">INVOICE CSV</label>
+      <textarea aria-label="Invoice CSV" rows="4" spellcheck="false" id="csv" placeholder="invoice_id,settlement_tx,op_1based,from,to,asset,amount"></textarea>
+      <div class="actions"><label class="button"><input type="file" id="file" accept=".csv,text/csv"><span data-zh="打开 CSV">Open CSV</span></label><button id="missing" data-zh="模拟漏记一行">Try a missing line</button><button id="nudge" data-zh="差 0.0000001 试试">Try a 1-stroop error</button><button id="different" data-zh="模拟收款方不符">Try a recipient mismatch</button><button id="compare" class="solid" data-zh="逐行检查 →">Check lines →</button></div>
+      <p id="error" role="alert"></p>
+    </div>
+  </section>
+  <div id="result" aria-live="polite"></div>
+  <section class="card" id="report" hidden>
+    <div class="split"><h2 data-zh="复核记录">Review notes</h2><div class="actions"><button id="memo" data-zh="财务摘要 ↓">Memo ↓</button><button id="export" data-zh="明细 CSV ↓">Line CSV ↓</button><button id="report-json" data-zh="数据 JSON ↓">JSON ↓</button><button id="print" data-zh="打印">Print</button></div></div>
+    <p data-zh="文件含发票编号和公开交易关联，供内部复核。付款匹配不能证明服务交付或授权。此页不会付款。">Exports link invoice IDs to public records. Keep them internal. Payment matches do not prove delivery or authorization. This page cannot pay.</p>
+  </section>
+  <footer><span data-zh="OrbitPact 0.9.0　·　只读，无跟踪">OrbitPact 0.9.0　·　Read-only, no analytics</span><a id="workspace" href="https://github.com/roserosie010820-pixel/stellar-full-orbit#how-to-run" data-zh="完整签名账单工作区 ↗">Full signed-bill workspace ↗</a></footer>
+</main>
+<script>%%SCRIPT%%</script>
+</body></html>
