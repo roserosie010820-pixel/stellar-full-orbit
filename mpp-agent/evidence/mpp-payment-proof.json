@@ -1,0 +1,47 @@
+{
+  "schema": "orbitpact-mpp-paid-audit-proof/1",
+  "network": "Stellar Testnet",
+  "synthetic": true,
+  "transactionHash": "b4ee9d80281b4dc79dcb9e2f7c88ea266c8e7d176228078ddfea74cfa2e4828c",
+  "status": "SUCCESS",
+  "ledger": 6401311,
+  "payer": "GDKSYYRHYZ7LAJDWVQ6BNHWHPJMU3TAWKN3CBAPHV5LIWVTOYOTMNT3L",
+  "recipient": "GCOO6GI2EJZRI7MB5EENMAN5CPTNGJYLTD7FFRTPCWVVG7CFUIUETTWX",
+  "asset": "Test XLM",
+  "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "amountXlm": "0.01",
+  "amountStroops": "100000",
+  "externalId": "435d9b6b-32a4-487a-98ef-c83324f08831",
+  "mppReceipt": {
+    "method": "stellar",
+    "status": "success",
+    "reference": "b4ee9d80281b4dc79dcb9e2f7c88ea266c8e7d176228078ddfea74cfa2e4828c",
+    "externalId": "435d9b6b-32a4-487a-98ef-c83324f08831",
+    "timestamp": "2026-12-23T12:50:15.517Z"
+  },
+  "auditSha256": "70676f94a7c9384a89cb57f7559fbd7ab03dfb2e5c4cb51b278fb61b0dc3d42a",
+  "audit": {
+    "schema": "orbitpact-mpp-audit/1",
+    "synthetic": true,
+    "network": "Stellar Testnet",
+    "authorization": false,
+    "summary": {
+      "matches": false,
+      "billedXlm": "0.3",
+      "signedXlm": "0.3",
+      "excessXlm": "0.15",
+      "shortfallXlm": "0.15",
+      "overlappingOperations": 2,
+      "exceptions": 3
+    }
+  },
+  "contractEventsXdr": [
+    "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAADVLGInxn6wJHasPBaex3pZTcwWU3YggeevVotWbsOmxgAAABIAAAAAAAAAAJzvGRoicxR9gekI1gG9E+bTJwuY/lLGbxWrU3xFoihJAAAADgAAAAZuYXRpdmUAAAAAAAoAAAAAAAAAAAAAAAAAAYag"
+  ],
+  "limitations": [
+    "The invoice audit inputs and output are synthetic.",
+    "The MPP receipt is a server response, not an on-chain record or provider signature.",
+    "The locally computed SHA-256 digest does not prove provider authorship.",
+    "No customer, production use, invoice settlement, or service delivery is claimed."
+  ]
+}

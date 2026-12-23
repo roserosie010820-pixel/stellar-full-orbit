@@ -160,6 +160,9 @@ A second reviewer can [reproduce an exclusion](docs/batch.md#cli-and-handoff) wi
 | `python -B scripts/browser_qa.py --offline` | Optional: existing Python Playwright, Edge (`EDGE_PATH` if needed) and Node 24.5+. Creates an isolated local profile. Screenshots go under `.local/` unless `--refresh-screens` is supplied. |
 | `python -B scripts/browser_qa.py` | Same UI tests plus read-only online checks. No settlement request permitted by the test. |
 
+## Optional MPP paid-audit demonstration
+
+`mpp-agent/` is an isolated Testnet example of a scripted MPP client paying 0.01 Test XLM for one fixed synthetic invoice audit. It checks that the MPP receipt references the same transaction hash and request UUID, then independently verifies the XLM SAC transfer through Soroban RPC. Run it with `cd mpp-agent`, `npm ci`, `npm test`, and `npm run demo`; each demo run sends a fresh Testnet payment. It does not use an LLM, accept customer invoices, or prove real service usage. The [MPP README](mpp-agent/README.md) lists exact evidence and limits.
 ## Testnet reference
 
 Two synthetic jobs settled on December 20, 2026 UTC. OrbitPact does not deploy a Soroban contract in this version, so there is no contract ID; the verifiable on-chain artifacts are the Stellar **transaction hashes** below. Click any hash to read it directly. Each row below is a separate transaction, not a second purchase of the underlying goods.
