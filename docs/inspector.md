@@ -1,4 +1,4 @@
-# Payment Inspector · 0.9.0
+# Payment Inspector · 0.9.1
 
 OrbitPact’s Payment Inspector checks itemized invoice claims against classic Stellar Testnet payment operations. It works without an OrbitPact order. It is a review aid: matching payment fields cannot prove that work was delivered, that a buyer authorized it, or that a bill is genuine.
 

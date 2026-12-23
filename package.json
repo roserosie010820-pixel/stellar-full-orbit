@@ -1,6 +1,6 @@
 {
   "name": "orbitpact",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "private": true,
   "description": "Signed usage checks and operation-level duplicate invoice review on Stellar",
   "type": "module",

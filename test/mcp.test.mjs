@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Keypair } from '@stellar/stellar-sdk';
 import { client } from '../scripts/stdio-client.mjs';
@@ -68,10 +68,33 @@ test('operator-pinned MCP uses a fresh offline signature, snapshots inputs once 
   }
 });
 
+test('MCP pins a live payment review to one transaction and one launch-selected invoice',async t=>{
+  const csv=await readFile(new URL('../examples/inspect-repeat.csv',import.meta.url),'utf8');
+  const hash=csv.trimEnd().split('\n')[1].split(',')[1];
+  const recipient='GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325';
+  const m=client(['--payment-review',hash,'examples/inspect-repeat.csv',`--recipient=${recipient}`,'--complete']);
+  t.after(m.finish);
+  await m.init();
+  const {tools}=await m.request('tools/list').then(r=>r.result);
+  const tool=tools.at(-1);
+  assert.equal(tool.name,'review_pinned_payment');
+  assert.deepEqual(tool.inputSchema,{type:'object',properties:{},required:[],additionalProperties:false});
+  assert.deepEqual(tool.annotations,{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:true});
+  assert.equal((await m.call(tool.name,{hash})).result.isError,true);
+});
+
 test('invalid pinned input stops the MCP server without a fallback sample or file contents', () => {
   const child = spawnSync(process.execPath,['scripts/demo-agent.mjs','--pin','examples/overbill.csv','examples/corrected.csv'],
     { encoding:'utf8', timeout:15000, windowsHide:true });
   assert.equal(child.status,1);
   assert.equal(child.stdout,'');
   assert.doesNotMatch(child.stderr,/settlement_tx|overbill|corrected/);
+});
+
+test('MCP rejects a payment invoice containing a different transaction before exposing a tool',()=>{
+  const child=spawnSync(process.execPath,['scripts/demo-agent.mjs','--payment-review','0'.repeat(64),'examples/inspect-repeat.csv'],
+    {encoding:'utf8',timeout:15000,windowsHide:true});
+  assert.equal(child.status,1);
+  assert.equal(child.stdout,'');
+  assert.doesNotMatch(child.stderr,/4bcff705|inspect-repeat|settlement_tx/);
 });

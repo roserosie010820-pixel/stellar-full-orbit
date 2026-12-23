@@ -14,7 +14,7 @@ The point is **not a better duplicate-detection formula**. In the checked-in 28-
 
 The payment demo uses a temporary Stellar account with a `preAuthTx` signer restricted to one exact close transaction; it does not give an AI model a general spending key. This is a Testnet workflow demo, not production. The cross-period register is local, not shared or tamper-proof. No customer, real-user trial, external provider integration, x402/MPP, or new Soroban contract is claimed.
 
-For reviewers: [three-minute test](docs/positioning-and-validation.md#three-minute-reviewer-test). The 0.9.0 **Payment Inspector** extends the evidence trail to ordinary Testnet payment claims, including transactions created outside OrbitPact. The biller’s rows stay local; an independent buyer payee check and optional full-coverage check help separate a matching transfer from a matching invoice.
+For reviewers: [three-minute test](docs/positioning-and-validation.md#three-minute-reviewer-test). The 0.9.1 **Payment Inspector** extends the evidence trail to ordinary Testnet payment claims, including transactions created outside OrbitPact. The biller’s rows stay local; an independent buyer payee check and optional full-coverage check help separate a matching transfer from a matching invoice. An optional pinned MCP tool gives an agent the same read-only check for one invoice and transaction selected by a person before launch; the agent cannot change the inputs or approve payment.
 
 ## Payment Inspector
 
@@ -149,8 +149,9 @@ A second reviewer can [reproduce an exclusion](docs/batch.md#cli-and-handoff) wi
 |---|---|
 | `npm test` | Offline unit, local HTTP, real stdio subprocess, signed-pair reconstruction and simulated ledger failure/retry. Fixtures are not Testnet proof. |
 | `node scripts/compare.mjs` | All 28 synthetic pairs, baseline decisions and known overlaps. |
-| `npm run mcp:qa` | Exercise four default MCP tools without an LLM. A launch-time pinned register + invoice adds one fixed-input read-only tool; see [MCP modes](docs/mcp.md). Optional MCP Inspector requires its own supported Node version. |
+| `npm run mcp:qa` | Exercise four default MCP tools without an LLM. A launch-time pinned register + invoice or payment + invoice adds one fixed-input tool; the payment review is Testnet read-only. See [MCP modes](docs/mcp.md). Optional MCP Inspector requires its own supported Node version. |
 | `npm run mcp:qa -- --online` | Also read the public Testnet evidence. For a required local proxy, `node --use-env-proxy scripts/mcp-qa.mjs --online`. |
+| `npm run mcp:qa -- --payment-review` | Recheck the fixed synthetic invoice and existing Testnet transaction through a launch-pinned MCP tool. No payment is sent. For a local proxy, `node --use-env-proxy scripts/mcp-qa.mjs --payment-review`. |
 | `python -B scripts/browser_qa.py --offline` | Optional: existing Python Playwright, Edge (`EDGE_PATH` if needed) and Node 24.5+. Creates an isolated local profile. Screenshots go under `.local/` unless `--refresh-screens` is supplied. |
 | `python -B scripts/browser_qa.py` | Same UI tests plus read-only online checks. No settlement request permitted by the test. |
 

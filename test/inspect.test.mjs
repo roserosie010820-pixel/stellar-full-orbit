@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {Account,Asset,Keypair,Networks,Operation,TransactionBuilder} from '@stellar/stellar-sdk';
-import {exampleCases,inspectLive,inspectEnvelope} from '../src/inspect.mjs';
+import {exampleCases,inspectLive,inspectEnvelope,inspectClaimsLive} from '../src/inspect.mjs';
 import {checkHash,fields,parseClaims,paymentTemplate,fromHorizon,compareClaims,reviewCsv} from '../src/claims.mjs';
 
 const {repeat,separate}=await exampleCases();
@@ -127,6 +127,22 @@ test('inspect: no order, no submit, explicit hash only; unavailable network cann
   assert.deepEqual(calls,['network',ref.hash,100]);
   await assert.rejects(inspectLive(ref.hash,{...net,lookup:async()=>null}),/not found/);
   await assert.rejects(inspectLive(ref.hash,{...net,checkNetwork:async()=>{throw new Error('offline');}}),/offline/);
+});
+
+test('inspect: pinned live invoice review binds the CSV before network and checks full recipient coverage',async()=>{
+  const calls=[];
+  const net={async checkNetwork(){calls.push('network');},async lookup(hash){calls.push(hash);return tx;},
+    async operations(hash,limit){calls.push(limit);return records;}};
+  await assert.rejects(inspectClaimsLive(ref.hash,repeat.csv.replace(ref.hash,'0'.repeat(64)),'',false,net),/pinned transaction hash/);
+  await assert.rejects(inspectClaimsLive(ref.hash,repeat.csv,'',true,net),/expected recipient/);
+  assert.deepEqual(calls,[]);
+  const report=await inspectClaimsLive(ref.hash,repeat.csv,payment.to,true,net);
+  assert.deepEqual(calls,['network',ref.hash,100]);
+  assert.deepEqual([report.online,report.envelopeVerified,report.authorization,report.serviceVerified],[true,true,false,false]);
+  assert.deepEqual(report.summary,{exceptions:6,matched:0,reused:3,unreferenced:1,skipped:1});
+  assert.deepEqual(report.coverage.totals,[{asset:'XLM',claimed:'0.6',paid:'0.3'}]);
+  assert.deepEqual(report.coverage.uncovered,[]);
+  assert.ok(report.needsReview);
 });
 
 test('inspect: an independent payee overrides a perfect invoice/payment match, not vice versa',()=>{

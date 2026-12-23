@@ -1,5 +1,5 @@
 import {Networks, TransactionBuilder} from '@stellar/stellar-sdk';
-import {checkHash, fromHorizon, compareClaims, fields} from './claims.mjs';
+import {checkHash, fromHorizon, compareClaims, parseClaims, fields} from './claims.mjs';
 import {parseXlm} from './accounting.mjs';
 import {testnet} from './stellar.mjs';
 import {readJson} from './usage.mjs';
@@ -33,6 +33,17 @@ export async function inspectLive(hash,net=testnet) {
   const tx=await net.lookup(hash);
   if(!tx?.successful || tx.hash!==hash) throw new Error('Successful transaction not found. Check Testnet history and the hash.');
   return inspectEnvelope(hash,tx,await net.operations(hash,100));
+}
+
+// Review one operator-selected invoice file against one pinned Testnet transaction.
+// Parse and bind every CSV row before any network request; this helper cannot sign or pay.
+export async function inspectClaimsLive(hash,csv,expectedRecipient='',complete=false,net=testnet) {
+  checkHash(hash);
+  const claims=parseClaims(csv);
+  if(claims.some(claim=>claim.hash!==hash)) throw new Error('Every invoice row must use the pinned transaction hash.');
+  if(complete && !expectedRecipient) throw new Error('Set an expected recipient before requesting full coverage.');
+  const snapshot=await inspectLive(hash,net);
+  return {...compareClaims([snapshot],csv,expectedRecipient,complete),online:true,envelopeVerified:true};
 }
 
 // Build the two cases from the same signed fixtures as Batch, never hard-code

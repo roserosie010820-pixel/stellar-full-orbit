@@ -4,7 +4,7 @@ This local stdio server implements a small subset of [MCP 2025-11-25](https://mo
 
 ## Reproduce
 
-After following the [README](../README.md), run `npm run mcp:qa`. It starts the server, negotiates initialize → initialized, lists four tools, calls each, checks text and structured output, then shuts down. `npm run mcp:qa -- --online` adds public Testnet reads. For a Windows proxy follow the README and use `node --use-env-proxy scripts/mcp-qa.mjs --online`. The server itself waits for newline-delimited JSON-RPC; do not put npm banners on stdout.
+After following the [README](../README.md), run `npm run mcp:qa`. It starts the server, negotiates initialize → initialized, lists four default tools, calls each, checks text and structured output, then shuts down. `npm run mcp:qa -- --online` adds public Testnet reads. The opt-in `npm run mcp:qa -- --payment-review` checks the pinned invoice review below against the historical Testnet transaction. For a Windows proxy use `node --use-env-proxy scripts/mcp-qa.mjs --online` or append `--payment-review`. The server itself waits for newline-delimited JSON-RPC; do not put npm banners on stdout.
 
 Example host entry (use the actual absolute path and the configuration keys required by your host):
 
@@ -79,6 +79,19 @@ node scripts/demo-agent.mjs --batch evidence/a93b5640-e787-4059-8e83-ac6d4d483d1
 
 The fifth tool `audit_pinned_batch` accepts only `{}`. It returns the [offline batch comparison](batch.md), including the original file IDs and conflicting row references, but not the filenames, source quotes or signed transaction envelopes. A human selects all paths when starting the process. No tool argument can change them, exclude a file, change a decision, read live data for this batch or make a payment. Invalid inputs stop startup. `npm run judge` compares the structured MCP response with the local calculation for the same two CSVs.
 
+
+## Pin one live payment review
+
+Select the Testnet transaction hash and invoice CSV before the MCP host starts. The server validates every invoice row against that one hash at startup, then exposes `review_pinned_payment({})`. The tool has no runtime arguments: an agent cannot select another file, hash or recipient. It reads the chosen hash from Stellar Testnet and uses the Stellar SDK to compare Horizon payment fields with the transaction envelope. It cannot sign, approve or send funds.
+
+The checked-in repeat case has two synthetic bills claiming the same three operations. It reports six row exceptions, three reused operations and 0.60 XLM claimed against 0.30 XLM paid. Its complete-coverage scope is pinned to the sample payee; the 0.10 XLM refund is not treated as a vendor invoice payment.
+
+```sh
+node scripts/demo-agent.mjs --payment-review 4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6 examples/inspect-repeat.csv --recipient=GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325 --complete
+npm run mcp:qa -- --payment-review
+```
+
+The first command starts the host-facing stdio server. For a fresh check of this fixed example, use the QA command; it verifies the live Testnet result and shuts down. The tool is read-only but contacts public Horizon (`openWorldHint:true`). Results contain invoice IDs, amounts and public payment references that a host may forward to its model provider; only use data the reviewer is authorized to share. A match does not verify the supplier, service delivery, purchase authorization or invoice authenticity.
 
 ## Pin a cross-period register check
 

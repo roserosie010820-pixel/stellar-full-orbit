@@ -27,6 +27,7 @@
   <section class="card" id="tools" hidden>
     <div class="split"><h2 data-zh="1　选择要核对的交易">1　Select a transaction</h2><button id="offline" data-zh="使用存档样例">Use archived sample</button></div>
     <p data-zh="仅限测试网普通付款。查询时只发送交易哈希，不发送发票。无需钱包，切勿填写密钥。">Testnet classic payments only. Only the transaction hash leaves this page on lookup. No wallet or keys.</p>
+    <p class="agent-note"><span data-zh="可选：由人先固定交易和发票，再让 agent 只读复核，不能换文件、签名或付款。">Optional: pin this transaction and invoice for a read-only agent review. The agent cannot change files, sign, or pay. </span><a href="https://github.com/roserosie010820-pixel/stellar-full-orbit/blob/main/docs/mcp.md#pin-one-live-payment-review" target="_blank" rel="noreferrer" data-zh="MCP 说明 ↗">MCP setup ↗</a></p>
     <div class="finder"><input aria-label="Stellar Testnet transaction hash" id="hash" placeholder="Testnet transaction hash" autocomplete="off" spellcheck="false"><button id="lookup" class="solid" data-zh="只读查询">Read Testnet</button></div>
     <div class="actions"><button id="paste-example" data-zh="填入示例哈希">Fill sample hash</button><button id="template" hidden data-zh="下载付款参考表 ↓">Payment reference ↓</button></div>
     <p role="status" id="current"></p>
@@ -51,7 +52,7 @@
     <div class="split"><h2 data-zh="复核记录">Review notes</h2><div class="actions"><button id="memo" data-zh="财务摘要 ↓">Memo ↓</button><button id="export" data-zh="明细 CSV ↓">Line CSV ↓</button><button id="report-json" data-zh="数据 JSON ↓">JSON ↓</button><button id="print" data-zh="打印">Print</button></div></div>
     <p data-zh="文件含发票编号和公开交易关联，供内部复核。付款匹配不能证明服务交付或授权。此页不会付款。">Exports link invoice IDs to public records. Keep them internal. Payment matches do not prove delivery or authorization. This page cannot pay.</p>
   </section>
-  <footer><span data-zh="OrbitPact 0.9.0　·　只读，无跟踪">OrbitPact 0.9.0　·　Read-only, no analytics</span><a id="workspace" href="https://github.com/roserosie010820-pixel/stellar-full-orbit#how-to-run" data-zh="完整签名账单工作区 ↗">Full signed-bill workspace ↗</a></footer>
+  <footer><span data-zh="OrbitPact 0.9.1　·　只读，无跟踪">OrbitPact 0.9.1　·　Read-only, no analytics</span><a id="workspace" href="https://github.com/roserosie010820-pixel/stellar-full-orbit#how-to-run" data-zh="完整签名账单工作区 ↗">Full signed-bill workspace ↗</a></footer>
 </main>
 <script>%%SCRIPT%%</script>
 </body></html>
