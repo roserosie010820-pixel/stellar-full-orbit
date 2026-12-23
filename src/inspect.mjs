@@ -35,8 +35,6 @@ export async function inspectLive(hash,net=testnet) {
   return inspectEnvelope(hash,tx,await net.operations(hash,100));
 }
 
-// Review one operator-selected invoice file against one pinned Testnet transaction.
-// Parse and bind every CSV row before any network request; this helper cannot sign or pay.
 export async function inspectClaimsLive(hash,csv,expectedRecipient='',complete=false,net=testnet) {
   checkHash(hash);
   const claims=parseClaims(csv);
@@ -44,6 +42,63 @@ export async function inspectClaimsLive(hash,csv,expectedRecipient='',complete=f
   if(complete && !expectedRecipient) throw new Error('Set an expected recipient before requesting full coverage.');
   const snapshot=await inspectLive(hash,net);
   return {...compareClaims([snapshot],csv,expectedRecipient,complete),online:true,envelopeVerified:true};
+}
+
+// MCP hosts may forward tool results to a model provider or retain them in
+// transcripts. Keep the live payment tool useful for triage while withholding
+// the complete local CSV projection, payment parties and raw operation data.
+// This is a transport boundary, not a promise that the host itself is trusted.
+export function summarizeAgentReview(report) {
+  if (!report || typeof report !== 'object' || !Array.isArray(report.references) || !report.summary) {
+    throw new Error('Invalid payment review.');
+  }
+  const paymentByOperation = new Map((report.payments ?? []).map(payment =>
+    [`${payment.hash}:${payment.op}`, payment]));
+  const findings = (report.rows ?? [])
+    .filter(row => Array.isArray(row.issues) && row.issues.length)
+    .map(row => {
+      const payment = row.resolved === null || row.resolved === undefined
+        ? null
+        : paymentByOperation.get(`${row.hash}:${row.resolved}`);
+      return {
+        row: row.row,
+        invoice: row.invoice,
+        operation: row.op,
+        resolvedOperation: row.resolved,
+        asset: row.asset,
+        claimed: row.amount,
+        paid: payment?.amount ?? null,
+        issues: [...row.issues],
+      };
+    });
+  const reference = report.references.length === 1 ? report.references[0] : null;
+  const result = {
+    schema: report.schema,
+    network: report.network,
+    online: report.online === true,
+    envelopeVerified: report.envelopeVerified === true,
+    authorization: report.authorization === true,
+    serviceVerified: report.serviceVerified === true,
+    redacted: true,
+    source: 'operator-pinned-local-csv',
+    hostMayForward: true,
+    hash: reference?.hash ?? null,
+    ledger: reference?.ledger ?? null,
+    summary: Object.fromEntries(['exceptions','matched','reused','unreferenced','skipped']
+      .map(key => [key, report.summary[key]])),
+    findings,
+  };
+  if (report.coverage) {
+    result.coverage = {
+      uncovered: (report.coverage.uncovered ?? []).map(({hash,op,id,asset,amount}) =>
+        ({hash,op,id,asset,amount})),
+      totals: (report.coverage.totals ?? []).map(({asset,claimed,paid}) =>
+        ({asset,claimed,paid})),
+    };
+  } else {
+    result.coverage = null;
+  }
+  return result;
 }
 
 // Build the two cases from the same signed fixtures as Batch, never hard-code

@@ -14,7 +14,7 @@ The point is **not a better duplicate-detection formula**. In the checked-in 28-
 
 The payment demo uses a temporary Stellar account with a `preAuthTx` signer restricted to one exact close transaction; it does not give an AI model a general spending key. This is a Testnet workflow demo, not production. The cross-period register is local, not shared or tamper-proof. No customer, real-user trial, external provider integration, x402/MPP, or new Soroban contract is claimed.
 
-For reviewers: [three-minute test](docs/positioning-and-validation.md#three-minute-reviewer-test). The 0.9.1 **Payment Inspector** extends the evidence trail to ordinary Testnet payment claims, including transactions created outside OrbitPact. The biller’s rows stay local; an independent buyer payee check and optional full-coverage check help separate a matching transfer from a matching invoice. An optional pinned MCP tool gives an agent the same read-only check for one invoice and transaction selected by a person before launch; the agent cannot change the inputs or approve payment.
+For reviewers: [three-minute test](docs/positioning-and-validation.md#three-minute-reviewer-test). The 0.9.1 **Payment Inspector** extends the evidence trail to ordinary Testnet payment claims, including transactions created outside OrbitPact. The biller’s rows stay local; an independent buyer payee check and optional full-coverage check help separate a matching transfer from a matching invoice. An optional pinned MCP tool gives an agent a redacted read-only triage for one invoice and transaction selected by a person before launch; the agent cannot change the inputs or approve payment.
 
 ## Payment Inspector
 

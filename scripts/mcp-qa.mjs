@@ -23,6 +23,12 @@ async function tool(name, options) {
   return result.structuredContent;
 }
 
+function containsKey(value, key) {
+  if (Array.isArray(value)) return value.some(item => containsKey(item, key));
+  if (!value || typeof value !== 'object') return false;
+  return Object.entries(value).some(([name, child]) => name === key || containsKey(child, key));
+}
+
 try {
   const { protocolVersion } = await host.init();
   const { tools } = (await host.request('tools/list')).result;
@@ -35,23 +41,33 @@ try {
     assert.deepEqual(spec.inputSchema, { type: 'object', properties: {}, required: [], additionalProperties: false });
     const report = await tool('review_pinned_payment');
     assert.deepEqual(
-      [report.online, report.envelopeVerified, report.authorization, report.serviceVerified],
-      [true, true, false, false],
+      [report.online, report.envelopeVerified, report.authorization, report.serviceVerified, report.redacted, report.hostMayForward],
+      [true, true, false, false, true, true],
     );
     assert.deepEqual(
       [report.summary.exceptions, report.summary.matched, report.summary.reused, report.coverage.uncovered.length],
       [6, 0, 3, 0],
     );
     assert.deepEqual(report.coverage.totals, [{ asset: 'XLM', claimed: '0.6', paid: '0.3' }]);
+    assert.equal(report.findings.length, 6);
+    assert.ok(report.findings.every(f => f.row && f.invoice && Array.isArray(f.issues)));
+    for (const key of ['payments', 'rows', 'from', 'to', 'envelope', 'csv', 'expectedRecipient']) {
+      assert.equal(containsKey(report, key), false, `redacted MCP result contains ${key}`);
+    }
     console.log(JSON.stringify({
       protocolVersion,
       tool: spec.name,
       readOnly: true,
+      redacted: report.redacted,
+      hostMayForward: report.hostMayForward,
       online: report.online,
       envelopeVerified: report.envelopeVerified,
       authorization: report.authorization,
       serviceVerified: report.serviceVerified,
+      hash: report.hash,
+      ledger: report.ledger,
       summary: report.summary,
+      findings: report.findings,
       coverage: report.coverage,
     }, null, 2));
   } else {

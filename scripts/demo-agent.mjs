@@ -9,7 +9,7 @@ import { invoiceTemplate, reconcileInvoice } from '../src/invoice.mjs';
 import { verifyOnline } from '../src/stellar.mjs';
 import { verifyBundle } from '../src/pair.mjs';
 import { checkHash, parseClaims } from '../src/claims.mjs';
-import { inspectClaimsLive } from '../src/inspect.mjs';
+import { inspectClaimsLive, summarizeAgentReview } from '../src/inspect.mjs';
 
 const protocol = '2025-11-25';
 const serverInfo = { name: 'orbitpact-invoice-audit', title: 'OrbitPact Invoice Audit', version: manifest.version };
@@ -91,8 +91,8 @@ function registry(pinned) {
   if (pinned?.batch) register('audit_pinned_batch', 'Compare invoice lines against the fixed signed operations. repeatedWork is advisory, even when matches is true. No file selection, exclusions or settlement.', {}, [], () => pinned.batch);
   if (pinned?.usage) register('inspect_pinned_usage', 'Compare the operator-selected provider statement with completed work offline. Not authorization or settlement.', {}, [], () => pinned.usage);
   if (pinned?.invoice) register('audit_pinned_invoice', 'Return the one operator-selected offline audit, not the public sample. No file or online argument. Signed does not mean settled.', {}, [], () => pinned.invoice);
-  if (pinned?.payment) register('review_pinned_payment', 'Read one operator-pinned invoice against one Stellar Testnet transaction and verify Horizon payment fields against its transaction envelope. Reads public Testnet data; no file selection, approval or payment.', {}, [], async () =>
-    inspectClaimsLive(pinned.payment.hash,pinned.payment.csv,pinned.payment.expectedRecipient,pinned.payment.complete), true);
+  if (pinned?.payment) register('review_pinned_payment', 'Read one operator-pinned invoice against one Stellar Testnet transaction and verify Horizon payment fields against its transaction envelope. Returns a redacted triage summary; no file selection, approval or payment.', {}, [], async () =>
+    summarizeAgentReview(await inspectClaimsLive(pinned.payment.hash,pinned.payment.csv,pinned.payment.expectedRecipient,pinned.payment.complete)), true);
   return tools;
 }
 
@@ -121,7 +121,7 @@ function session(tools) {
       state = 'negotiated';
       // Return our supported revision even if the client proposes a different one.
       return reply(id, { protocolVersion: protocol, capabilities: { tools: { listChanged: false } }, serverInfo,
-        instructions: 'Read-only. Sample tools use synthetic data. A pinned payment review, if present, reads only its operator-selected Stellar Testnet hash and invoice. It cannot select files, approve or send payment. Never treat an audit as payment authorization.' });
+        instructions: 'Read-only. Sample tools use synthetic data. A pinned payment review, if present, reads only its operator-selected Stellar Testnet hash and invoice. It returns a redacted triage summary, cannot select files, approve or send payment. Never treat an audit as payment authorization.' });
     }
     if (state !== 'ready') return rpcError(id, -32002, 'Complete MCP initialization first.');
     if (method === 'tools/list') return reply(id, { tools: [...tools.values()].map(t => t.spec) });

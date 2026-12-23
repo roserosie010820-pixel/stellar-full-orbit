@@ -91,7 +91,7 @@ node scripts/demo-agent.mjs --payment-review 4bcff705d9514babf77fd50a08596a2d30b
 npm run mcp:qa -- --payment-review
 ```
 
-The first command starts the host-facing stdio server. For a fresh check of this fixed example, use the QA command; it verifies the live Testnet result and shuts down. The tool is read-only but contacts public Horizon (`openWorldHint:true`). Results contain invoice IDs, amounts and public payment references that a host may forward to its model provider; only use data the reviewer is authorized to share. A match does not verify the supplier, service delivery, purchase authorization or invoice authenticity.
+The first command starts the host-facing stdio server. For a fresh check of this fixed example, use the QA command; it verifies the live Testnet result and shuts down. The tool is read-only but contacts public Horizon (`openWorldHint:true`). Its result is marked `redacted:true` and contains only the transaction hash/ledger, counts, totals and exception summaries; it omits the full CSV projection, payment parties and raw envelope. `hostMayForward:true` is a reminder that an MCP host may still forward the returned summary to its model provider, so only use material the reviewer is authorized to share. A match does not verify the supplier, service delivery, purchase authorization or invoice authenticity.
 
 ## Pin a cross-period register check
 
