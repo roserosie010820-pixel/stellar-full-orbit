@@ -1,15 +1,12 @@
-import { readFile } from 'node:fs/promises';
 import { auditBatch } from '../src/batch.mjs';
-
-const read = relative => readFile(new URL(relative, import.meta.url), 'utf8');
+import { demoBatch } from '../src/demo.mjs';
 
 export async function sampleAudit() {
-  const [proof, first, second] = await Promise.all([
-    read('../evidence/a93b5640-e787-4059-8e83-ac6d4d483d19.json').then(JSON.parse),
-    read('../examples/checks.csv'),
-    read('../examples/checks-again.csv'),
-  ]);
-  const report = auditBatch({ proofs: [proof], invoices: [first, second] });
+  return auditResult(auditBatch(await demoBatch('offset')));
+}
+
+// Only this summary was signed, not the CSV bytes or the local review ID.
+export function auditResult(report) {
   return {
     schema: 'orbitpact-mpp-audit/1',
     synthetic: true,

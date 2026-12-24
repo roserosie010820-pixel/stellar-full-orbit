@@ -315,8 +315,36 @@ try:
         page.click('[data-batch="offset"]');expect(page.locator('.batch-heading')).to_contain_text('Same total. Different work.')
         assert page.locator('.batch-stats b').all_text_contents()==['2 shared operations','0.30 XLM','0.30 XLM','0.15 XLM','0.15 XLM']
         expect(page.locator('.op-row').last).to_contain_text('No claim')
+        page.locator('#paid-replay').press('Enter')
+        expect(page.locator('#paid-outcome')).to_contain_text('Bill still needs review.')
+        expect(page.locator('#paid-outcome')).to_contain_text('0.01 Test XLM')
+        page.locator('.paid-refs summary').press('Enter')
+        expect(page.locator('.paid-refs')).to_contain_text('1e6c19bbf0579c60d28fb2b13252d5eb7d6e90fb4975ea49efe02dfd2c7029f2')
+        for width in (320,390,620,820,821,1024,1440):
+            page.set_viewport_size({'width':width,'height':950})
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+            assert page.locator('.paid-audit').evaluate('el => el.scrollWidth <= el.clientWidth + 1'), width
+            if width in (390,1440):
+                page.locator('.paid-refs summary').click()
+                page.mouse.move(0,0)
+                page.evaluate("document.activeElement.blur(); window.scrollTo({top:0,behavior:'instant'})")
+                page.wait_for_function("window.scrollY === 0")
+                page.screenshot(path=str(screens/f'paid-audit-{width}.png'),full_page=True,animations='disabled')
+                page.locator('.paid-refs summary').click()
+        page.route('**/api/mpp-proof', lambda route: route.fulfill(status=500,json={'error':'Unavailable'}))
+        page.click('#paid-replay')
+        expect(page.locator('#paid-outcome')).to_contain_text('Not verified')
+        expect(page.locator('.paid-refs')).to_have_count(0)
+        page.unroute('**/api/mpp-proof')
+        page.click('[data-file="1"]')
+        expect(page.locator('.paid-audit')).to_have_count(0)
+        page.goto(url+'/#paid-audit')
+        expect(page.locator('#paid-replay')).to_be_visible()
+        expect(page.locator('#paid-outcome')).to_be_empty()
+        print('PASS MPP replay: keyboard, seven widths, matching fee, failure clears, exclusions hide, deep link, no payment')
         page.click('[data-batch="split"]');expect(page.locator('.batch-stats')).to_contain_text('All matched')
         assert page.locator('.op-review').count()==0
+        expect(page.locator('.paid-audit')).to_have_count(0)
         page.click('[data-batch="reissue"]');expect(page.locator('.batch-stats')).to_contain_text('3 shared operations')
         page.click('[data-file="1"]');expect(page.locator('.batch-stats')).to_contain_text('All matched')
         assert page.locator('[data-file="0"]').is_disabled()

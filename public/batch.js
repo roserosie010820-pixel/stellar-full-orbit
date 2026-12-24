@@ -145,6 +145,48 @@ function askRequester(r) {
   run('save-question', () => saveFile(`question-${r.batchId.slice(0,12)}.txt`,text,'text/plain'));
 }
 
+// This panel belongs only to the untouched bundled case. A local file or
+// exclusion with the same totals must never inherit the archived result.
+function paidAuditPanel() {
+  return `<section class="paid-audit" aria-labelledby="paid-title">
+    <div class="paid-head"><div><b class="paid-kicker">MPP · Recorded Testnet payment</b>
+      <h2 id="paid-title">What did the 0.01 XLM audit fee buy?</h2>
+      <p>A demo script paid for this audit, not the bill. Check the signed result without paying again.</p></div>
+      <button id="paid-replay" class="outline">${icon('shield')}Verify offline</button></div>
+    <div id="paid-outcome" role="status" aria-live="polite"></div>
+  </section>`;
+}
+
+async function replayPaidAudit(report) {
+  const button = $('paid-replay');
+  const out = $('paid-outcome');
+  button.disabled = true;
+  out.textContent = 'Checking the transfer and recomputing both invoices…';
+  try {
+    const proof = await api('mpp-proof');
+    if (!button.isConnected) return;
+    if (proof.reviewId !== report.reviewId || proof.authorization !== false || proof.online !== false) {
+      throw new Error('Different review');
+    }
+    const s = proof.summary;
+    out.innerHTML = `<div class="paid-steps">
+      <div><b>01 · Payer signed</b><p>${safe(xlm(proof.amountXlm))} Test XLM · ledger ${safe(proof.ledger)}. The transfer matches the archived event and operation result.</p></div>
+      <div><b>02 · Payee signed</b><p>The recipient signed the request ID and result digest. The receipt itself is unsigned.</p></div>
+      <div><b>03 · Result reproduced</b><p>${safe(s.overlappingOperations)} shared operations. ${safe(xlm(s.excessXlm))} XLM over, ${safe(xlm(s.shortfallXlm))} short. <strong>Bill still needs review.</strong></p></div>
+    </div>
+    <details class="paid-refs"><summary>Evidence &amp; limits · ${safe(short(proof.transactionHash))}</summary>
+      <p>Offline replay does not confirm live ledger inclusion. The payee did not sign the payment hash, fee or invoice files. The audit result is not on-chain.</p>
+      <dl>${[['Fee transaction', proof.transactionHash], ['Network fee', `${proof.networkFeeStroops} stroops`],
+        ['Request', proof.requestId], ['Payer', proof.payer], ['Payee', proof.recipient],
+        ['Result SHA-256', proof.resultSha256], ['Local review', proof.reviewId]]
+        .map(([label,value]) => `<dt>${label}</dt><dd><code>${safe(value)}</code></dd>`).join('')}</dl></details>`;
+  } catch {
+    out.textContent = 'Not verified. Check the original sample and the local proof files before retrying.';
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function refreshRegister() {
   if (!active) return;
   await load(active.data,active.replayed ? {replay:active.report} : {excluded:active.report.excluded});
@@ -174,6 +216,7 @@ function display({data,report:r,csv,labels,replayed,register}) {
         `${s.overlaps} shared ${s.overlaps === 1?'operation':'operations'}` : `${s.exceptions} ${s.exceptions === 1?'finding':'findings'}`}</b></div>
       ${total('Claimed',s.billed)}${total('Signed once',s.signed)}${total('Excess',s.excess)}${total('Shortfall',s.shortfall)}
     </div>
+    ${data.name === 'offset' && unchanged ? paidAuditPanel() : ''}
     <div class="layout batch-grid"><section class="card claim-map"><div class="heading"><h3>${icon('grid')}Payment operations</h3>
       <button class="subtle" id="batch-csv">${icon('down')}Line CSV</button></div>
       <p>Each fee comes from one signed operation. The numbered labels identify invoice files and rows.</p>
@@ -208,6 +251,7 @@ function display({data,report:r,csv,labels,replayed,register}) {
     } catch (e) { if (button.isConnected) display(active); error(e); }
   };
   wireRegister({data,report:r,register,open,refresh:refreshRegister});
+  run('paid-replay', () => replayPaidAudit(r));
   run('work-note', () => askRequester(r));
   run('batch-upload', () => importFiles(false));
   run('batch-replay', () => importFiles(true));

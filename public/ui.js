@@ -336,10 +336,10 @@ function showReceipt() {
 run('receipt-tab', showReceipt);
 async function route() {
   const name = location.hash.slice(1);
-  const page = ['batch','invoice','review'].includes(name) ? name : 'receipt';
+  const page = name === 'paid-audit' ? 'batch' : ['batch','invoice','review'].includes(name) ? name : 'receipt';
   view(page);
   if (page === 'receipt') await showReceipt();
-  if (page === 'batch') await batches.open();
+  if (page === 'batch') await batches.open(name === 'paid-audit' ? 'offset' : undefined);
   if (page === 'invoice') await invoices.open();
 }
 window.addEventListener('hashchange', () => route().catch(error));

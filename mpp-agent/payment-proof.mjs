@@ -3,7 +3,6 @@ import { XLM_SAC_TESTNET } from '@stellar/mpp';
 
 const HASH = /^[a-f0-9]{64}$/;
 const ACCOUNT = /^G[A-Z2-7]{55}$/;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const STROOPS_PER_XLM = 10_000_000n;
 const MAX_I128 = (1n << 127n) - 1n;
 
@@ -91,25 +90,5 @@ export function verifyStellarCharge(transaction, expected) {
     recipient: transfer.to,
     amountXlm: formatXlm(transfer.amountStroops),
     amountStroops: transfer.amountStroops.toString(),
-  };
-}
-
-export function verifyMppReceipt(receipt, expected) {
-  requireValue(expected && HASH.test(expected.transactionHash ?? ''), 'Expected one lowercase 64-character transaction hash.');
-  requireValue(UUID.test(expected.externalId ?? ''), 'Expected the UUID used for this audit request.');
-  requireValue(receipt?.method === 'stellar' && receipt.status === 'success',
-    'The MPP receipt is not a successful Stellar charge.');
-  requireValue(receipt.reference === expected.transactionHash,
-    'The MPP receipt reference does not match the transaction hash.');
-  requireValue(receipt.externalId === expected.externalId,
-    'The MPP receipt is not bound to this audit request ID.');
-  requireValue(typeof receipt.timestamp === 'string' && Number.isFinite(Date.parse(receipt.timestamp)),
-    'The MPP receipt timestamp is invalid.');
-  return {
-    method: receipt.method,
-    status: receipt.status,
-    reference: receipt.reference,
-    externalId: receipt.externalId,
-    timestamp: receipt.timestamp,
   };
 }

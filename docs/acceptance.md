@@ -2,10 +2,12 @@
 
 See [event details](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) and [official rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules). This checklist covers local behavior and independent verification. It is not evidence of entry or eligibility.
 
-Use `npm run demo` as described in [How to run](../README.md#how-to-run). Run `npm run check` for the offline test, judge and MCP gate. No credentials or new transaction needed.
+Use `npm run demo` as described in [How to run](../README.md#how-to-run). Run `npm run check` for the offline tests, judge, MCP checks and archived MPP replay. No credentials or new transaction needed.
 
 | Question | Action | Expected result |
 |---|---|---|
+| What did the audit fee buy? | [Batch → Same total](http://127.0.0.1:4173/#paid-audit) → **Verify offline**, or `npm run proof:mpp`. Then exclude one file. | The 0.01 Test XLM charge and payee-signed result check out. Two overlaps and one missing fee still need review. Excluding a file hides this archived result. No new payment. |
+| Can I check the audit payment independently? | `npm run proof:mpp -- --horizon` or `npm run proof:mpp -- --online` | Fresh Horizon or RPC comparison for the [archived fee](../mpp-agent/README.md). An unavailable record fails that online path. The signed result remains off-chain. |
 | Can I inspect a payment without an OrbitPact order or Node? | Open [inspector.html](../inspector.html). Select A and B, then C. | A: two bills reuse the same three payment operations. B: six distinct payment operations and repeated sample outputs lead to a buyer question, not automatic deletion. C accepts an explicit Testnet hash. The CSV is local. |
 | Does Inspector distinguish a reference from an independent bill? | C → Use archived sample → download Payment reference → open it as CSV → check lines. | `REFERENCE` rows are flagged; a payment-derived table cannot pass as independent invoice evidence. |
 | Can a matching invoice still pay the wrong account? | C → use archived sample → set the example’s independent expected-recipient address → compare. | A payee mismatch is flagged even when invoice and payment fields match. The address is an operator input, not identity verification. |

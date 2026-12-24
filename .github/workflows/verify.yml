@@ -30,3 +30,27 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run offline acceptance gate
         run: npm run check
+
+  mpp:
+    name: MPP · offline adapter tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mpp-agent/package-lock.json
+      - name: Install locked root and adapter dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm --prefix mpp-agent ci --ignore-scripts --no-audit --no-fund
+      - name: Exercise the local 402 challenge and archived signatures without paying
+        run: |
+          npm --prefix mpp-agent test
+          npm run proof:mpp

@@ -1,25 +1,33 @@
 {
-  "schema": "orbitpact-mpp-paid-audit-proof/1",
+  "schema": "orbitpact-mpp-paid-audit-proof/2",
   "network": "Stellar Testnet",
   "synthetic": true,
-  "transactionHash": "b4ee9d80281b4dc79dcb9e2f7c88ea266c8e7d176228078ddfea74cfa2e4828c",
+  "transactionHash": "1e6c19bbf0579c60d28fb2b13252d5eb7d6e90fb4975ea49efe02dfd2c7029f2",
   "status": "SUCCESS",
-  "ledger": 6401311,
-  "payer": "GDKSYYRHYZ7LAJDWVQ6BNHWHPJMU3TAWKN3CBAPHV5LIWVTOYOTMNT3L",
-  "recipient": "GCOO6GI2EJZRI7MB5EENMAN5CPTNGJYLTD7FFRTPCWVVG7CFUIUETTWX",
+  "ledger": 6402007,
+  "payer": "GDPEENXI435VNHKPN7VRDTVQQ4MZQ7TOHHRWYOS5LZWHFTB5JNS2I3G6",
+  "recipient": "GDXEYSKOFCXOWNTEOTX5QUKI54DBYROQCCBNBUQ2YB4MN4AFSX25BFIG",
   "asset": "Test XLM",
   "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
   "amountXlm": "0.01",
   "amountStroops": "100000",
-  "externalId": "435d9b6b-32a4-487a-98ef-c83324f08831",
+  "externalId": "f76c9035-3e60-42b5-9b8a-27cbf5b1f4c3",
   "mppReceipt": {
     "method": "stellar",
     "status": "success",
-    "reference": "b4ee9d80281b4dc79dcb9e2f7c88ea266c8e7d176228078ddfea74cfa2e4828c",
-    "externalId": "435d9b6b-32a4-487a-98ef-c83324f08831",
-    "timestamp": "2026-12-23T12:50:15.517Z"
+    "reference": "1e6c19bbf0579c60d28fb2b13252d5eb7d6e90fb4975ea49efe02dfd2c7029f2",
+    "externalId": "f76c9035-3e60-42b5-9b8a-27cbf5b1f4c3",
+    "timestamp": "2026-12-23T13:48:16.293Z"
   },
-  "auditSha256": "70676f94a7c9384a89cb57f7559fbd7ab03dfb2e5c4cb51b278fb61b0dc3d42a",
+  "attestation": {
+    "schema": "orbitpact-mpp-audit-attestation/1",
+    "network": "Stellar Testnet",
+    "provider": "GDXEYSKOFCXOWNTEOTX5QUKI54DBYROQCCBNBUQ2YB4MN4AFSX25BFIG",
+    "requestId": "f76c9035-3e60-42b5-9b8a-27cbf5b1f4c3",
+    "resultSha256": "154370dfe877b7c35b0ec3d694178cce9db78f1ddbc14f836ef8fef7dbb17ed1",
+    "signature": "ab9f4cf250087e9479dd16b240c504a75608518fee05f3c50fdb00af6e6373d8acba63d534b60607a07e82fdcc340c3cd8ee384ff359d3ac8d84af6b84dc7d03"
+  },
+  "auditSha256": "154370dfe877b7c35b0ec3d694178cce9db78f1ddbc14f836ef8fef7dbb17ed1",
   "audit": {
     "schema": "orbitpact-mpp-audit/1",
     "synthetic": true,
@@ -35,13 +43,18 @@
       "exceptions": 3
     }
   },
+  "envelopeXdr": "AAAAAgAAAADeQjbo5vtWnU9v6xHOsIcZmH5uOeNsOl1ebHLMPUtlpAAALikAYa/TAAAAAQAAAAEAAAAAAAAAAAAAAABrK9I9AAAAAAAAAAEAAAAAAAAAGAAAAAAAAAAB15KLcsJwPM/q9+uf9O9NUEpVqLl5/JtFDqLIQrTRzmEAAAAIdHJhbnNmZXIAAAADAAAAEgAAAAAAAAAA3kI26Ob7Vp1Pb+sRzrCHGZh+bjnjbDpdXmxyzD1LZaQAAAASAAAAAAAAAADuTElOKK7rNmR079hRSO8GHEXQEILQ0hrAeMbwBZX10AAAAAoAAAAAAAAAAAAAAAAAAYagAAAAAQAAAAAAAAAAAAAAAdeSi3LCcDzP6vfrn/TvTVBKVai5efybRQ6iyEK00c5hAAAACHRyYW5zZmVyAAAAAwAAABIAAAAAAAAAAN5CNujm+1adT2/rEc6whxmYfm4542w6XV5scsw9S2WkAAAAEgAAAAAAAAAA7kxJTiiu6zZkdO/YUUjvBhxF0BCC0NIawHjG8AWV9dAAAAAKAAAAAAAAAAAAAAAAAAGGoAAAAAAAAAABAAAAAAAAAAEAAAAGAAAAAdeSi3LCcDzP6vfrn/TvTVBKVai5efybRQ6iyEK00c5hAAAAFAAAAAEAAAACAAAAAAAAAADeQjbo5vtWnU9v6xHOsIcZmH5uOeNsOl1ebHLMPUtlpAAAAAAAAAAA7kxJTiiu6zZkdO/YUUjvBhxF0BCC0NIawHjG8AWV9dAAAzCEAAABIAAAASAAAAAAAAAtxQAAAAE9S2WkAAAAQJkxe+C/gHkfaCrKo3MTER7vNwCg2RSw8G52UsNRlFaVmbQFP3d0XLF+PYRV3HSVUvu7BMT0AjnJ4fYyi8SVvgo=",
+  "resultXdr": "AAAAAAAAGx4AAAAAAAAAAQAAAAAAAAAYAAAAAOYcNM9h1NY6ELH+6e7HSh3dlVigGmAr208HwQ1MuUAsAAAAAA==",
+  "networkFeeStroops": "6942",
   "contractEventsXdr": [
-    "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAADVLGInxn6wJHasPBaex3pZTcwWU3YggeevVotWbsOmxgAAABIAAAAAAAAAAJzvGRoicxR9gekI1gG9E+bTJwuY/lLGbxWrU3xFoihJAAAADgAAAAZuYXRpdmUAAAAAAAoAAAAAAAAAAAAAAAAAAYag"
+    "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAADeQjbo5vtWnU9v6xHOsIcZmH5uOeNsOl1ebHLMPUtlpAAAABIAAAAAAAAAAO5MSU4orus2ZHTv2FFI7wYcRdAQgtDSGsB4xvAFlfXQAAAADgAAAAZuYXRpdmUAAAAAAAoAAAAAAAAAAAAAAAAAAYag"
   ],
   "limitations": [
-    "The invoice audit inputs and output are synthetic.",
-    "The MPP receipt is a server response, not an on-chain record or provider signature.",
-    "The locally computed SHA-256 digest does not prove provider authorship.",
-    "No customer, production use, invoice settlement, or service delivery is claimed."
+    "The invoice audit inputs and output are synthetic and fixed.",
+    "The MPP Payment-Receipt is an unsigned server response.",
+    "The Ed25519 attestation is signed by the payee account but is not written on-chain.",
+    "The transfer event does not contain the request UUID or audit digest.",
+    "No provider identity, customer, real invoice, service delivery, or production use is claimed.",
+    "The payee signed the request UUID and audit summary digest, not the payment hash, fee, or input files. Offline replay does not prove ledger inclusion."
   ]
 }

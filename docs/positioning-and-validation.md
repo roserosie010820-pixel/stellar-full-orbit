@@ -39,7 +39,7 @@ Expected interpretation: a structured evidence trail and review aid—not an aut
 ## Proof, limits, and next experiment
 
 - Behavior: [judge checklist](acceptance.md), [batch walkthrough](batch.md), [provider statement format](provider.md), [MCP boundary](mcp.md), and automated tests (`npm test`).
-- Stellar artifacts: historical synthetic Testnet transaction hashes and archived responses are in the root README. They are historical synthetic Testnet records, not new 0.9.1 deployments. This version has no Soroban contract ID.
+- Stellar artifacts: historical synthetic Testnet transaction hashes and archived responses are in the root README. The core uses classic payments. A [separate MPP charge](../mpp-agent/README.md) invokes the existing native asset contract for one fixed synthetic audit. OrbitPact deploys no custom Soroban contract.
 - Adoption: no real user test, customer, pilot, revenue, production provider connection, or measured savings. Automated browser runs are not user evidence.
-- Not implemented: x402/MPP, ZK verification, a smart-account contract, RWA, cross-chain settlement, authenticated multi-user storage, or ERP integration.
-- Next highest-value action: run one [consented usability session](pilot-validation.md) with an AP/procurement/FinOps practitioner who reviews itemized metered-service invoices. Do not add a protocol integration until a concrete user need and complete test case justify it.
+- Not implemented: a hosted MPP API for arbitrary invoices, x402, ZK verification, a smart-account contract, RWA, cross-chain settlement, authenticated multi-user storage, or ERP integration.
+- Next highest-value action: run one [consented usability session](pilot-validation.md) with an AP/procurement/FinOps practitioner who reviews itemized metered-service invoices. The scripted paid audit demonstrates protocol behavior, not buyer demand.

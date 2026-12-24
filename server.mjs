@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { inspectLive } from './src/inspect.mjs';
+import { replayMppProof } from './src/mpp-proof.mjs';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { workspace, createBundle } from './src/workspace.mjs';
@@ -91,6 +92,8 @@ export function createServer(store = workspace(), { allowTestnet = false } = {})
         if (pathname === '/api/runs') return send(200, await store.list());
         if (pathname === '/api/sample') return send(200, createBundle(sample, '0.40'));
         if (pathname.startsWith('/api/demo-batch/')) return send(200, await demoBatch(pathname.slice('/api/demo-batch/'.length)));
+        // Fixed offline case only. The browser cannot request a lookup or a charge.
+        if (req.url === '/api/mpp-proof') return send(200, await replayMppProof());
         if (pathname === '/api/receipt') return send(200, await demoReceipt());
         if (pathname === '/api/receipt/live') return send(200, await confirmReceipt(await demoReceipt()));
         if (pathname === '/api/demo-proof') return send(200, await demoProof());

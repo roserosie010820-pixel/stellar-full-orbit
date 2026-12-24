@@ -8,7 +8,8 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "demo": "node demo.mjs",
+    "demo": "node ../scripts/mpp-proof.mjs",
+    "pay:testnet": "node demo.mjs --pay-testnet",
     "test": "node --test",
     "verify": "node scripts/verify-payment.mjs"
   },

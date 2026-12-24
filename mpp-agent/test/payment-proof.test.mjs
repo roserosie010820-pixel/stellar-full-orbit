@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { xdr } from '@stellar/stellar-sdk';
-import { verifyMppReceipt, verifyStellarCharge } from '../payment-proof.mjs';
+import { verifyStellarCharge } from '../payment-proof.mjs';
+import { verifyAuditAttestation, verifyMppReceipt } from '../../src/mpp-attestation.mjs';
 
 const evidence = JSON.parse(await readFile(new URL('../evidence/mpp-payment-proof.json', import.meta.url), 'utf8'));
 const transaction = {
@@ -31,6 +32,17 @@ test('read-only verifier decodes the saved Testnet XLM SAC transfer', () => {
     amountXlm: evidence.amountXlm,
     amountStroops: '100000',
   });
+});
+
+test('saved paid response is signed by the independently verified payment recipient', () => {
+  const verified = verifyAuditAttestation(evidence.attestation, {
+    provider: evidence.recipient,
+    requestId: evidence.externalId,
+    audit: evidence.audit,
+  });
+  assert.equal(verified.verified, true);
+  assert.equal(verified.provider, evidence.recipient);
+  assert.equal(verified.resultSha256, evidence.auditSha256);
 });
 
 test('chain verifier accepts the Stellar SDK event tuple returned by Soroban RPC', () => {

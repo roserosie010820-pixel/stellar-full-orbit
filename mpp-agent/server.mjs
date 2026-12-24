@@ -1,19 +1,20 @@
 import { createServer } from 'node:http';
 import { Mppx, Store, stellar } from '@stellar/mpp/charge/server';
 import { XLM_SAC_TESTNET } from '@stellar/mpp';
+import { createAuditAttestation, isRequestId, TESTNET_CHARGE_XLM } from '../src/mpp-attestation.mjs';
 import { sampleAudit } from './audit.mjs';
-
-export const TESTNET_CHARGE_XLM = '0.01';
-const requestIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 async function writeWebResponse(response, res) {
   res.writeHead(response.status, Object.fromEntries(response.headers));
   res.end(Buffer.from(await response.arrayBuffer()));
 }
 
-export function createMppAuditServer({ recipient, secretKey } = {}) {
+export function createMppAuditServer({ recipient, providerKeypair, secretKey } = {}) {
   if (typeof recipient !== 'string' || !/^G[A-Z2-7]{55}$/.test(recipient)) {
     throw new Error('A Testnet recipient public key is required.');
+  }
+  if (!providerKeypair?.canSign?.() || providerKeypair.publicKey() !== recipient) {
+    throw new Error('The audit signing key must be the same account as the MPP recipient.');
   }
   if (typeof secretKey !== 'string' || secretKey.length < 32) {
     throw new Error('An in-memory MPP challenge key is required.');
@@ -31,7 +32,7 @@ export function createMppAuditServer({ recipient, secretKey } = {}) {
 
   return createServer(async (req, res) => {
     const match = /^\/audit\/([^/]+)$/.exec(req.url ?? '');
-    if (req.method !== 'GET' || !match || !requestIdPattern.test(match[1])) {
+    if (req.method !== 'GET' || !match || !isRequestId(match[1])) {
       res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' });
       res.end('{"error":"Not found"}');
       return;
@@ -51,7 +52,17 @@ export function createMppAuditServer({ recipient, secretKey } = {}) {
         await writeWebResponse(result.challenge, res);
         return;
       }
-      await writeWebResponse(result.withReceipt(Response.json(await sampleAudit())), res);
+      const audit = await sampleAudit();
+      const attestation = createAuditAttestation({
+        providerKeypair,
+        requestId: match[1],
+        audit,
+      });
+      await writeWebResponse(result.withReceipt(Response.json({
+        schema: 'orbitpact-mpp-paid-audit/1',
+        audit,
+        attestation,
+      })), res);
     } catch {
       if (!res.headersSent) res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
       res.end('{"error":"The Testnet audit request could not be completed."}');

@@ -20,6 +20,24 @@ async function app(t, allowTestnet = true) {
   } : {});
 }
 
+test('paid audit route is a fixed offline replay with no order, query override or payment action', async t => {
+  const api = await app(t, false);
+  const result = await api('/api/mpp-proof');
+  assert.equal(result.status, 200);
+  const proof = await result.json();
+  assert.equal(proof.online, false);
+  assert.equal(proof.authorization, false);
+  assert.equal(proof.summary.overlappingOperations, 2);
+  assert.equal(proof.summary.matches, false);
+  assert.equal(proof.amountXlm, '0.01');
+  const sample = await (await api('/api/demo-batch/offset')).json();
+  const {report} = await (await api('/api/batch', {proofs: sample.proofs, invoices: sample.invoices})).json();
+  assert.equal(report.reviewId, proof.reviewId);
+  assert.equal((await api('/api/mpp-proof?online=true')).status, 404);
+  assert.equal((await api('/api/mpp-proof', { online: true })).status, 404);
+  assert.deepEqual(await (await api('/api/runs')).json(), []);
+});
+
 test('sample -> preserve exact fingerprint at approval -> network unavailable -> no fabricated plan', async t => {
   const api = await app(t);
   assert.equal((await api('/')).status, 200);
