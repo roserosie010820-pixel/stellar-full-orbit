@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-GYHC2DYjQ/gSVv+juowR9RLqZdz8NYT9SiLan/IL7DM='; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OrbitPact · The 0.30 challenge</title>
+<style>:root{color-scheme:light;--ink:#0c3831;--forest:#10483e;--bright:#d4fa8b;--muted:#49675f;--fine:#cfded6;--paper:#fff;--warning:#9f3b0a;--warm:#fff4e8;font:16px/1.5 'Segoe UI','Microsoft YaHei',system-ui,sans-serif;color:var(--ink);background:#f3f6ef;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,p,ol{margin:0}body{min-height:100vh;background:radial-gradient(ellipse at 76% 0%,#e1ebd8 0,transparent 55%)}[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}button,input,summary{cursor:pointer}button{appearance:none;border:1px solid #b6cdc3;border-radius:11px;color:var(--ink);background:#fff;min-height:45px;padding:10px 18px;font:inherit;font-size:.93rem;font-weight:650;line-height:1.3}button:hover:not(:disabled){border-color:var(--forest);background:#e5f1e3}button:disabled{cursor:default}button:active:not(:disabled){transform:translateY(1px)}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #097390;outline-offset:3px}
+.dark :focus-visible{outline-color:white}h1:focus,.response:focus{outline:0}button.ghost{color:var(--muted);background:none;border:1px solid transparent}button.primary{background:var(--forest);color:white;border-color:var(--forest)}button.primary:hover:not(:disabled){background:#0b342c}button.primary span{margin-left:10px}button.wide{width:100%}
+.frame{width:min(1070px,91%);margin-inline:auto}header{background:#fffffff0;border-bottom:1px solid var(--fine)}
+.head,.row,.buttons,nav,.brand,.presets,footer{display:flex;align-items:center;gap:12px}
+.head{height:74px}
+.brand{font-weight:760;font-size:1.4rem;letter-spacing:-1px;gap:10px}
+.brand svg{width:35px}
+.kicker{text-transform:uppercase;letter-spacing:1.55px;font:700 .78rem/1.5 'Consolas','Microsoft YaHei',monospace;color:#3b6155}
+.lab{border-left:1px solid var(--fine);padding-left:18px;margin-left:6px}
+.context{margin-left:auto;font-size:.875rem;font-weight:600;color:var(--muted)}#language{font-size:.85rem;min-height:38px;padding:6px 14px}nav{margin-top:27px;gap:14px}nav button{font-weight:700;color:var(--muted);background:none;border:0;padding:7px 10px;border-radius:8px}nav button span{font-family:Consolas,monospace;font-size:.84rem;margin-right:4px}nav button[aria-current=step]{background:var(--forest);color:#fff}nav button[aria-current=step] span{color:var(--bright)}nav button[aria-current=step]:hover:not(:disabled){background:#0a342c}nav button:disabled{color:#64736c}#again{margin-left:auto}
+.intro{margin:26px 0 30px}h1{font:bold clamp(2.55rem,4.35vw,3.75rem)/1.11 'Segoe UI','Microsoft YaHei',sans-serif;letter-spacing:-.05em;text-wrap:balance}em{color:#24715c;font-style:normal}p{color:var(--muted)}
+.intro p{font-size:1.085rem;line-height:1.55;margin-top:13px;text-wrap:pretty}
+.columns{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:23px}
+.ticket,.panel{background:white;padding:29px;border:1px solid var(--fine);border-radius:21px;box-shadow:0 6px 22px -18px #0e382c40}
+.ticket{position:relative;box-shadow:0 16px 44px -22px #15402e30}
+.row{justify-content:space-between}
+.valid{font-size:.82rem;font-weight:700;line-height:1.25;color:#17624d;padding:7px 11px;border-radius:100px;background:#e6f3e7}
+.top{margin-bottom:22px}
+.n{font: .81rem 'Consolas',monospace;margin-right:12px;color:var(--muted)}table{width:100%;border-collapse:collapse;font-size:.97rem}th,td{padding:14px 7px;border-bottom:1px solid #e4ebe5;text-align:right}thead th{font-weight:600;font-size:.8rem;letter-spacing:.02em;color:var(--muted);padding:6px 7px 10px}th:first-child{text-align:left}tbody th{font-weight:600}tbody td{font-weight:600}tr:last-of-type th,tr:last-of-type td{border-bottom:none}thead tr:last-of-type th{border-bottom:1px solid var(--fine)}tr.wrong{background:var(--warm);color:var(--warning)}
+.bottom{margin-top:20px;border-top:2px dashed #bad1c4;padding:18px 4px 0;gap:4px}strong,.big{font-size:2rem;font-weight:700;letter-spacing:-.04em;line-height:1.2}strong small,.big small{font-size:.9rem;letter-spacing:0}ol.log{list-style:none;padding:0;margin-top:12px}
+.log li{padding:7px 0}
+.due{padding:15px 0;border-top:1px solid var(--fine);margin-top:11px;font-size:1.04rem}
+.ask,.response{border-radius:14px;margin-top:11px;padding:18px 17px 17px;background:#eaf3e6}
+.ask p{font-weight:600;color:var(--ink);margin-bottom:14px}
+.buttons{gap:10px}
+.buttons button{flex:1;padding-inline:6px}
+.response{background:var(--warm);padding-bottom:8px}
+.response h2,.response .kicker{color:var(--warning)}h2{font-size:1.6rem;line-height:1.2;letter-spacing:-.03em;margin:8px 0 12px;text-wrap:pretty}
+.response p{font-size:.955rem;color:#6f402b;margin-bottom:16px}
+.response button.ghost{color:#674027}
+.step-list{display:grid;gap:10px}
+.step{display:flex;align-items:center;justify-content:space-between;text-align:left;font-size:1rem;padding:14px 16px}
+.step small,.matrix th small{display:block;color:var(--muted);font-size:.9rem;margin-top:5px;font-weight:500}
+.step .op{font-size:.9rem;white-space:nowrap}
+.step[aria-pressed=true],.presets button[aria-pressed=true]{border-color:#1a6e54;background:#ecf6ea;box-shadow:inset 0 0 0 1px #1a6e54}
+.dark{background:radial-gradient(ellipse at 100% 0,#226354,transparent 66%),#0b3c33;color:white;border-color:#0b3c33}
+.dark p,.dark small{color:#d1e6df}
+.dark .kicker,.dark .big,.dark code{color:var(--bright)}
+.dark .primary{background:var(--bright);border-color:var(--bright);color:var(--ink)}
+.dark .primary:hover:not(:disabled){background:#e8ffba}
+.dark p{font-size:.9rem}
+.big{font-size:2.8rem;margin:12px 0}
+.dark code{display:inline-block;margin-bottom:6px;font-size:1rem}
+.split{display:flex;border-radius:13px;background:#eef4ee;margin:10px 0 17px;gap:14px;padding:14px 17px}
+.split div{flex:1}
+.split b,.split small{display:block}
+.split b{font-size:1.4rem}
+.split small{font-weight:600}
+.dark .split{background:#ffffff13;margin:23px 0 13px}
+.fine{font-size:.85rem}
+.dark .fine{font-size:.85rem;margin-bottom:18px}
+.presets{margin-bottom:22px;gap:8px}
+.presets button{font-size:.9rem;padding-inline:10px;flex:1}
+.matrix th:not(:first-child),.matrix td:not(:last-child){text-align:center}
+.matrix th:last-child{text-align:right}
+.matrix th,.matrix td{padding:10px 2px}
+.matrix td:last-child{font-size:.87rem;font-weight:700}
+.toggle{display:grid;place-items:center;min-height:44px;min-width:44px;cursor:pointer}input{width:22px;height:22px;margin:0;accent-color:#13604b}input:disabled{cursor:not-allowed}
+.file-row{border-top:1px solid var(--fine);color:var(--muted);padding-top:16px;margin-top:10px}
+.file-row span{color:var(--ink);font-weight:700}
+.files{margin:21px 0 12px}#evidence{margin:26px auto 0;padding-block:12px;border-top:1px solid var(--fine);border-bottom:1px solid var(--fine);font-size:.9rem}summary{padding:10px 0;font-weight:650}#refs p{margin:6px 0 12px}dl{background:#edf2ec;padding:15px 20px;border-radius:10px}dl div{display:grid;grid-template-columns:215px 1fr;gap:15px;margin:8px 0}dt{font-weight:650}dd{margin:0;min-width:0}code{font-family:Consolas,monospace;overflow-wrap:anywhere}footer{justify-content:space-between;color:var(--muted);font-size:.82rem;padding-block:17px 29px}#wait{margin:12vh auto;background:white;border:1px solid var(--fine);padding:27px;border-radius:17px}html[lang=zh-CN] h1,html[lang=zh-CN] h2{letter-spacing:0}
+@media(min-width:801px) and (max-width:1050px){.frame{width:94%}
+.ticket,.panel{padding:20px}
+.buttons button,.presets button{font-size:.86rem}
+.columns{gap:16px}th,td{padding-inline:4px}
+.n{margin-right:5px;font-size:.72rem}
+.ask{padding:13px}
+.file-row{flex-wrap:wrap}
+.presets button{padding-inline:5px}
+.step{padding-inline:12px}}
+@media(max-width:800px){.columns{grid-template-columns:minmax(0,1fr);gap:17px}
+.frame{width:min(93%,585px)}
+.head{height:66px}
+.lab{display:none}
+.intro{margin:20px 0 23px}nav{margin-top:18px;gap:6px}
+.ticket,.panel{padding:22px}dl div{display:block;margin:16px 0}footer{align-items:flex-start;flex-direction:column;gap:3px}}
+@media(max-width:510px){.frame{width:calc(100% - 32px)}
+.brand{font-size:1.13rem;gap:6px}
+.brand svg{width:28px}
+.head{gap:7px;height:61px}
+.context{font-size:.72rem;max-width:123px;text-align:right;line-height:1.2}#language{font-size:.78rem;padding:6px 9px}nav{gap:2px;justify-content:space-between;margin-top:13px}nav button{padding:6px 8px;font-size:.84rem;min-height:40px}nav button span{font-size:.77rem;margin-right:1px}#again{font-size:.78rem;padding-inline:4px}
+.intro{margin:16px 0 19px}h1{font-size:clamp(2.02rem,8.9vw,2.55rem);line-height:1.1}
+.intro p{font-size:.95rem;margin-top:9px}
+.ticket,.panel{padding:17px;border-radius:17px}
+.kicker{font-size:.71rem;letter-spacing:1.15px}
+.valid{font-size:.74rem;padding:6px 9px}
+.top{margin-bottom:13px}th,td{padding:11px 3px;font-size:.86rem}
+.n{margin-right:5px;font-size:.72rem}td:last-child:not(:nth-child(2)){font-size:.78rem}
+.bottom{margin-top:10px;padding:13px 0 0}
+.bottom strong{font-size:1.65rem}
+.log li{padding:4px 0}ol.log{margin-top:7px}
+.due{padding:10px 0}
+.ask,.response{margin-top:7px;padding:14px 12px}
+.log,.ask p,.due,.row.file-row,.step{font-size:.91rem}
+.response{padding-bottom:6px}
+.buttons,.presets{gap:6px}
+.buttons button,.presets button{font-size:.82rem;padding-inline:6px}
+.presets{margin-bottom:10px}
+.matrix th small{font-size:.79rem}
+.matrix th,.matrix td{padding:8px 2px}
+.matrix td:last-child{font-size:.77rem}
+.toggle{min-width:40px}
+.file-row{flex-wrap:wrap;gap:5px}
+.file-row small{font-size:.8rem}
+.step{padding:11px}
+.step small{font-size:.85rem}
+.split{gap:6px;padding:13px}
+.split b{font-size:1.3rem}h2{font-size:1.45rem}dl{padding:4px 12px}#evidence{margin-top:18px}}
+@media(max-width:370px){nav button{font-size:.8rem;padding-inline:6px}nav button span{display:none}
+.ticket,.panel{padding-inline:13px}th,td{font-size:.79rem}
+.matrix th,.matrix td{font-size:.77rem}
+.matrix th small{font-size:.72rem}
+.toggle{min-width:38px}
+.head .context{max-width:96px}
+.top{gap:4px}
+.kicker{letter-spacing:.8px}
+.valid{font-size:.69rem}
+.buttons button,.presets button{font-size:.77rem}
+.files button{padding-inline:3px}
+.due{font-size:.86rem}
+.split{padding:11px}
+.split small{font-size:.75rem}#opid{font-size:.94rem}#operation p{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:no-preference){.columns{animation:enter 220ms ease-out}button{transition:background-color .14s,border-color .14s} @keyframes enter{from{transform:translateY(5px);opacity:.55}to{transform:none;opacity:1}}}
+@media(forced-colors:active){[aria-pressed=true],[aria-current=step]{outline:2px solid Highlight;outline-offset:-4px}}
+</style>
+</head>
+<body>
+<header><div class="frame head"><span class="brand"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" fill="none">
+  <rect width="42" height="42" rx="13" fill="#10483e"/>
+  <path d="m21 8 11 6v13L21 34l-11-6V15z" stroke="#def9cd" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="m10 15 11 6 11-7M21 21v13" stroke="#def9cd" stroke-width="2.3"/>
+  <path d="M9 20c-4.5 5-5 8.4-2.4 9.6 3.4 1.7 13-2.1 21.1-8.2 7.7-5.8 10.3-10 7.2-11.2-1.3-.6-3.8-.3-7 1" stroke="#c3ff68" stroke-linecap="round" stroke-width="2.5"/>
+</svg>
+OrbitPact</span><span class="kicker lab" id="lab">RECEIPT LAB</span><span class="context" id="context">Offline · Synthetic case</span><button id="language" hidden>中文</button></div></header>
+<main class="frame">
+  <div id="wait" role="status">Checking the archived bill signatures in your browser…<br>正在本机核验归档账单签名…</div>
+  <noscript>This exercise requires JavaScript. Use the full application instead: npm run demo. 此练习需要启用 JavaScript，也可以使用完整版。</noscript>
+  <div id="app" hidden><nav id="nav"></nav>
+    <section id="stage" aria-labelledby="headline"></section>
+    <details id="evidence"><summary id="details"></summary><div id="refs"></div></details>
+    <footer id="footer"></footer>
+  </div>
+  <div role="status" id="notice" class="sr"></div>
+</main>
+<script id="archive" type="application/json">{"bundle":{"schema":"orbitpact-bundle/2","analysis":{"report":{"version":"orbitpact/1","id":"15b679ad-09ad-4890-99c6-a74d506dddbb","csv":"vendor,line,units,unit_usd,freight_usd\nAster,Q-101,100,10.20,60\nJuniper,Q-202,100,10.00,35\nJuniper,Q-202,100,10.00,35\nMarlin,Q-303,100,9.75,105","cap":"0.4","calls":[{"tool":"validate","label":"Check quote format","price":"0.05","status":"done","outputHash":"5e093ecb80674e3ee255005a0f205e823b31f32a1fc87315159474444d8a5382","cumulative":"0.05"},{"tool":"dedupe","label":"Resolve duplicate lines","price":"0.1","status":"done","outputHash":"4a75e8f115ddda0531962d2f6813065dfc141e51d76d7222dff69e347d85c687","cumulative":"0.15"},{"tool":"rank","label":"Compare delivered costs","price":"0.15","status":"done","outputHash":"33efc324975a97c751de8b6a5744e059fd4ebffa00e4c0ad6c6eb2e47658f633","cumulative":"0.3"},{"tool":"stress","label":"Test a 25% freight rise","price":"0.25","status":"blocked","cumulative":"0.3"}],"outputs":{"validate":[{"row":2,"vendor":"Aster","line":"Q-101","units":100,"unitCents":1020,"freightCents":6000},{"row":3,"vendor":"Juniper","line":"Q-202","units":100,"unitCents":1000,"freightCents":3500},{"row":4,"vendor":"Juniper","line":"Q-202","units":100,"unitCents":1000,"freightCents":3500},{"row":5,"vendor":"Marlin","line":"Q-303","units":100,"unitCents":975,"freightCents":10500}],"dedupe":{"quotes":[{"row":2,"vendor":"Aster","line":"Q-101","units":100,"unitCents":1020,"freightCents":6000},{"row":3,"vendor":"Juniper","line":"Q-202","units":100,"unitCents":1000,"freightCents":3500},{"row":5,"vendor":"Marlin","line":"Q-303","units":100,"unitCents":975,"freightCents":10500}],"repeats":[{"line":"Q-202","kept":3,"removed":4}]},"rank":{"costs":[{"vendor":"Juniper","line":"Q-202","goods":100000,"shipping":3500,"total":103500},{"vendor":"Aster","line":"Q-101","goods":102000,"shipping":6000,"total":108000},{"vendor":"Marlin","line":"Q-303","goods":97500,"shipping":10500,"total":108000}],"gap":4500,"leader":"Juniper"}},"due":"0.3","refund":"0.1"},"fingerprint":"48b55ca725489610c2044c5b525ae948775c3b4993cea8123476f5be5f256dd3","meter":{"provider":"GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325","events":[{"id":"15b679ad-09ad-4890-99c6-a74d506dddbb/validate","outputHash":"5e093ecb80674e3ee255005a0f205e823b31f32a1fc87315159474444d8a5382"},{"id":"15b679ad-09ad-4890-99c6-a74d506dddbb/dedupe","outputHash":"4a75e8f115ddda0531962d2f6813065dfc141e51d76d7222dff69e347d85c687"},{"id":"15b679ad-09ad-4890-99c6-a74d506dddbb/rank","outputHash":"33efc324975a97c751de8b6a5744e059fd4ebffa00e4c0ad6c6eb2e47658f633"}],"statements":[{"charges":[{"eventId":"15b679ad-09ad-4890-99c6-a74d506dddbb/validate","amount":"0.05"},{"eventId":"15b679ad-09ad-4890-99c6-a74d506dddbb/dedupe","amount":"0.1"},{"eventId":"15b679ad-09ad-4890-99c6-a74d506dddbb/rank","amount":"0.1"},{"eventId":"15b679ad-09ad-4890-99c6-a74d506dddbb/validate","amount":"0.05"}],"signature":"gxMt1x0gEQwH6XW04ZbAWzUmwybhPhQMYu04zFCNuvfbKnXOIt2btRe3ky7T/zHuaaMIr8ykRLN4H9Pn9PLGCg=="},{"charges":[{"eventId":"15b679ad-09ad-4890-99c6-a74d506dddbb/validate","amount":"0.05"},{"eventId":"15b679ad-09ad-4890-99c6-a74d506dddbb/dedupe","amount":"0.1"},{"eventId":"15b679ad-09ad-4890-99c6-a74d506dddbb/rank","amount":"0.15"}],"signature":"BYuBIHHdpstM1Tv57aawmtCwk98X0zh48VH/6lVaZs4mr/M1LhgsZCskWnbOFfYzT62Hp8u/XyrvfLk8jKc/AA=="}],"active":1}},"plan":{"network":"Stellar Testnet","parties":{"buyer":"GB5MMKHGYAXXAUWERJHCPNDOU3MVXAQR3F4YJRFXTAH26CRK3NXIPB4E","task":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","provider":"GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325","sequence":"27258370721316864"},"feeBid":"1000","open":{"hash":"1276e17a9f662e599a7324d7e712c69603da9a2d607dae0693c35716f1d8d485","envelope":"AAAAAgAAAAB6xijmwC9wUsSKTie0bqbZW4IR2XmExLeYD68KKttuhwAAE4gAYNdYAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAA0i1XKclSJYQwgRMW1Ja6Uh3XDtJk86oEjR29b5fJW3TAAAABQAAAAAAAAAQAAAAAG8bpSxQHyyGWQPgPc1+xwJqFh/todKeytZYodXkpVYMAAAAAAAAAAAAAAAAbxulLFAfLIZZA+A9zX7HAmoWH+2h0p7K1lih1eSlVgwAAAAAAD0JAAAAAAEAAAAAbxulLFAfLIZZA+A9zX7HAmoWH+2h0p7K1lih1eSlVgwAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAUvP9wXZUUur93/VCghZai0wvvs9H7RWDcaEuuPik9vmAAAAAQAAAAEAAAAAbxulLFAfLIZZA+A9zX7HAmoWH+2h0p7K1lih1eSlVgwAAAARAAAAAQAAAABvG6UsUB8shlkD4D3NfscCahYf7aHSnsrWWKHV5KVWDAAAAAUAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAAAAAAAAAAAAAAAAAIq226HAAAAQNolYK/vBjAHjsBHXUlvSx2AMWMS3uHxU/oRREhiNOEteQ0aWiSIjjSFFe5TkYIwF2BSlHSuW4AlhKV7H/1eqgvkpVYMAAAAQEqGt1MAebMKg7ibj5GoNDSOCRbV+C9+O0DodeUHGGYXqG3briNf5LLKS/F91jNcI2IiYPZea1u5z+EKEMUNXQA="},"close":{"hash":"4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6","envelope":"AAAAAgAAAAB6xijmwC9wUsSKTie0bqbZW4IR2XmExLeYD68KKttuhwAAE4gAYNdYAAAAAgAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAA0i1XKclSJYQwgRMW1Ja6Uh3XDtJk86oEjR29b5fJW3TAAAABQAAAAEAAAAAbxulLFAfLIZZA+A9zX7HAmoWH+2h0p7K1lih1eSlVgwAAAABAAAAAJuGohgO879GMhzjQLb/epwb2RZguSXk6dorBZsHOQP3AAAAAAAAAAAAB6EgAAAAAQAAAABvG6UsUB8shlkD4D3NfscCahYf7aHSnsrWWKHV5KVWDAAAAAEAAAAAm4aiGA7zv0YyHONAtv96nBvZFmC5JeTp2isFmwc5A/cAAAAAAAAAAAAPQkAAAAABAAAAAG8bpSxQHyyGWQPgPc1+xwJqFh/todKeytZYodXkpVYMAAAAAQAAAACbhqIYDvO/RjIc40C2/3qcG9kWYLkl5OnaKwWbBzkD9wAAAAAAAAAAABbjYAAAAAEAAAAAbxulLFAfLIZZA+A9zX7HAmoWH+2h0p7K1lih1eSlVgwAAAABAAAAAHrGKObAL3BSxIpOJ7RuptlbghHZeYTEt5gPrwoq226HAAAAAAAAAAAAD0JAAAAAAQAAAABvG6UsUB8shlkD4D3NfscCahYf7aHSnsrWWKHV5KVWDAAAAAgAAAAAesYo5sAvcFLEik4ntG6m2VuCEdl5hMS3mA+vCirbbocAAAAAAAAAASrbbocAAABAB/TDJNUpPWfclCB+7OZfAEs/uk5KtsX2r3NylkTaBG36wvoCdff4w08y4tPnQTgJtGn6s21Rcg3l24kjX1e8Dg=="},"baseline":{"buyer":"10000.0000000","provider":"10000.0000000","buyerSponsoring":0}},"receipts":{"open":{"ledger":6346585,"at":"2026-12-20T08:49:41Z","fee":"0.00005"},"close":{"ledger":6346586,"at":"2026-12-20T08:49:46Z","fee":"0.00005","mergedExtra":"0"},"balances":{"buyerStart":"10000.0000000","buyerEnd":"9999.6999000","providerStart":"10000.0000000","providerEnd":"10000.3000000","buyerSponsoringStart":0,"buyerSponsoringEnd":0}}},"results":{"open":{"successful":true,"hash":"1276e17a9f662e599a7324d7e712c69603da9a2d607dae0693c35716f1d8d485","source_account":"GB5MMKHGYAXXAUWERJHCPNDOU3MVXAQR3F4YJRFXTAH26CRK3NXIPB4E","fee_charged":"500","result_xdr":"AAAAAAAAAfQAAAAAAAAABQAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAARAAAAAAAAAAAAAAAFAAAAAAAAAAA=","ledger":6346585,"created_at":"2026-12-20T08:49:41Z","memo_type":"hash","memo":"SLVcpyVIlhDCBExbUlrpSHdcO0mTzqgSNHb1vl8lbdM="},"close":{"successful":true,"hash":"4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6","source_account":"GB5MMKHGYAXXAUWERJHCPNDOU3MVXAQR3F4YJRFXTAH26CRK3NXIPB4E","fee_charged":"500","result_xdr":"AAAAAAAAAfQAAAAAAAAABQAAAAAAAAABAAAAAAAAAAAAAAABAAAAAAAAAAAAAAABAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAA==","ledger":6346586,"created_at":"2026-12-20T08:49:46Z","memo_type":"hash","memo":"SLVcpyVIlhDCBExbUlrpSHdcO0mTzqgSNHb1vl8lbdM="}},"records":[{"id":"27258379311255553","paging_token":"27258379311255553","transaction_successful":true,"source_account":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","type":"payment","type_i":1,"created_at":"2026-12-20T08:49:46Z","transaction_hash":"4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6","asset_type":"native","from":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","to":"GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325","amount":"0.0500000"},{"id":"27258379311255554","paging_token":"27258379311255554","transaction_successful":true,"source_account":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","type":"payment","type_i":1,"created_at":"2026-12-20T08:49:46Z","transaction_hash":"4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6","asset_type":"native","from":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","to":"GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325","amount":"0.1000000"},{"id":"27258379311255555","paging_token":"27258379311255555","transaction_successful":true,"source_account":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","type":"payment","type_i":1,"created_at":"2026-12-20T08:49:46Z","transaction_hash":"4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6","asset_type":"native","from":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","to":"GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325","amount":"0.1500000"},{"id":"27258379311255556","paging_token":"27258379311255556","transaction_successful":true,"source_account":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","type":"payment","type_i":1,"created_at":"2026-12-20T08:49:46Z","transaction_hash":"4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6","asset_type":"native","from":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","to":"GB5MMKHGYAXXAUWERJHCPNDOU3MVXAQR3F4YJRFXTAH26CRK3NXIPB4E","amount":"0.1000000"},{"id":"27258379311255557","paging_token":"27258379311255557","transaction_successful":true,"source_account":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","type":"account_merge","type_i":8,"created_at":"2026-12-20T08:49:46Z","transaction_hash":"4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6","account":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","into":"GB5MMKHGYAXXAUWERJHCPNDOU3MVXAQR3F4YJRFXTAH26CRK3NXIPB4E"}]}</script>
+<script>'use strict';
+// OrbitPact Receipt Lab. The only input is the bundled synthetic v2 archive.
+// Reuse original tariff matching, exact amounts and message serialization.
+const STROOPS_PER_XLM = 10_000_000n;
+
+function parseXlm(value) {
+  const input = String(value).trim();
+  if (input.length > 30) throw new Error('XLM amount is too large.');
+  const match = /^(0|[1-9]\d*)(?:\.(\d{1,7}))?$/.exec(input);
+  if (!match) throw new Error('Enter a positive XLM amount with up to 7 decimal places.');
+  const whole = BigInt(match[1]);
+  const fraction = BigInt((match[2] ?? '').padEnd(7, '0') || '0');
+  const stroops = whole * STROOPS_PER_XLM + fraction;
+  if (stroops <= 0n) throw new Error('Amount must be greater than zero.');
+  return stroops;
+}
+
+function formatXlm(stroops) {
+  const value = BigInt(stroops);
+  const whole = value / STROOPS_PER_XLM;
+  const fraction = (value % STROOPS_PER_XLM).toString().padStart(7, '0').replace(/0+$/, '');
+  return fraction ? `${whole}.${fraction}` : whole.toString();
+}
+
+function matchLines(items, rows, calls) {
+  const chosen = new Map();
+  for (const item of items) {
+    const candidates = rows.filter(r => r.tool === item.tool);
+    // Without an exact price, assign the largest row to minimize unmatched value.
+    // Never combine several rows into a single authorized operation.
+    const largest = candidates.reduce((a, b) => !a || b.amount > a.amount ? b : a, null);
+    chosen.set(item.tool, candidates.find(r => r.amount === item.amount) ?? largest);
+  }
+  let billed = 0n, excess = 0n, shortfall = 0n;
+  const lines = [];
+  function append(row, tool, amount, item, reason) {
+    const allowed = item?.amount ?? 0n;
+    billed += amount;
+    if (amount > allowed) excess += amount - allowed;
+    else shortfall += allowed - amount;
+    lines.push({ row, tool, billed: formatXlm(amount), expected: formatXlm(allowed),
+      operation: item?.operation ?? null, reason });
+  }
+  for (const row of rows) {
+    const item = items.find(i => i.tool === row.tool);
+    if (!item) {
+      const blocked = calls.some(c => c.tool === row.tool && c.status === 'blocked');
+      append(row.row, row.tool, row.amount, null, blocked ? 'blocked' : 'not_in_plan');
+    } else if (chosen.get(row.tool) !== row) {
+      append(row.row, row.tool, row.amount, null, 'duplicate');
+    } else {
+      append(row.row, row.tool, row.amount, item, row.amount === item.amount ? 'match' : 'price');
+    }
+  }
+  for (const item of items) if (!chosen.get(item.tool)) append(null, item.tool, 0n, item, 'missing');
+  return { billed: formatXlm(billed), excess: formatXlm(excess), shortfall: formatXlm(shortfall),
+    matches: lines.every(line => line.reason === 'match'), lines };
+}
+
+function statementText(baseHash, provider, events, previous, charges) {
+  return JSON.stringify(['orbitpact-usage/1', 'Stellar Testnet', provider, baseHash,
+    events.map(e => [e.id, e.outputHash]), previous,
+    charges.map(c => [c.eventId, c.amount])]);
+}
+const pinned = {"key":"m4aiGA7zv0YyHONAtv96nBvZFmC5JeTp2isFmwc5A/c=","address":"GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325","held":"4c420f056d4b58cb7eb4bea912e8cd4bbcf69b1e3e127bc8705ecd119ec95b65","corrected":"48b55ca725489610c2044c5b525ae948775c3b4993cea8123476f5be5f256dd3","ids":["27258379311255553","27258379311255554","27258379311255555","27258379311255556","27258379311255557"],"open":"1276e17a9f662e599a7324d7e712c69603da9a2d607dae0693c35716f1d8d485","close":"4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6","sha":"e7755db705b3ea646f2ff0da758b0f445a301f1507cc8bcc1d41298de0e77aaa"};
+const $ = id => document.getElementById(id);
+const ok = condition => { if (!condition) throw Error('Unverified archive'); };
+const utf8 = text => new TextEncoder().encode(text);
+const bytes = text => Uint8Array.from(atob(text), ch => ch.charCodeAt(0));
+const hex = data => Array.from(data, b=>b.toString(16).padStart(2,'0')).join('');
+const digest = async value => hex(new Uint8Array(await crypto.subtle.digest('SHA-256',utf8(JSON.stringify(value)))));
+const money = value => { const [a,b=''] = String(value).split('.'); return `${a}.${b.padEnd(2,'0')}`; };
+const amount = stroops => money(formatXlm(stroops));
+const sum = row => row.reduce((n,v)=>n+v.amount,0n);
+const abbreviate = s => s.slice(0,8)+'…'+s.slice(-6);
+const lang = {zh:false};
+const t = (en,zh) => lang.zh ? zh : en;
+const names = tool => ({validate:t('Validate quotes','校验报价'),dedupe:t('Remove duplicates','合并重复报价'),rank:t('Rank suppliers','供应商排名')})[tool];
+const action = (id,text,kind='') => `<button id="${id}" class="${kind}">${text}</button>`;
+const arrows = ' <span aria-hidden="true">→</span>';
+
+async function verify() {
+  const raw = JSON.parse($('archive').textContent);
+  const {bundle,records,results} = raw;
+  const {plan,analysis:{report,meter,fingerprint}}=bundle;
+  const {statements,provider,events}=meter;
+  const completed=report.calls.filter(c=>c.status==='done');
+  ok(plan.network==='Stellar Testnet' && meter.active===1 && statements.length===2 && completed.length===3);
+  ok(provider===pinned.address && provider===plan.parties.provider && events.length===3);
+  const key=await crypto.subtle.importKey('raw',bytes(pinned.key),'Ed25519',false,['verify']);
+  const reportHash=await digest(report);
+  const items=[];
+  for (const [i,c] of completed.entries()) {
+    ok(events[i].id===`${report.id}/${c.tool}` && events[i].outputHash===c.outputHash && await digest(report.outputs[c.tool])===c.outputHash);
+    items.push({tool:c.tool,amount:parseXlm(c.price),operation:i+1});
+  }
+  let previous=null;
+  const revisions=[];
+  for(const {charges,signature} of statements){
+    const message=statementText(reportHash,provider,events,previous,charges);
+    const hash=await crypto.subtle.digest('SHA-256',utf8('Stellar Signed Message:\n'+message));
+    ok(await crypto.subtle.verify('Ed25519',key,bytes(signature),hash));
+    previous=await digest(['orbitpact-approval/2',message,signature]);
+    const rows=charges.map(({eventId,amount},i)=>{
+      ok(events.some(e=>e.id===eventId));
+      return {row:i+1,tool:eventId.slice(report.id.length+1),amount:parseXlm(amount)};
+    });
+    revisions.push({...matchLines(items,rows,report.calls),fingerprint:previous});
+  }
+  const [first,last]=revisions;
+  ok(!first.matches && first.fingerprint===pinned.held && last.matches && last.fingerprint===pinned.corrected);
+  ok(fingerprint===last.fingerprint && first.billed===last.billed && report.due===last.billed);
+  for(const phase of ['open','close']) {
+    const stored=results[phase];
+    ok(stored.memo_type==='hash' && hex(bytes(stored.memo))===fingerprint && stored.successful);
+    ok(stored.hash===pinned[phase] && plan[phase].hash===stored.hash && stored.ledger===bundle.receipts[phase].ledger);
+  }
+  ok(records.length===5 && records.every((r,i)=>r.id===pinned.ids[i] && r.transaction_hash===pinned.close && r.transaction_successful && r.source_account===plan.parties.task));
+  const payments=[...items,{amount:parseXlm(report.refund)}];
+  for(const [i,v] of payments.entries()) {
+    const r=records[i];
+    ok(r.type==='payment' && r.asset_type==='native' && parseXlm(r.amount)===v.amount && r.to===(i===3?plan.parties.buyer:provider));
+  }
+  ok(records[4].type==='account_merge' && records[4].into===plan.parties.buyer && sum(payments)===parseXlm(report.cap));
+  ok(await digest(raw)===pinned.sha); // Pin the complete archive, not a fresh ledger inclusion check.
+  return {bundle,report,items,first,last,provider,records,results};
+}
+
+function lab({bundle,report,items,first,last,provider,records,results}) {
+  const state={page:0,seen:0,pick:'',focus:2,a:3,b:3};
+  const price=money(report.due);
+  const disputed=first.lines.filter(l=>l.reason!=='match').map(({operation,...l})=>l);
+  const dispute={schema:'orbitpact-dispute/1',order:report.id,provider,original:first.fingerprint,unit:'test XLM',authorization:false,findings:disputed};
+  const save=(name,data)=>{
+    const text=typeof data==='string';
+    const url=URL.createObjectURL(new Blob([text?data:JSON.stringify(data,null,2)+'\n'],{type:text?'text/csv;charset=utf-8':'application/json'}));
+    const link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    $('notice').textContent=t('Export requested: ','已请求导出：')+name;
+  };
+  const listen=(id,fn)=>$(id).addEventListener('click',fn);
+  const files=mask=>items.filter((_,i)=>mask&(1<<i));
+  const csv=mask=>['settlement_tx,provider,tool,amount_xlm',...files(mask).map(r=>[pinned.close,provider,r.tool,formatXlm(r.amount)].join(','))].join('\n')+'\n';
+  const label=(text,alt='')=>`<div class="kicker ${alt}">${text}</div>`;
+  const headline=(text,sub)=>`<div class="intro"><h1 id="headline" tabindex="-1">${text}</h1><p>${sub}</p></div>`;
+  const ticket=(id,body)=>`<section class="ticket"><div class="row top">${label(id)}<span class="valid">✓ ${t('Signature valid','签名有效')}</span></div>${body}</section>`;
+  function challenge() {
+    const chosen=state.pick!=='';
+    const issue={match:t('Match','匹配'),price:t('Under','少收')+' −'+money(first.shortfall),duplicate:t('Repeat','重复')+' +'+money(first.excess)};
+    const rows=first.lines.map(l=>`<tr ${chosen&&l.reason!=='match'?'class="wrong"':''}><th scope="row"><span class="n">${l.row}</span>${names(l.tool)}</th><td>${money(l.billed)}</td>${chosen?`<td>${issue[l.reason]}</td>`:''}</tr>`).join('');
+    const bill=ticket(t('Signed bill / 01','签名账单 / 01'),`
+      <table><thead><tr><th>${t('Service','工具服务')}</th><th>${t('Billed','账单')}</th>${chosen?`<th>${t('Finding','核对结果')}</th>`:''}</tr></thead><tbody>${rows}</tbody></table>
+      <div class="row bottom"><b>${t('Total','总计')}</b><strong>${money(first.billed)} <small>test XLM</small></strong></div>`);
+    const record=items.map(r=>`<li class="row"><span>${names(r.tool)}</span><b>${amount(r.amount)}</b></li>`).join('');
+    const answer= chosen ? `<div class="response" id="response" tabindex="-1">
+       ${label(state.pick==='hold'?t('Your call: hold','你的判断：暂缓付款'):t('Your call: match','你的判断：匹配'))}
+       <h2>${t('Two errors cancel out.','两处错账，正好抵消。')}</h2>
+       <p>${t('Row 4 repeats validation. Row 3 charges 0.10 for a 0.15 ranking. Hold both findings, even though the total still matches.','第 4 行重复计费，第 3 行把 0.15 的排名费算成了 0.10。总额虽然一致，两处都要复核。')}</p>
+       ${action('next',t('Trace the correction','追踪更正版本')+arrows,'primary wide')}${action('note',t('↓ Dispute JSON · no quotes','↓ 异议 JSON · 不含原始报价'),'ghost wide')}</div>`
+      :`<div class="ask"><p>${t('Your call. Do these lines match the work?','由你判断：账单逐项对得上吗？')}</p><div class="buttons">${action('clear',t('Lines match','逐项匹配'))}${action('hold',t('Hold for review','暂缓付款'))}</div></div>`;
+    $('stage').innerHTML=headline(chosen?t('Right total. <em>Wrong bill.</em>','总额没错。<em>明细有误。</em>'):t('Would you clear <em>this bill?</em>','这张账单，<em>你会放行吗？</em>'),t('A procurement team ordered a supplier comparison. Check this signed bill against the work log.','采购团队用工具做了一次比价。请按工作记录逐行核对这张签名账单。'))+
+      `<div class="columns">${bill}<section class="panel">${label(t('Work log / 3 completed steps','工作记录 / 3 项已完成'))}<ol class="log">${record}</ol><div class="row due"><b>${t('Expected','应付合计')}</b><b>${price} test XLM</b></div>${answer}</section></div>`;
+    if(!chosen) for(const id of ['clear','hold']) listen(id,()=>{state.pick=id;state.seen=1;render('response');});
+    else {listen('next',()=>go(1));listen('note',()=>save('orbitpact-dispute.json',dispute));}
+  }
+  function trace() {
+    const links=items.map((v,i)=>{
+      const before=first.lines.filter(l=>l.tool===v.tool).map(l=>money(l.billed)).join(' + ');
+      return `<button id="item${i}" class="step" aria-pressed="${i===state.focus}" aria-controls="operation"><span><b>${names(v.tool)}</b><small>${before} → ${amount(v.amount)}</small></span><span class="op">${t('Op','操作')} #${i+1}</span></button>`;
+    }).join('');
+    $('stage').innerHTML=headline(t('Which bill <em>was paid?</em>','哪一版<em>实际结算了？</em>'),t('Both signatures check out. Only the correction matches both archived Stellar memos. Pick a service to find its payment.','两版签名都有效。只有更正版的指纹与两笔归档交易的备注一致。选一项查看对应付款。'))+
+      `<div class="columns">${ticket(t('Linked correction / 02','关联更正 / 02'),`<div class="step-list">${links}</div><div class="row bottom"><b>${t('Corrected total','更正后合计')}</b><strong>${price} <small>test XLM</small></strong></div>`)}
+      <section class="panel dark"><div id="operation" role="status"></div>
+      <div class="split"><div><small>${t('Provider','工具方')}</small><b>${price}</b></div><div><small>${t('Returned','退回买方')}</small><b>${money(report.refund)}</b></div><div><small>${t('Budget','预算')}</small><b>${money(report.cap)}</b></div></div>
+      <p class="fine">${t('Test XLM. Network fees: 0.00010 extra. The task account closed.','测试币，另计 0.00010 网络费。任务账户已合并关闭。')}</p>${action('next',t('Try splitting the bill','试试拆分账单')+arrows,'primary wide')}</section></div>`;
+    const select=i=>{
+      state.focus=i;
+      items.forEach((_,j)=>$('item'+j).setAttribute('aria-pressed',String(i===j)));
+      $('operation').innerHTML=`${label(t('Archived operation','归档操作')+' #'+(i+1))}<h2>${names(items[i].tool)}</h2><div class="big">${amount(parseXlm(records[i].amount))} <small>test XLM</small></div><code id="opid">${records[i].id}</code><p>${t('Close ledger','结算账本')} ${results.close.ledger} · ${abbreviate(pinned.close)}</p>`;
+    };
+    select(state.focus);items.forEach((_,i)=>listen('item'+i,()=>select(i)));listen('next',()=>{state.seen=2;go(2);});
+  }
+  function split() {
+    const checks=side=>items.map((r,i)=>`<td><label class="toggle"><input id="${side}${i}" type="checkbox" aria-label="${side.toUpperCase()} · ${names(r.tool)}" ${(state[side]&(1<<i))?'checked':''}></label></td>`);
+    const [a,b]=[checks('a'),checks('b')];
+    const rows=items.map((r,i)=>`<tr id="r${i}"><th scope="row">${names(r.tool)}<small>#${i+1} · ${amount(r.amount)} XLM</small></th>${a[i]}${b[i]}<td id="v${i}"></td></tr>`).join('');
+    $('stage').innerHTML=headline(t('One payout. <em>Two invoices.</em>','同一笔结算，<em>两张发票。</em>'),t('Tick the charges claimed by each file. Can you cover every payment exactly once?','勾选每张发票包含的费用。能让每笔工具费都只出现一次吗？'))+`
+      <div class="columns"><section class="ticket matrix"><div class="presets">${action('equal',t('Same total','同额错账'))}${action('all',t('Two copies','重复开票'))}${action('clean',t('Valid split','正常拆分'))}</div>
+      <table><thead><tr><th>${t('Service','服务')}</th><th>A</th><th>B</th><th>${t('Coverage','覆盖情况')}</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="row file-row"><span id="file-sums"></span><small>${t('Keep at least one fee per file.','每张发票至少保留一项。')}</small></div></section>
+      <section class="panel"><div id="summary" role="status"></div><div class="buttons files">${action('csv-a','↓ A.csv')}${action('csv-b','↓ B.csv')}${action('json',t('↓ Proof JSON','↓ 凭证 JSON'))}</div>
+      <p class="fine">${t('Recheck these three files in the full app: Batch → Open batch. The public proof includes synthetic quotes.','将这三个文件导入完整版：Batch → Open batch。公开凭证内含合成报价。')}</p></section></div>`;
+    const update=()=>{
+      const combine=files(state.a).concat(files(state.b)).map((item,i)=>({...item,row:i+1}));
+      const comparison=matchLines(items,combine,report.calls);
+      const {billed,excess,shortfall,matches}=comparison;
+      const overlaps=state.a&state.b;
+      const reason=matches?t('Each fee is claimed once. Sharing a transaction does not make these files duplicates.','每项费用只出现一次。引用同一笔交易并不意味着重复开票。'):
+        overlaps?t('A shared row is a repeated claim, not evidence of a second transfer. Check both files.','标为「重复」的费用出现在两张发票上。它被申报了两次，不代表转了两次账。'):t('A paid step has no invoice line. Ask for the missing item.','有已支付的步骤未入账，请核对缺失项目。');
+      $('summary').innerHTML=`${label(t('Across files / test XLM','跨文件 / 测试币'))}<h2 id="outcome">${matches?t('All three matched','三项全部匹配'):overlaps?t('Shared charges','存在重复项'):t('Missing charges','存在缺失项')}</h2><div class="row due"><b>${t('Claimed / paid','申报 / 已付')}</b><b id="coverage">${money(billed)} / ${price}</b></div><div class="split"><div><small>${t('Excess','多报')}</small><b id="over">${money(excess)}</b></div><div><small>${t('Shortfall','少报')}</small><b id="under">${money(shortfall)}</b></div></div><p>${reason}</p>`;
+      $('file-sums').textContent=`A ${amount(sum(files(state.a)))} · B ${amount(sum(files(state.b)))}`;
+      for(const [i,v] of items.entries()){
+        const mask=1<<i;
+        const status=overlaps&mask?'overlap':(state.a|state.b)&mask?'match':'missing';
+        $('v'+i).textContent={overlap:t('Shared','重复'),match:t('Once','一次'),missing:t('Missing','缺失')}[status];
+        $('r'+i).className=status==='match'?'':'wrong';
+        for(const side of ['a','b']){
+          const input=$(side+i);input.checked=Boolean(state[side]&mask);input.disabled=state[side]===mask;
+        }
+      }
+      for(const [id,x,y] of [['equal',3,3],['all',7,7],['clean',3,4]]) $(id).setAttribute('aria-pressed',String(state.a===x&&state.b===y));
+    };
+    for(const side of ['a','b']) items.forEach((_,i)=>$(side+i).onchange=()=>{state[side]^=1<<i;update();});
+    for(const [id,x,y] of [['equal',3,3],['all',7,7],['clean',3,4]]) listen(id,()=>{state.a=x;state.b=y;update();});
+    for(const side of ['a','b']) listen('csv-'+side,()=>save(side.toUpperCase()+'.csv',csv(state[side])));
+    listen('json',()=>save('orbitpact-v2.json',bundle));update();
+  }
+  function go(page) { if(page<=state.seen){state.page=page;render('headline');} }
+  function render(target) {
+    document.documentElement.lang=lang.zh?'zh-CN':'en';
+    $('language').textContent=t('中文','English');$('language').lang=t('zh-CN','en');
+    $('lab').textContent=t('Receipt lab','核账练习室');$('context').textContent=t('Offline · Synthetic case','离线 · 合成案例');
+    $('nav').setAttribute('aria-label',t('Exercise steps','练习步骤'));
+    $('nav').innerHTML=[t('Decide','判断'),t('Trace','追踪'),t('Split','拆分')].map((title,i)=>`<button id="p${i}" ${i===state.page?'aria-current="step"':''} ${i>state.seen?'disabled':''}><span>0${i+1}</span> ${title}</button>`).join('')+action('again',t('Start over','重新开始'),'ghost');
+    [0,1,2].forEach(i=>listen('p'+i,()=>go(i)));listen('again',()=>{Object.assign(state,{page:0,seen:0,pick:'',focus:2,a:3,b:3});render('headline');});
+    [challenge,trace,split][state.page]();
+    $('details').textContent=t('What did this file verify?','这个文件实际验证了什么？');
+    $('refs').innerHTML=`<p>${t('This browser checks two linked provider signatures using the public key packaged here, the output hashes, saved memo hashes and archived payment rows. It does not rerun the job, verify transaction envelopes or contact Stellar. The exercise file itself must be trusted.','浏览器用此文件内置的公钥核验两版关联签名，核对输出摘要、存档交易备注及付款行。此页不重新执行原任务、不验交易信封、不联网查链。使用前应信任本文件来源。')}</p><p>${t('Run the full project separately:','另开完整版：')} <code>npm run demo</code> · <code>npm run judge -- --online</code></p>
+      <dl>${[[t('Provider','工具公钥'),provider],[t('Held bill','原单指纹'),pinned.held],[t('Correction · both memos','更正版本 · 两笔备注'),pinned.corrected],['Funding · '+results.open.ledger,pinned.open],['Close · '+results.close.ledger,pinned.close]].map(([title,value])=>`<div><dt>${title}</dt><dd><code>${value}</code></dd></div>`).join('')}</dl>`;
+    $('footer').innerHTML=`<span>${t('Synthetic work · Archived Testnet settlement · No payments or uploads','合成业务 · 测试网归档结算 · 不付款，不上传')}</span><span>OrbitPact / 0.7.0</span>`;
+    if(target) $(target).focus({preventScroll:true});
+    if(target==='headline') { $('evidence').open=false; window.scrollTo(0,0); }
+    if(target==='response') $(target).scrollIntoView({block:'nearest'});
+  }
+  listen('language',()=>{lang.zh=!lang.zh;render();});
+  $('wait').hidden=true;$('language').hidden=false;$('app').hidden=false;render();
+}
+verify().then(lab).catch(err=>{
+  $('app').hidden=true;$('language').hidden=true;$('wait').hidden=false;
+  const unsupported=err.name==='NotSupportedError'||!globalThis.crypto?.subtle;
+  $('wait').textContent=unsupported?'Ed25519 verification is unavailable. Open in a recent Edge or Chrome, or use npm run demo. 浏览器不支持此签名校验，请换用新版 Edge、Chrome 或运行完整版。':'Archive check failed. Use a trusted copy or run npm run judge. 归档核验失败，请使用可信副本或运行完整核验。';
+  $('wait').setAttribute('role','alert');
+});
+</script>
+<!-- MIT License
+
+Copyright (c) 2026 OrbitPact contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ -->
+</body>
+</html>

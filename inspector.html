@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ekywCgcegzhlldU5lr7xU+LMBb7EZcKpV1FOW7F1EMQ='; base-uri 'none'; form-action 'none'; img-src data:; connect-src 'self' https://horizon-testnet.stellar.org">
+<title>OrbitPact · Payment Inspector</title>
+<link rel="icon" href="data:,">
+<style>:root{font:15px/1.5 'Segoe UI Variable','Segoe UI',Arial,sans-serif;--paper:#f4f7f3;--ink:#14352e;--green:#125142;--leaf:#cffa86;--muted:#536c60;--line:#dbe5dd;--amber:#984518;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}[hidden]{display:none!important}button,input,textarea{font:inherit;color:inherit}button,.button,summary{cursor:pointer}button,.button{display:inline-flex;align-items:center;justify-content:center;text-align:center;font-weight:650;font-size:14px;min-height:41px;padding:8px 15px;background:#fff;border:1px solid #d3dfd6;border-radius:10px;transition:background .15s}button:hover,.button:hover{background:#f1f6ee}button:disabled{opacity:.6;cursor:progress}a,summary{color:#13674f;text-decoration:none;font-weight:600}a:hover,summary:hover{text-decoration:underline}:focus-visible,.button:focus-within{outline:3px solid #609c41;outline-offset:3px}.solid,nav button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}.solid:hover{background:#1c6b53}
+.wrap{width:min(1120px,92%);margin:auto}header{background:#fff;border-bottom:1px solid var(--line)}.bar,.brand,.split,.actions,nav,.intro,footer,.metrics,.finder,.record,.group{display:flex;align-items:center;gap:12px}.bar{height:69px}.brand{font-size:23px;letter-spacing:-1.1px;font-weight:750;gap:9px}.brand svg,.brand span{display:block;width:36px;height:36px}.rail{font-size:14px;color:var(--muted);border-left:1px solid var(--line);padding-left:13px;margin-left:3px}.net{margin-left:auto;font-size:13px;font-weight:620;color:#245543}.net:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;border:2px solid #578272;margin-right:7px}#language{font-size:13px;min-height:36px;padding:6px 12px}
+.intro,.split,footer{justify-content:space-between}.intro{margin:32px 0 21px}.intro button{min-height:45px;flex-shrink:0}.kicker{font-size:11px;letter-spacing:1.45px;font-weight:730;color:#237157}h1{font-size:clamp(32px,3.25vw,46px);line-height:1.12;letter-spacing:-1.85px;margin:8px 0 9px}h2{font-size:22px;letter-spacing:-.7px;line-height:1.23}h3{font-size:16px;letter-spacing:-.25px}p{color:var(--muted);font-size:14px}small,.keys{font-size:12px;font-weight:600}nav{gap:5px;background:#e6ede6;padding:4px;width:fit-content;border-radius:13px}nav button{background:transparent;border-color:transparent;min-height:37px;padding:6px 16px}nav button:hover{background:#fff}
+.case-panel,.card{margin-top:16px;border-radius:20px;border:1px solid var(--line);background:white;overflow-wrap:anywhere;box-shadow:0 7px 20px #104c3f04}.card{padding:24px 26px}.case-panel{display:grid;grid-template-columns:1.02fr 1fr;overflow:hidden}.outcome,.diagram{padding:27px 31px;min-width:0}.outcome{background:radial-gradient(ellipse at top right,#20765f 0,transparent 64%),#0c4237;color:white}.tag.attention{color:#894317;background:#fff0db}.tag{display:inline-block;border-radius:7px;padding:5px 10px;background:#e5f4e6;color:#195e44;font-size:12px;font-weight:700}.outcome .tag,.next{background:var(--leaf);color:#163e2d}.hold .outcome .tag{background:#ffdfb6;color:#6b3308}.outcome h2{font-size:clamp(27px,2.5vw,34px);letter-spacing:-1.1px;margin:13px 0 9px}.outcome p{color:#def0e7;min-height:49px;font-size:15px;max-width:46ch}.metrics{border-top:1px solid #ffffff38;padding:17px 0 12px;margin-top:19px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.outcome small{color:#bddacf;font-weight:500}.metrics b,.slip b,.target b{display:block}.metrics b{font-size:30px;font-weight:650;line-height:1.2;letter-spacing:-.75px}.metrics div+div{border-left:1px solid #ffffff30;padding-left:18px}.diagram{display:flex;flex-direction:column;gap:14px}.diagram small{color:var(--muted)}.map{display:grid;grid-template-columns:minmax(0,1fr) 17% minmax(0,1fr);flex:1}.map>div{display:flex;flex-direction:column;justify-content:center;gap:10px}.slip,.target{border:1px solid #d5e0d7;border-radius:11px;padding:10px 14px;line-height:1.25;background:#fcfdf9}.slip b{font-size:19px;letter-spacing:-.4px}.slip small,.target small{font-size:11px;letter-spacing:.45px}.slip span,.target span{font:12px Consolas,monospace;color:#50685a}.target{background:#edf8ef;border-color:#bbdccc}.target b{font:600 13px/1.8 Consolas,monospace}.hold .target{background:#fff5e8;border-color:#f3c998}.map svg{height:100%;width:100%;stroke:#80ac98;fill:none;stroke-width:1.5}.hold .map svg{stroke:#df9858}.map path{vector-effect:non-scaling-stroke}.map .signal{stroke:#16634c;stroke-dasharray:9 180;stroke-width:3;animation:trace 1.5s ease-out 2 forwards}.hold .signal{stroke:#9b430b}@keyframes trace{from{stroke-dashoffset:10}to{stroke-dashoffset:-160}}.next{width:100%;border-color:transparent}.next:hover{background:#e1ffb3}
+.card p{margin-top:9px}.split,.actions,.group,footer,.record{flex-wrap:wrap}.audit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;margin-top:16px;align-items:start}.lines{max-height:465px;overflow:auto}.line{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.82fr) minmax(0,1.1fr);width:100%;gap:6px;padding:9px 11px;text-align:left;border-radius:0;border:0;border-bottom:1px solid #e4ebe4;font-size:13px;font-weight:600}.line[aria-pressed=true]{background:#edf7ee;box-shadow:inset 3px 0 var(--green)}.line:focus-visible{outline-offset:-3px}.keys{color:var(--muted);font-size:12px}.warning,#error,.alert small{color:var(--amber)}.ok{color:#12694e}#detail{min-width:0;padding:18px;border-radius:13px;background:#f7f9f5;border:1px solid var(--line)}#detail .split b{font-size:13px}#detail p,.ref,details{font-size:13px}.pair{display:grid;grid-template-columns:64px 1fr 1fr;gap:11px;border-top:1px solid var(--line);padding:7px 0}.pair.labels{border:0;color:var(--muted);padding:11px 0 4px}.pair.alert{background:#fff0da}.pair small{font-weight:600}code{font:12px/1.4 Consolas,monospace;display:block;overflow-wrap:anywhere;min-width:0}.ref{padding:12px 0 0;margin-top:10px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 15px;align-items:baseline}.ref details{flex:1;min-width:min(100%,210px)}.ref code{margin:9px 0}.record{padding:6px 0;gap:5px 12px}.actions{gap:7px}.finder{margin-top:14px}input,textarea{border:1px solid #bdcfc3;border-radius:10px;padding:12px;min-width:0;width:100%;background:#f9fbf8;font:14px/1.6 Consolas,monospace}.finder input{flex:1}.button{position:relative}.button input{position:absolute;inset:0;opacity:0;cursor:pointer}#tools .actions,details:not(.ref details),#current{margin-top:13px}#bill{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}#bill code{margin:12px 0}textarea{display:block;white-space:pre;overflow:auto;resize:vertical;margin:14px 0}#error:empty,#current:empty{display:none}.group{margin-top:13px;font-size:13px}.group span{background:var(--paper);padding:7px 10px;border-radius:6px;max-width:100%}footer{padding:23px 0 35px;color:var(--muted);font-size:13px}
+.coverage{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-size:14px;cursor:pointer}.coverage input{width:18px;height:18px;accent-color:#145142;flex:none}.pin{display:grid;gap:6px;margin:15px 0;font-size:13px}.pin input{padding:9px}.pin-note{border-top:1px solid var(--line);padding:6px 0;margin-top:6px}.pin-note code{margin-top:4px}.labels{overflow-wrap:normal}
+@media(max-width:1000px){.outcome,.diagram,.card{padding:21px}.slip,.target{padding:10px}.intro{align-items:flex-start}.audit{gap:13px}.bar{height:62px}.metrics div+div{padding-left:10px}.map{grid-template-columns:minmax(0,1fr) 13% minmax(0,1fr)}}
+@media(max-width:800px){.case-panel,.audit{grid-template-columns:1fr}.intro{flex-direction:column;gap:15px;margin-top:22px}.rail{display:none}.intro button{min-height:40px}.outcome p{min-height:0;max-width:64ch}.outcome,.diagram,.card{padding:19px}.diagram{gap:13px}.metrics{margin-top:14px;padding:11px 0 7px}.metrics b{font-size:26px}.map{grid-template-columns:minmax(0,1fr) 17% minmax(0,1fr)}.map>div{gap:7px}.slip,.target{padding:8px 12px}.line{min-height:43px}.keys{min-height:0}.finder{align-items:stretch;flex-direction:column}.finder input{flex:auto}.outcome h2{margin:10px 0 7px}.split{gap:8px}.intro p{max-width:52ch}}
+@media(max-width:520px){.wrap{width:93%}.bar{gap:8px}.brand{font-size:20px;gap:7px}.brand svg,.brand span{width:30px;height:30px}.net{font-size:11px}.net:before{display:none}h1{font-size:31px;letter-spacing:-1.1px}.intro{margin:18px 0 14px}.intro p,.outcome p{font-size:14px}nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;width:100%}nav button{padding:5px 3px;line-height:1.2;font-size:12px;height:100%}.slip,.target{padding:7px}.slip b{font-size:16px}.target b{font-size:11px}.map{grid-template-columns:minmax(0,1fr) 12% minmax(0,1fr)}.map span,.slip small,.target small{font-size:10px}.kicker{font-size:10px}.outcome,.diagram,.card{padding:16px}.line{padding:10px 6px;font-size:12px;gap:5px}.metrics{gap:7px}.metrics small{font-size:11px}.metrics div+div{padding-left:7px}#detail{padding:12px}.pair{grid-template-columns:54px 1fr 1fr;gap:7px}.pair code{font-size:11px}.actions>*{padding:8px 11px}h2{font-size:20px}.diagram .split small{font-size:11px}.case-panel,.card{margin-top:12px;border-radius:16px}.tag{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.signal{display:none}}
+@media print{header,footer,nav,.intro,.actions,.next,#tools,.diagram,.ref details{display:none!important}.case-panel,.audit,.lines{display:block;max-height:none;overflow:visible}.line,#detail,.ref{break-inside:avoid}.outcome,.outcome p,.outcome small,.outcome .tag{background:white;color:black}.card,.outcome{padding:10px}.wrap{width:100%}.audit .line{grid-template-columns:1fr 1fr 1fr}#detail{margin-top:15px}}</style>
+</head>
+<body>
+<header><div class="wrap bar"><div class="brand"><span aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" fill="none">
+  <rect width="42" height="42" rx="13" fill="#10483e"/>
+  <path d="m21 8 11 6v13L21 34l-11-6V15z" stroke="#def9cd" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="m10 15 11 6 11-7M21 21v13" stroke="#def9cd" stroke-width="2.3"/>
+  <path d="M9 20c-4.5 5-5 8.4-2.4 9.6 3.4 1.7 13-2.1 21.1-8.2 7.7-5.8 10.3-10 7.2-11.2-1.3-.6-3.8-.3-7 1" stroke="#c3ff68" stroke-linecap="round" stroke-width="2.5"/>
+</svg></span>OrbitPact</div><span class="rail" data-zh="付款核对">Payment Inspector</span><span class="net">Stellar Testnet</span><button id="language">中文</button></div></header>
+<main class="wrap">
+  <noscript>This local review requires JavaScript. 请启用 JavaScript，或使用命令行核验。</noscript>
+  <section class="intro">
+    <div id="intro-example"><div class="kicker" data-zh="付款复核   /   合成案例">PAYMENT REVIEW   /   SYNTHETIC CASES</div>
+    <h1 data-zh="两张账单，钱付了几次？">Two bills. How many payouts?</h1>
+    <p data-zh="每组都申报了 0.60 XLM。对照付款操作，再决定该追问什么。">Each pair claims 0.60 XLM. Follow the payments to see what needs review.</p></div>
+    <div id="intro-custom" hidden><div class="kicker" data-zh="只读   /   无需原始订单">READ ONLY   /   NO ORDER REQUIRED</div>
+    <h1 data-zh="核对付款与发票">Check a payment against a bill.</h1>
+    <p data-zh="输入自己的测试网交易，或先试一份存档。可在本机核对独立采购记录中的收款方。">Bring a Testnet hash or try the archive. Optionally check the recipient against your own purchasing record.</p></div>
+    <button class="solid" id="bring" data-zh="核对自己的交易 →">Check your transaction →</button>
+  </section>
+  <nav aria-label="Cases"><button id="repeat" data-zh="A　重开发票">A　Reissued bill</button><button id="separate" data-zh="B　另一次执行">B　Second run</button><button id="custom" data-zh="C　自带凭证">C　Your evidence</button></nav>
+  <div id="case"></div>
+  <section class="card" id="tools" hidden>
+    <div class="split"><h2 data-zh="1　选择要核对的交易">1　Select a transaction</h2><button id="offline" data-zh="使用存档样例">Use archived sample</button></div>
+    <p data-zh="仅限测试网普通付款。查询时只发送交易哈希，不发送发票。无需钱包，切勿填写密钥。">Testnet classic payments only. Only the transaction hash leaves this page on lookup. No wallet or keys.</p>
+    <p class="agent-note"><span data-zh="可选：由人先固定交易和发票，再让 agent 只读复核，不能换文件、签名或付款。">Optional: pin this transaction and invoice for a read-only agent review. The agent cannot change files, sign, or pay. </span><a href="https://github.com/roserosie010820-pixel/stellar-full-orbit/blob/main/docs/mcp.md#pin-one-live-payment-review" target="_blank" rel="noreferrer" data-zh="MCP 说明 ↗">MCP setup ↗</a></p>
+    <div class="finder"><input aria-label="Stellar Testnet transaction hash" id="hash" placeholder="Testnet transaction hash" autocomplete="off" spellcheck="false"><button id="lookup" class="solid" data-zh="只读查询">Read Testnet</button></div>
+    <div class="actions"><button id="paste-example" data-zh="填入示例哈希">Fill sample hash</button><button id="template" hidden data-zh="下载付款参考表 ↓">Payment reference ↓</button></div>
+    <p role="status" id="current"></p>
+    <div id="loaded"></div>
+    <div id="bill" hidden>
+      <div class="split"><h2 data-zh="2　对照独立发票">2　Compare an invoice</h2><button id="load-example" data-zh="还原合成发票">Reset synthetic bill</button></div>
+      <p data-zh="仅在本机处理。下载的参考表来自付款本身，不能当作独立发票。可包含多张发票，整张表限同一笔交易。">Local only. A reference generated from a payment is not independent evidence. Use one transaction per file, even across invoice IDs.</p>
+      <details><summary data-zh="查看七个字段和格式">See the seven columns</summary>
+      <code>invoice_id,settlement_tx,op_1based,from,to,asset,amount</code>
+      <p data-zh="UTF-8，最多 128 KiB、200 行。整笔付款，操作号从 1 开始。留空仅在唯一匹配时推断。G 地址、XLM 或 CODE:发行方G地址，最多七位小数。不接受引号或备注。">UTF-8, up to 128 KiB and 200 rows. One whole payment per row. Ordinals start at 1; leave blank only for a unique match. G addresses, XLM or CODE:G…issuer and up to seven decimals. No quotes or notes.</p></details>
+      <label class="pin"><b data-zh="采购记录中的收款方（可选）">Expected recipient from purchasing (optional)</b>
+      <input id="pin" placeholder="G…" spellcheck="false" autocomplete="off"></label>
+      <label class="coverage"><input id="complete" type="checkbox"><span data-zh="完整对账：检查该收款方在这笔交易中的每项普通付款（不含其他收款方）">Full coverage: check every classic payment to this recipient in this transaction only</span></label>
+      <label for="csv" class="kicker" data-zh="发票 CSV">INVOICE CSV</label>
+      <textarea aria-label="Invoice CSV" rows="4" spellcheck="false" id="csv" placeholder="invoice_id,settlement_tx,op_1based,from,to,asset,amount"></textarea>
+      <div class="actions"><label class="button"><input type="file" id="file" accept=".csv,text/csv"><span data-zh="打开 CSV">Open CSV</span></label><button id="missing" data-zh="模拟漏记一行">Try a missing line</button><button id="nudge" data-zh="差 0.0000001 试试">Try a 1-stroop error</button><button id="different" data-zh="模拟收款方不符">Try a recipient mismatch</button><button id="compare" class="solid" data-zh="逐行检查 →">Check lines →</button></div>
+      <p id="error" role="alert"></p>
+    </div>
+  </section>
+  <div id="result" aria-live="polite"></div>
+  <section class="card" id="report" hidden>
+    <div class="split"><h2 data-zh="复核记录">Review notes</h2><div class="actions"><button id="memo" data-zh="财务摘要 ↓">Memo ↓</button><button id="export" data-zh="明细 CSV ↓">Line CSV ↓</button><button id="report-json" data-zh="数据 JSON ↓">JSON ↓</button><button id="print" data-zh="打印">Print</button></div></div>
+    <p data-zh="文件含发票编号和公开交易关联，供内部复核。付款匹配不能证明服务交付或授权。此页不会付款。">Exports link invoice IDs to public records. Keep them internal. Payment matches do not prove delivery or authorization. This page cannot pay.</p>
+  </section>
+  <footer><span data-zh="OrbitPact 0.10.0　·　只读，无跟踪">OrbitPact 0.10.0　·　Read-only, no analytics</span><a id="workspace" href="https://github.com/roserosie010820-pixel/stellar-full-orbit#how-to-run" data-zh="完整签名账单工作区 ↗">Full signed-bill workspace ↗</a></footer>
+</main>
+<script>'use strict';
+const STROOPS_PER_XLM = 10_000_000n;
+
+function parseXlm(value) {
+  const input = String(value).trim();
+  if (input.length > 30) throw new Error('XLM amount is too large.');
+  const match = /^(0|[1-9]\d*)(?:\.(\d{1,7}))?$/.exec(input);
+  if (!match) throw new Error('Enter a positive XLM amount with up to 7 decimal places.');
+  const whole = BigInt(match[1]);
+  const fraction = BigInt((match[2] ?? '').padEnd(7, '0') || '0');
+  const stroops = whole * STROOPS_PER_XLM + fraction;
+  if (stroops <= 0n) throw new Error('Amount must be greater than zero.');
+  return stroops;
+}
+
+function formatXlm(stroops) {
+  const value = BigInt(stroops);
+  const whole = value / STROOPS_PER_XLM;
+  const fraction = (value % STROOPS_PER_XLM).toString().padStart(7, '0').replace(/0+$/, '');
+  return fraction ? `${whole}.${fraction}` : whole.toString();
+}
+
+function canCharge({ budget, spent, price }) {
+  const limit = BigInt(budget);
+  const alreadySpent = BigInt(spent);
+  const nextPrice = BigInt(price);
+  return alreadySpent >= 0n && nextPrice > 0n && alreadySpent + nextPrice <= limit;
+}
+
+function remainingBudget({ budget, spent }) {
+  const remaining = BigInt(budget) - BigInt(spent);
+  return remaining > 0n ? remaining : 0n;
+}
+// Shared by the CLI, the localhost app and the portable HTML inspector.
+// A payment is identified by (Testnet, transaction hash, 1-based operation),
+// never by amount or invoice ID. This module cannot sign or move funds.
+
+
+const fields = ['invoice_id','settlement_tx','op_1based','from','to','asset','amount'];
+const account = /^G[A-Z2-7]{55}$/;
+const token = /^[A-Za-z0-9]{1,12}:G[A-Z2-7]{55}$/;
+const allowed = (test, message) => { if (!test) throw new Error(message); };
+const units = value => {
+  allowed(typeof value === 'string' && /^(0|[1-9]\d{0,11})(\.\d{1,7})?$/.test(value), 'Expected a positive decimal with at most seven places.');
+  const n = parseXlm(value);
+  allowed(n <= 9223372036854775807n,'Amount exceeds the Stellar limit.');
+  return n;
+};
+function checkHash(hash) {
+  allowed(typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash),'Use one 64-character lowercase Testnet transaction hash.');
+  return hash;
+}
+
+// The browser-only path checks Horizon records, not XDR. Never follow _links.
+function fromHorizon(hash, tx, records) {
+  checkHash(hash);
+  allowed(tx?.hash === hash && tx.successful === true && Number.isSafeInteger(tx.ledger) && tx.ledger > 0,
+    'No successful transaction matches this Testnet hash.');
+  allowed(Array.isArray(records) && records.length === tx.operation_count && records.length >= 1 && records.length <= 100,
+    'The operation list is missing or incomplete.');
+  let previous = 0n;
+  const payments = [], skipped = [];
+  records.forEach((r,i) => {
+    const op = i+1;
+    allowed(r?.transaction_hash === hash && r.transaction_successful === true && typeof r.id === 'string' &&
+      /^[1-9]\d{0,19}$/.test(r.id) && r.paging_token === r.id && BigInt(r.id) > previous &&
+      typeof r.type === 'string' && /^[a-z][a-z0-9_]{0,63}$/.test(r.type), `Inconsistent evidence at operation ${op}.`);
+    previous = BigInt(r.id);
+    if (r.type !== 'payment') {
+      skipped.push({op,type:r.type});
+      return;
+    }
+    allowed(typeof r.from === 'string' && typeof r.to === 'string' && r.source_account === r.from && account.test(r.from) && account.test(r.to) &&
+      !['source_account_muxed','from_muxed','to_muxed','from_muxed_id','to_muxed_id','source_account_muxed_id'].some(k=>k in r),
+      `Operation ${op}: only ordinary G-address payments are supported.`);
+    let asset = 'XLM';
+    if (r.asset_type !== 'native') {
+      asset = `${r.asset_code}:${r.asset_issuer}`;
+      allowed(typeof r.asset_code === 'string' && typeof r.asset_issuer === 'string' && token.test(asset) &&
+        r.asset_type === (r.asset_code.length <= 4 ? 'credit_alphanum4' : 'credit_alphanum12'), `Operation ${op}: unsupported asset.`);
+    }
+    payments.push({op,id:r.id,from:r.from,to:r.to,asset,amount:formatXlm(units(r.amount))});
+  });
+  allowed(payments.length,'No classic payment operations. Path payments and contract transfers are not supported.');
+  return {hash,ledger:tx.ledger,payments,skipped};
+}
+
+// Deliberately restricted text columns: no formula cells, names or free-form notes.
+// A small projection of familiar cost-export labels, NOT a FOCUS implementation.
+const aliases = ['InvoiceId','x_StellarTransaction','x_StellarOperation','x_StellarFrom','x_StellarTo','BillingCurrency','BilledCost'];
+function parseClaims(csv) {
+  allowed(typeof csv === 'string' && new TextEncoder().encode(csv).length <= 131072, 'Use a UTF-8 CSV up to 128 KiB.');
+  const [first,...rows] = csv.replace(/^\uFEFF/,'').replace(/\r?\n$/,'').split(/\r?\n/);
+  const cols = first.split(',').map(s=>s.trim());
+  const indices = fields.map((f,i)=>cols.findIndex(c=>c===f || c===aliases[i]));
+  allowed(cols.length===fields.length && !indices.includes(-1),`Expected seven distinct columns: ${fields.join(', ')}.`);
+  allowed(rows.length && rows.length<=200,'Use 1–200 rows.');
+  return rows.map((line,i)=>{
+    const row=i+2, parts=line.split(',').map(s=>s.trim());
+    const [invoice,hash,op,from,to,asset,price]=indices.map(j=>parts[j]);
+    allowed(parts.length===7 && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,47}$/.test(invoice),`Row ${row}: check invoice ID and seven plain fields.`);
+    checkHash(hash);
+    allowed(op==='' || /^(?:[1-9]\d?|100)$/.test(op),`Row ${row}: operation must be 1–100 or blank.`);
+    allowed(account.test(from) && account.test(to),`Row ${row}: use two public G addresses.`);
+    allowed(asset==='XLM' || token.test(asset),`Row ${row}: use XLM or CODE:G…issuer. An asset code alone is not an identity.`);
+    let amount;
+    try { amount=formatXlm(units(price)); } catch (e) {throw new Error(`Row ${row}: ${e.message}`);}
+    return {row,invoice,hash,op:op?Number(op):null,from,to,asset,amount};
+  });
+}
+
+function paymentTemplate(snapshot) {
+  const lines=snapshot.payments.map(p=>['REFERENCE',snapshot.hash,p.op,p.from,p.to,p.asset,p.amount].join(','));
+  return [fields.join(','),...lines].join('\n')+'\n';
+}
+const differences = (c,p) => ['from','to','asset','amount'].filter(k=>c[k]!==p[k]);
+// A row-only review is not a completeness assertion. Full coverage needs
+// an explicit buyer-supplied scope; never infer it from the invoice itself.
+function compareClaims(snapshots,csv,expectedRecipient='',complete=false) {
+  allowed(typeof complete==='boolean' && (!complete || expectedRecipient), 'Set an expected recipient before requesting full coverage.');
+  allowed(expectedRecipient==='' || (typeof expectedRecipient==='string' && account.test(expectedRecipient)),
+    'Supply a public G address from your purchasing record, or leave the expected recipient blank.');
+  const byHash = new Map(snapshots.map(s=>[s.hash,s]));
+  allowed(byHash.size>0 && byHash.size===snapshots.length,'Choose distinct transaction references.');
+  const used = new Map(), groups = new Map();
+  const rows = parseClaims(csv).map(c=>{
+    const source=byHash.get(c.hash);
+    allowed(source,`Row ${c.row}: transaction not loaded. Nothing was fetched from the CSV.`);
+    const candidates=source.payments.filter(p=>c.op!==null ? p.op===c.op : !differences(c,p).length);
+    const issues=[];
+    // Reference rows are generated from the payment itself, not supplier evidence.
+    if(c.invoice.toUpperCase()==='REFERENCE') issues.push('reference_only');
+    const p=candidates.length===1 ? candidates[0] : null;
+    if (!p) issues.push(candidates.length?'ambiguous':c.op===null?'no_exact_payment':'not_a_payment');
+    else {
+      issues.push(...differences(c,p));
+      if(expectedRecipient && p.to!==expectedRecipient) issues.push('unexpected_recipient');
+    }
+    const row={...c,resolved:p?.op??null,id:p?.id??null,issues};
+    if(p) {
+      const key=`${c.hash}:${p.op}`;
+      if(!used.has(key)) used.set(key,[]);
+      used.get(key).push(row);
+    }
+    return row;
+  });
+  // Mark every competing row, including the first; file order is not authority.
+  for (const claims of used.values()) if(claims.length>1) for(const c of claims) c.issues.push('reused');
+  const payments=snapshots.flatMap(s=>s.payments.map(p=>{
+    const claims=used.get(`${s.hash}:${p.op}`)??[];
+    return {...p,hash:s.hash,rows:claims.map(c=>c.row)};
+  }));
+  for(const r of rows){
+    const key=`${r.invoice}:${r.asset}`;
+    if(!groups.has(key)) groups.set(key,{invoice:r.invoice,asset:r.asset,claimed:0n,exceptions:0});
+    const g=groups.get(key);
+    g.claimed+=units(r.amount);
+    if(r.issues.length)g.exceptions++;
+  }
+  const uncovered=complete?payments.filter(p=>p.to===expectedRecipient && !p.rows.length):[];
+  const totals=new Map();
+  function add(asset,kind,amount) {
+    if(!totals.has(asset)) totals.set(asset,{asset,claimed:0n,paid:0n});
+    totals.get(asset)[kind]+=units(amount);
+  }
+  if(complete){
+    for(const row of rows) add(row.asset,'claimed',row.amount);
+    for(const p of payments) if(p.to===expectedRecipient) add(p.asset,'paid',p.amount);
+  }
+  const coverage=complete?{
+    uncovered:uncovered.map(({hash,op,id,asset,amount})=>({hash,op,id,asset,amount})),
+    totals:[...totals.values()].map(g=>({asset:g.asset,claimed:formatXlm(g.claimed),paid:formatXlm(g.paid)})),
+  }:null;
+  const invoices=[...groups.values()].map(g=>({...g,claimed:formatXlm(g.claimed)}));
+  const exceptions=rows.filter(r=>r.issues.length).length;
+  const summary={exceptions,matched:rows.length-exceptions,reused:payments.filter(p=>p.rows.length>1).length,
+    unreferenced:payments.filter(p=>!p.rows.length).length,skipped:snapshots.reduce((n,s)=>n+s.skipped.length,0)};
+  return {schema:'orbitpact-payment-review/1',network:'Stellar Testnet',authorization:false,serviceVerified:false,
+    coverage,needsReview:exceptions>0||uncovered.length>0,expectedRecipient:expectedRecipient||null,
+    references:snapshots.map(({hash,ledger,skipped})=>({hash,ledger,skipped})),summary,invoices,rows,payments};
+}
+
+// A Horizon ID must stay an exact string even when the file opens in Excel.
+function reviewCsv(result,source) {
+  const lines=[['network','evidence','invoice_id','line','transaction','operation','horizon_reference','from','to','asset','claimed','payment_from','payment_to','payment_asset','payment_amount','expected_recipient','findings','authorization']];
+  for (const r of result.rows) {
+    const p=result.payments.find(p=>p.hash===r.hash && p.op===r.resolved);
+    lines.push(['Testnet',source,r.invoice,r.row,`tx:${r.hash}`,r.resolved,r.id?`id:${r.id}`:'',r.from,r.to,r.asset,r.amount,p?.from,p?.to,p?.asset,p?.amount,result.expectedRecipient,
+      r.issues.join('|')||'fields_match','no']);
+  }
+  for(const p of result.coverage?.uncovered??[]) {
+    const item=result.payments.find(op=>op.hash===p.hash && op.op===p.op);
+    lines.push(['Testnet',source,'','',`tx:${p.hash}`,p.op,`id:${p.id}`,'','','','',item.from,item.to,p.asset,p.amount,result.expectedRecipient,'unreferenced_in_scope','no']);
+  }
+  return lines.map(line=>line.join(',')).join('\r\n')+'\r\n';
+}
+const examples={"repeat":{"refs":[{"hash":"4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6","ledger":6346586,"payments":[{"op":1,"id":"27258379311255553","from":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","to":"GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325","asset":"XLM","amount":"0.05"},{"op":2,"id":"27258379311255554","from":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","to":"GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325","asset":"XLM","amount":"0.1"},{"op":3,"id":"27258379311255555","from":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","to":"GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325","asset":"XLM","amount":"0.15"},{"op":4,"id":"27258379311255556","from":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","to":"GB5MMKHGYAXXAUWERJHCPNDOU3MVXAQR3F4YJRFXTAH26CRK3NXIPB4E","asset":"XLM","amount":"0.1"}],"skipped":[{"op":5,"type":"account_merge"}]}],"csv":"invoice_id,settlement_tx,op_1based,from,to,asset,amount\nINV-1042,4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6,1,GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT,GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325,XLM,0.05\nINV-1042,4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6,2,GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT,GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325,XLM,0.1\nINV-1042,4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6,3,GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT,GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325,XLM,0.15\nINV-1043,4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6,3,GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT,GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325,XLM,0.15\nINV-1043,4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6,1,GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT,GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325,XLM,0.05\nINV-1043,4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6,2,GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT,GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325,XLM,0.1\n","billed":"0.6","signed":"0.3","steps":[]},"separate":{"refs":[{"hash":"b718dccddd7812dbcde4263f252fd835b85dd3e95e2d0e3135d92cf34d883674","ledger":6343157,"payments":[{"op":1,"id":"27243651868426241","from":"GBGFHVHB4RHDN2N3MFQVM27VIYODWWFNUXAUOZZHJAO5P4YVNSKJCVEH","to":"GDVZWZKDQL2KFKQWG76EWGCG4JVTSBNXNSW5INF4HUPXZYHERBP5FREV","asset":"XLM","amount":"0.05"},{"op":2,"id":"27243651868426242","from":"GBGFHVHB4RHDN2N3MFQVM27VIYODWWFNUXAUOZZHJAO5P4YVNSKJCVEH","to":"GDVZWZKDQL2KFKQWG76EWGCG4JVTSBNXNSW5INF4HUPXZYHERBP5FREV","asset":"XLM","amount":"0.1"},{"op":3,"id":"27243651868426243","from":"GBGFHVHB4RHDN2N3MFQVM27VIYODWWFNUXAUOZZHJAO5P4YVNSKJCVEH","to":"GDVZWZKDQL2KFKQWG76EWGCG4JVTSBNXNSW5INF4HUPXZYHERBP5FREV","asset":"XLM","amount":"0.15"},{"op":4,"id":"27243651868426244","from":"GBGFHVHB4RHDN2N3MFQVM27VIYODWWFNUXAUOZZHJAO5P4YVNSKJCVEH","to":"GDB7SJCEDEWJ5CUU74Q7DYS5Y5X3GMR4PNLELKOOLNE5FF2OHWRNZVIE","asset":"XLM","amount":"0.1"}],"skipped":[{"op":5,"type":"account_merge"}]},{"hash":"4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6","ledger":6346586,"payments":[{"op":1,"id":"27258379311255553","from":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","to":"GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325","asset":"XLM","amount":"0.05"},{"op":2,"id":"27258379311255554","from":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","to":"GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325","asset":"XLM","amount":"0.1"},{"op":3,"id":"27258379311255555","from":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","to":"GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325","asset":"XLM","amount":"0.15"},{"op":4,"id":"27258379311255556","from":"GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT","to":"GB5MMKHGYAXXAUWERJHCPNDOU3MVXAQR3F4YJRFXTAH26CRK3NXIPB4E","asset":"XLM","amount":"0.1"}],"skipped":[{"op":5,"type":"account_merge"}]}],"csv":"invoice_id,settlement_tx,op_1based,from,to,asset,amount\nINV-1042,b718dccddd7812dbcde4263f252fd835b85dd3e95e2d0e3135d92cf34d883674,1,GBGFHVHB4RHDN2N3MFQVM27VIYODWWFNUXAUOZZHJAO5P4YVNSKJCVEH,GDVZWZKDQL2KFKQWG76EWGCG4JVTSBNXNSW5INF4HUPXZYHERBP5FREV,XLM,0.05\nINV-1042,b718dccddd7812dbcde4263f252fd835b85dd3e95e2d0e3135d92cf34d883674,2,GBGFHVHB4RHDN2N3MFQVM27VIYODWWFNUXAUOZZHJAO5P4YVNSKJCVEH,GDVZWZKDQL2KFKQWG76EWGCG4JVTSBNXNSW5INF4HUPXZYHERBP5FREV,XLM,0.1\nINV-1042,b718dccddd7812dbcde4263f252fd835b85dd3e95e2d0e3135d92cf34d883674,3,GBGFHVHB4RHDN2N3MFQVM27VIYODWWFNUXAUOZZHJAO5P4YVNSKJCVEH,GDVZWZKDQL2KFKQWG76EWGCG4JVTSBNXNSW5INF4HUPXZYHERBP5FREV,XLM,0.15\nINV-1043,4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6,1,GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT,GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325,XLM,0.05\nINV-1043,4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6,2,GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT,GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325,XLM,0.1\nINV-1043,4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6,3,GBXRXJJMKAPSZBSZAPQD3TL6Y4BGUFQ75WQ5FHWK2ZMKDVPEUVLAYJXT,GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325,XLM,0.15\n","billed":"0.6","signed":"0.6","steps":["validate","dedupe","rank"]}};
+const el=id=>document.getElementById(id);
+const horizon='https://horizon-testnet.stellar.org';
+const workspace=['127.0.0.1','localhost'].includes(location.hostname) && ['/inspector','/inspector.html'].includes(location.pathname);
+const sample=examples.repeat.refs[0];
+const html=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const short=s=>`${s.slice(0,8)}…${s.slice(-6)}`;
+const money=s=>{const [a,b='']=s.split('.');return `${a}.${b.padEnd(2,'0')}`;};
+const link=(url,label)=>`<a href="${html(url)}" target="_blank" rel="noopener noreferrer">${html(label)} ↗</a>`;
+let zh=false,mode='repeat',current=null,review=null,epoch=0,openRow=2;
+const t=(en,cn)=>zh?cn:en;
+if(workspace) el('workspace').href='/workspace#receipt';
+const i18n=[...document.querySelectorAll('[data-zh]')].map(node=>[node,node.textContent]);
+const issueLabels={reference_only:['Reference only','仅参考表'],unexpected_recipient:['Unexpected recipient','非预期收款方'],reused:['Shared payment','重复引用'],from:['Wrong sender','付款方不符'],to:['Wrong recipient','收款方不符'],
+  asset:['Wrong asset or issuer','资产或发行方不符'],amount:['Amount differs','金额不符'],not_a_payment:['Not a payment','非付款操作'],
+  ambiguous:['Ambiguous · add op #','不唯一，请填操作号'],no_exact_payment:['No exact payment','无匹配付款']};
+function status(r){return r.issues.map(i=>t(...issueLabels[i])).join(' · ')||t('Fields match','字段相符');}
+function source(){return ({archive:t('Archive · not live','存档 · 非实时'),horizon:t('Horizon · fields only','Horizon · 仅字段'),
+  horizon_xdr:t('Horizon + envelope check','Horizon + 交易信封核对')})[current.source];}
+function file(name,text,type){
+  const a=document.createElement('a');a.download=`orbitpact-${name}`;
+  a.href=URL.createObjectURL(new Blob([text],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function clearReport(){review=null;el('error').textContent='';el('result').replaceChildren();el('report').hidden=true;}
+function reset(){
+  epoch++;current=null;clearReport();el('case').replaceChildren();el('complete').checked=false;el('pin').value='';el('csv').value='';el('file').value='';
+  el('current').textContent='';el('loaded').replaceChildren();el('bill').hidden=el('template').hidden=true;
+  el('lookup').disabled=false;
+}
+function displayRef(ref){
+  return `<div class="ref"><span>${t('Ledger','账本')} ${ref.ledger}</span> ${link(`${horizon}/transactions/${ref.hash}`,short(ref.hash))}<details><summary>${ref.payments.length} ${t('payment operations','项付款操作')} · ${ref.skipped.length} ${t('other','其他')}</summary>
+    <code>${ref.hash}</code>${ref.payments.map(p=>`<div class="record"><b>#${p.op}</b><span>${html(short(p.from))} → ${html(short(p.to))}</span><b>${money(p.amount)} ${html(p.asset==='XLM'?'XLM':short(p.asset))}</b> ${link(`${horizon}/operations/${p.id}`,p.id)}</div>`).join('')}
+    ${ref.skipped.map(s=>`<small>#${s.op} ${html(s.type)} · ${t('not a payment','不是付款')}</small>`).join('')}</details></div>`;
+}
+function decision(){
+  if(mode==='custom' && review.rows.some(r=>r.issues.includes('reference_only')))return [t('Reference, not an invoice.','参考表不是发票。'), t('The REFERENCE marker belongs to the payment export. Compare an independently supplied invoice instead.','REFERENCE 为付款参考表的保留标识，请改用独立取得的发票。')];
+  if(mode==='custom' && review.rows.some(r=>r.issues.includes('unexpected_recipient')))return [t('The payment went elsewhere.','付款流向其他账户。'),t('The payment recipient differs from your purchasing record. Check the vendor details before clearing the invoice.','实际收款方与采购记录不符。核销前请核对商户信息。')];
+  if(mode==='custom' && review.coverage?.uncovered.length)return [t('Payments without a line.','付款缺少对应明细。'),t('Review the unreferenced payments to the expected recipient. A missing reference does not prove an undercharge.','请核对指定收款方未被引用的付款。这并不代表一定少收了费用。')];
+  if(mode==='custom')return review.summary.exceptions?
+    [t('Check the flagged rows.','请复核异常行。'),t('Get the missing reference or request a corrected bill. A discrepancy alone is not a loss.','请补充付款凭证或要求修订发票。差异本身不等于损失。')]:
+    [t('Payment fields match.','付款字段相符。'),review.coverage?t('All payments to this recipient have one matching line. Service delivery is a separate check.','指定收款方每项付款都对应一条正确的明细。服务交付须另核。'):t('Confirm service delivery separately. This result covers the listed rows, not the whole transaction.','服务交付须另核。此结果只覆盖所列明细，不代表整笔交易。')];
+  return mode==='repeat'?[t('One payout, claimed twice.','一笔结算，被申报两次。'),
+    t('Both invoices point to the same three payments. Hold the second claim and ask for the original reference. This is not a second transfer.','两张发票引用了同三项付款。暂停第二次登记，索取原始凭证。不能认定发生了第二次转账。')]:
+    [t('Two payouts, same work.','两笔独立结算，工作结果相同。'),
+    t(`Six different payments. The signed examples also have ${examples.separate.steps.length} identical step outputs. Ask why the work ran twice, not which payment to delete.`,`六项不同的付款。两份签名样例中还有 ${examples.separate.steps.length} 项步骤输出相同。应追问为何执行两次，而非删除某笔付款。`)];
+}
+function displayCase(){
+  const example=examples[mode], repeated=mode==='repeat';
+  const [title,body]=decision();
+  const invoice=(g,i)=>`<div class="slip"><small>${g.invoice}</small><b>${money(g.claimed)} <small>XLM</small></b><span>${review.rows.filter(r=>r.invoice===g.invoice).map(r=>`#${r.resolved}`).join(' · ')}</span></div>`;
+  const destination=(ref,i)=>`<div class="target"><small>${t('PAYOUT','结算')} 0${i+1}</small><b>${short(ref.hash)}</b><span>${t('Ops','操作')} #1 · #2 · #3</span></div>`;
+  const path=repeated?'M0,24 C48,24 45,50 100,50 M0,76 C48,76 45,50 100,50':'M0,24 H100 M0,76 H100';
+  el('case').innerHTML=`<section class="case-panel ${repeated?'hold':''}">
+   <div class="outcome"><span class="tag">${repeated?t('Hold for review','暂停登记'):t('Ask the requester','核对采购请求')}</span>
+   <h2>${title}</h2><p>${body}</p><div class="metrics"><div><small>${t('Billed','申报额')}</small><b>${money(example.billed)}</b></div><div><small>${t('Distinct fees','不重复的付费项')}</small><b>${money(example.signed)}</b></div><div><small>${t('Shared operations','重复引用')}</small><b>${review.summary.reused}</b></div></div><small>${t('Test XLM · excludes refunds and fees for the network','测试币 XLM · 不含退款及网络费')}</small></div>
+   <div class="diagram"><div class="split"><span class="kicker">${t('INVOICE → PAYMENT','发票 → 付款')}</span><small>${source()}</small></div>
+    <div class="map"><div>${review.invoices.map(invoice).join('')}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"/><path class="signal" d="${path}"/></svg><div>${example.refs.map(destination).join('')}</div></div>
+    <button class="next" id="next">${repeated?t('Compare with two payouts →','对比两笔结算 →'):t('Try your own transaction →','核对自己的交易 →')}</button></div></section>`;
+  el('next').onclick=()=>choose(repeated?'separate':'custom',true);
+}
+function detail(){
+  const row=review.rows.find(r=>r.row===openRow);
+  const p=review.payments.find(p=>p.hash===row.hash&&p.op===row.resolved);
+  const pair=(key,label)=>`<div class="pair ${row.issues.includes(key)?'alert':''}"><small>${label}</small><code>${html(row[key])}</code><code>${p?html(p[key]):'—'}</code></div>`;
+  el('detail').innerHTML=`<div class="split"><h3>${t('Line','第')} ${row.row} ${t('','行')} · ${html(row.invoice)}</h3><b>${status(row)}</b></div>
+    <p>${link(`${horizon}/transactions/${row.hash}`,short(row.hash))} ${p?` · ${link(`${horizon}/operations/${p.id}`,`#${p.op} · ${p.id}`)} · ${t('Lines','引用行')} ${p.rows.join(', ')}`:t('No unique payment','未确定唯一付款')}</p>
+    <div class="pair labels"><span></span><small>${t('Invoice','发票')}</small><small>${t('Payment','付款')}</small></div>
+    ${review.expectedRecipient?`<div class="pin-note"><small>${t('Expected recipient','预期收款方')}</small><code>${html(review.expectedRecipient)}</code></div>`:''}
+    ${pair('from',t('Sender','付款方'))}${pair('to',t('Recipient','收款方'))}${pair('asset',t('Asset','资产'))}${pair('amount',t('Amount','金额'))}`;
+  for(const b of document.querySelectorAll('[data-line]')) b.setAttribute('aria-pressed',String(Number(b.dataset.line)===openRow));
+}
+function showReport(){
+  const custom=mode==='custom';const [title,body]=decision();const s=review.summary;
+  if(!custom)displayCase();
+  el('result').innerHTML=`<section class="card results"><div class="split"><h2 id="review-head" tabindex="-1">${custom?title:t('Follow a charge','逐行查看')}</h2><span class="tag ${review.needsReview?'attention':''}">${source()} · ${s.matched}/${review.rows.length} ${t('unflagged','无异常')}</span></div>
+    ${custom?`<p>${body}</p><div class="group">${review.invoices.map(g=>`<span>${html(g.invoice)} · ${money(g.claimed)} ${html(g.asset)} · ${g.exceptions} ${t('flagged','处异常')}</span>`).join('')}</div>`:''}
+    ${review.coverage?`<div class="group">${review.coverage.totals.map(g=>`<span>${html(g.asset)} · ${t('Billed','申报')} ${money(g.claimed)} / ${t('Paid to recipient','付给指定收款方')} ${money(g.paid)}</span>`).join('')}</div>
+    ${review.coverage.uncovered.map(p=>`<p class="warning">${t('Not referenced','未引用')} · ${link(`${horizon}/operations/${p.id}`,`#${p.op} · ${p.id}`)} · ${money(p.amount)} ${html(p.asset)}</p>`).join('')}`:''}
+    <div class="audit"><div class="lines"><div class="line keys"><span>${t('CSV / Invoice','行号 / 发票')}</span><span>${t('Amount','金额')}</span><span>${t('Finding','结论')}</span></div>
+    ${review.rows.map(r=>`<button class="line" data-line="${r.row}" aria-controls="detail"><span>${r.row} · ${html(r.invoice)}</span><b>${money(r.amount)}</b><span class="${r.issues.length?'warning':'ok'}">${status(r)}</span></button>`).join('')}</div>
+    <div id="detail" tabindex="-1"></div></div>
+    <p>${t('Unreferenced payments: ','未引用的付款：')}${s.unreferenced} · ${t('Other operations excluded: ','排除的其他操作：')}${s.skipped}. ${custom?t('A return or unrelated payment need not be invoiced.','退款或无关付款不一定需要发票。'):t('The examples also return 0.10 XLM per payout.','每组结算还退回 0.10 XLM。')}</p>
+    ${custom?'':current.refs.map(displayRef).join('')}</section>`;
+  for (const b of document.querySelectorAll('[data-line]')) b.onclick=()=>{
+    openRow=Number(b.dataset.line);detail();if(innerWidth<800)el('detail').focus();
+  };
+  detail();el('report').hidden=false;
+}
+function presentSource(){
+  el('current').textContent=`${source()} · ${current.at??t('Synthetic bill · Testnet history','合成账单 · 测试网历史')}`;
+  el('loaded').innerHTML=current.refs.map(displayRef).join('');
+  el('bill').hidden=el('template').hidden=false;
+  sampleTools(current.refs[0].hash===sample.hash && !current.edited);
+}
+function sampleTools(visible){
+  for(const id of ['missing','different','load-example','nudge']) el(id).hidden=!visible;
+}
+function fillSample(){
+  clearReport();el('complete').checked=false;el('pin').value='';el('file').value='';el('csv').value=examples.repeat.csv.split('\n').slice(0,4).join('\n')+'\n';
+}
+function choose(name,focus=false){
+  reset();mode=name;openRow=2;
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.id===mode));
+  el('intro-example').hidden=mode==='custom';el('intro-custom').hidden=mode!=='custom';
+  el('tools').hidden=mode!=='custom';el('bring').hidden=mode==='custom';
+  if(mode!=='custom') {
+    current={refs:examples[name].refs,source:'archive'};
+    review=compareClaims(current.refs,examples[name].csv);showReport();
+  } else el('hash').value='';
+  if(focus)el(mode==='custom'?'hash':mode).focus();
+}
+for(const name of ['repeat','separate','custom'])el(name).onclick=()=>choose(name);
+el('bring').onclick=()=>choose('custom',true);
+el('language').onclick=()=>{
+  zh=!zh;document.documentElement.lang=zh?'zh-CN':'en';el('language').textContent=zh?'EN':'中文';
+  for(const [node,en] of i18n)node.textContent=t(en,node.dataset.zh);
+  if(current && mode==='custom')presentSource();if(review)showReport();
+};
+el('offline').onclick=()=>{
+  reset();el('hash').value=sample.hash;current={source:'archive',refs:[sample]};presentSource();fillSample();
+};
+el('paste-example').onclick=()=>{reset();el('hash').value=sample.hash;el('lookup').focus();};
+el('hash').oninput=reset;
+el('hash').onkeydown=e=>{if(e.key==='Enter'&&!el('lookup').disabled)el('lookup').click();};
+async function getJSON(url,options={}){
+  const r=await fetch(url,{...options,signal:AbortSignal.timeout(25000),redirect:'error',cache:'no-store',credentials:'omit'});
+  if(!r.ok)throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+el('lookup').onclick=async()=>{
+  reset();const ticket=epoch;el('lookup').disabled=true;el('current').textContent=t('Reading Testnet…','正在查询测试网…');
+  try {
+    const hash=checkHash(el('hash').value.trim());let ref;
+    if(workspace) ref=await getJSON('/api/inspect',{method:'POST',headers:{'Content-Type':'application/json','X-OrbitPact':'1'},body:JSON.stringify({hash})});
+    else {
+      const url=`${horizon}/transactions/${hash}`;
+      const [tx,ops]=await Promise.all([getJSON(url),getJSON(`${url}/operations?order=asc&limit=100`)]);
+      ref=fromHorizon(hash,tx,ops._embedded?.records);
+    }
+    if(ticket!==epoch)return;
+    current={refs:[ref],source:workspace?'horizon_xdr':'horizon',at:new Date().toISOString()};presentSource();
+  } catch(e) {
+    if(ticket===epoch)el('current').textContent=t('Not verified. Check the hash, Testnet history and connection. ','未核验，请检查哈希、历史记录和网络。')+e.message;
+  } finally {if(ticket===epoch)el('lookup').disabled=false;}
+};
+el('load-example').onclick=()=>{epoch++;fillSample();};
+el('nudge').onclick=()=>{epoch++;fillSample();el('csv').value=el('csv').value.replace(',0.05\n',',0.0500001\n');el('compare').click();};
+el('different').onclick=()=>{epoch++;fillSample();el('pin').value=sample.payments.at(-1).to;el('compare').click();};
+el('missing').onclick=()=>{
+  epoch++;fillSample();el('pin').value=sample.payments[0].to;el('complete').checked=true;
+  el('csv').value=el('csv').value.split('\n').slice(0,3).join('\n')+'\n';el('compare').click();
+};
+el('complete').onchange=clearReport;
+el('pin').oninput=clearReport;
+el('csv').oninput=()=>{epoch++;current.edited=true;sampleTools(false);el('file').value='';clearReport();};
+el('file').onchange=async()=>{
+  const chosen=el('file').files[0];if(!chosen)return;
+  const ticket=++epoch;current.edited=true;sampleTools(false);clearReport();el('csv').value='';
+  try{
+    if(chosen.size>131072)throw new Error(t('Use a CSV up to 128 KiB.','文件上限 128 KiB。'));
+    const text=new TextDecoder('utf-8',{fatal:true}).decode(await chosen.arrayBuffer());
+    if(ticket===epoch){clearReport();el('csv').value=text;}
+  }catch(e){if(ticket===epoch)el('error').textContent=e.message;}
+};
+el('compare').onclick=()=>{
+  clearReport();
+  try{review=compareClaims(current.refs,el('csv').value,el('pin').value.trim(),el('complete').checked);openRow=review.rows.find(r=>r.issues.length)?.row??2;showReport();el('review-head').focus();}
+  catch(e){el('error').textContent=e.message;}
+};
+el('template').onclick=()=>file('reference.csv',paymentTemplate(current.refs[0]),'text/csv');
+el('export').onclick=()=>file('lines.csv',reviewCsv(review,current.source),'text/csv');
+el('report-json').onclick=()=>file('review.json',JSON.stringify({evidence:current.source,checkedAt:current.at??null,...review},null,2)+'\n','application/json');
+el('memo').onclick=()=>{
+  const [title,body]=decision();
+  const lines=['OrbitPact  /  Stellar Testnet',source(),current.at??'Archive',title,body,'',
+    ...(review.expectedRecipient?[`${t('Expected recipient','预期收款方')}: ${review.expectedRecipient}`]:[]),
+    ...(review.coverage?.totals??[]).map(g=>`${g.asset} · ${t('Billed','申报')} ${g.claimed} / ${t('Paid to recipient','付给指定收款方')} ${g.paid}`),
+    ...(review.coverage?.uncovered??[]).map(p=>`${t('Unreferenced','未引用')}: ${p.hash} / ${p.op} · ${p.amount} ${p.asset}`),
+    ...current.refs.map(s=>`Ledger ${s.ledger} · ${s.hash}`),'',
+    ...review.invoices.map(g=>`${g.invoice} · ${g.claimed} ${g.asset} · ${g.exceptions} ${t('flagged','处异常')}`),'',
+    ...review.rows.map(r=>`#${r.row} ${r.invoice} | ${r.hash} / ${r.resolved??'?'} | ${r.amount} ${r.asset} | ${status(r)}`),'',
+    t('Internal only. Not service evidence or authorization. No payment.','仅供内部复核。不证明服务交付或授权，未付款。')];
+  file('memo.txt',lines.join('\r\n'),'text/plain');
+};
+el('print').onclick=()=>window.print();
+choose('repeat');
+</script>
+</body></html>
