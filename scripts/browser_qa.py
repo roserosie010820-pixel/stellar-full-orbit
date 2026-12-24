@@ -378,7 +378,7 @@ try:
         assert page.evaluate("fetch('/api/runs').then(r=>r.json())")==start_history
         assert not errors,errors
         print('PASS batch: 11 widths, overlapping / split / partial, exclude & undo, local import, private exports, replay in different order, altered proof and decision rejected; history unchanged')
-        page.goto('about:blank');page.goto(url)
+        page.goto('about:blank');page.goto(url+'/#receipt')
         expect(page.locator('#receipt-state')).to_contain_text('Not checked online')
         expect(page.locator('#receipt-title')).to_contain_text('Two charges were wrong.')
         expect(page.locator('.receipt-truth')).to_contain_text('Synthetic work data')
@@ -470,7 +470,7 @@ try:
         for width in [1440,390]:
             page.set_viewport_size({'width':width,'height':900})
             page.mouse.move(0,0)
-            page.goto('about:blank');page.goto(url)
+            page.goto('about:blank');page.goto(url+'/#receipt')
             expect(page.locator('#receipt-try')).to_be_visible()
             assert page.locator('#receipt-try').bounding_box()['y']<780
             page.locator('#receipt-try').focus();page.keyboard.press('Enter')

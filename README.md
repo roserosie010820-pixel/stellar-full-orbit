@@ -6,9 +6,11 @@ A procurement team buys a supplier comparison from a metered tool. The tool char
 
 The original bill was held locally. **Only its signed correction was paid on [Stellar Testnet](https://horizon-testnet.stellar.org/transactions/4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6).** The provider received 0.30 test XLM, the buyer received 0.10 back, and the temporary account closed. The supplier quotes, provider and billing mistakes are synthetic. No goods were purchased.
 
-**[Try Receipt Lab in your browser](https://roserosie010820-pixel.github.io/stellar-full-orbit/)** · [Watch the 2:30 demo](evidence/OrbitPact-0.9.2-demo.mp4) · [English captions](evidence/OrbitPact-0.9.2-demo.en.srt) · [中文字幕](evidence/OrbitPact-0.9.2-demo.zh-CN.srt) · [Run the full app](#how-to-run)
+**[Open the live Review Desk](https://roserosie010820-pixel.github.io/stellar-full-orbit/)** · [Try the portable desk](review.html) · [Run the local Stellar workspace](#how-to-run)
 
-Choose **Hold for review** in the browser exercise. It uses one archived case, not a live vendor, and cannot pay. The video starts there, then shows the local correction flow at **0:19**, a separate Testnet settlement at **0:43**, duplicate claims at **1:11**, and the independent MPP audit at **1:43**. The full app runs locally.
+Start with **Import invoices**, **Paste rows**, or **Enter a line**. The optional synthetic exercise illustrates why two bills can share one payment. Existing signed-bill, supplier quote, batch, cross-period and MPP tools remain available under **Tools** or the local workspace. The prior 0.9.2 video documents the former homepage and is not a recording of this Review Desk; do not use it to claim the current screen.
+
+[Review Desk · desktop](evidence/review-desk-home-1440.png) · [Invoice-to-payment trace](evidence/review-desk-duplicate-map.png) · [Mobile](evidence/review-desk-mobile.png).
 
 ## Who this is for—and the actual difference
 
@@ -18,42 +20,39 @@ The point is **not a better duplicate-detection formula**. In the checked-in 28-
 
 **Review in one minute:** open `inspector.html` and switch from **A · Reissued bill** to **B · Second run**. Same total, different question: did the supplier reuse a payment, or was the work run twice? No installation needed. For the signed correction, follow the [three-minute walkthrough](docs/positioning-and-validation.md#three-minute-reviewer-test).
 
-**What if a machine paid for the audit itself?** Start the [local app](#how-to-run), open [Batch → Same total](http://127.0.0.1:4173/#paid-audit) and choose **Verify offline**. Check a separate 0.01 Test XLM [MPP audit fee](#verify-a-paid-audit-without-paying-again), the payee’s signed answer and the original invoice calculation. A valid receipt still does **not** approve the bill.
+**What if a machine paid for the audit itself?** Start the [local app](#how-to-run), open [Batch → Same total](http://127.0.0.1:4173/workspace#paid-audit) and choose **Verify offline**. Check a separate 0.01 Test XLM [MPP audit fee](#verify-a-paid-audit-without-paying-again), the payee’s signed answer and the original invoice calculation. A valid receipt still does **not** approve the bill.
 
 The settlement demo uses a temporary Stellar account with a `preAuthTx` signer restricted to one exact close transaction. The cross-period register is local, not shared or tamper-proof. This Testnet prototype has **no real user trial, customers, measured savings or production deployment**. No LLM, x402, escrow or custom Soroban contract is required or claimed.
 
-## Payment Inspector
+## Review Desk · start with an invoice
 
-**Start here if you only want to inspect a payment.** Open [`inspector.html`](inspector.html) in a modern browser—no installation, wallet, login, or OrbitPact order is needed. Case A has two 0.30 XLM bills claiming the same three payments. Case B has the same billed total but six different payments; the sample’s repeated outputs call for a buyer review, not automatic deletion of a payout. Case C accepts a Testnet transaction hash and an independently obtained invoice CSV.
+The static site opens a self-contained invoice review desk. Import one or more UTF-8 CSVs, paste a spreadsheet, or enter a single line. It accepts seven independent fields: invoice ID, successful Stellar Testnet transaction hash, optional 1-based operation, payer G-address, payee G-address, asset and positive amount. Extra supplier columns are discarded. It does not invent the payer, payee, work performed or transaction from another field. Files are limited to 128 KiB and 200 lines; quoted fields may not contain embedded record line breaks. English and Chinese headers are supported. See [the supported fields and examples](docs/inspector.md#review-desk-import).
 
-An independent buyer payee check and optional full-coverage check help distinguish a matching transfer from a matching invoice. An optional [pinned MCP tool](docs/mcp.md#pin-one-live-payment-review) gives an agent a redacted read-only summary of one invoice and transaction selected by a person before launch. The agent cannot change the inputs or approve payment.
+All invoice rows stay in the browser. A matching bundled archive can be checked offline. For other hashes, a person must opt in before the portable site sends only the listed hashes to Horizon. A lookup error fails closed; it never substitutes an archived answer. The static site checks public Horizon payment fields. Under `npm run demo`, the local Review Desk also checks each transaction against its signed Stellar envelope. Both paths are read-only and support classic payments between ordinary G accounts—not Soroban contract transfers or multiplexed addresses.
 
-[Inspector screenshot](evidence/payment-inspector.png) · [Full Inspector guide](docs/inspector.md)
+The report separates shared payment references from duplicate transactions or losses. Complete-coverage totals appear only if you supply an independently obtained expected payee; scope is limited to the listed transactions. Nothing here proves a real invoice, work delivery, authorization or business loss. Current Testnet fixtures and invoice values are explicitly synthetic. No customers, production use or human trial are claimed.
 
-The portable page queries public Horizon only after an explicit hash lookup. Its result checks Horizon fields, not the signed transaction envelope. Run the full app and open `/inspector` for an additional Stellar SDK envelope comparison. Neither path sends the invoice CSV to the server or moves funds. The examples use synthetic invoices and historical Stellar Testnet transfers; there are no customers or real user trials.
+## Other product paths
+
+**Before payment**, open [`receipt-lab.html`](receipt-lab.html) for the synthetic signed-usage and correction exercise. It is not a substitute input to Review Desk: usage exports lack an independent payer and payee. The local app offers Receipt, Quotes, Batch, Invoices, History, Verification and a saved MPP audit replay.
+
+**Payment Inspector** at [`inspector.html`](inspector.html) remains a standalone single-transaction and controlled-case review tool. It accepts an independently sourced hash/CSV and explains its public-Horizon limitations. For invoice review start at Review Desk instead.
+
+**Historical recording:** [`OrbitPact 0.9.2 · 2:30 demo`](evidence/OrbitPact-0.9.2-demo.mp4) · [English captions](evidence/OrbitPact-0.9.2-demo.en.srt) · [中文字幕](evidence/OrbitPact-0.9.2-demo.zh-CN.srt). This predates the current Review Desk UI; it must not be presented as a recording of the current version.
 
 ## How to run
 
-**No Node yet?** Open [`inspector.html`](inspector.html) for payment-claim review, or [receipt-lab.html](receipt-lab.html) for the signed-usage exercise. Both are self-contained browser files. The receipt lab uses Web Crypto Ed25519 (tested in Edge); its synthetic proof exports can be imported into **Batch → Open batch** in the full app.
-
-The `receipt-lab.html` file checks both provider signatures against its bundled public key, saved output hashes, memo references and payment rows. Trust the file's source. This is one synthetic case, not a new order or a live ledger check. It does not rerun the job or verify transaction envelopes. For those checks and a fresh local dispute, use the full app below.
-
-### Full app
-
-Clone this repository, enter its root and use Node.js 22.12+ with npm 10+ (tested on Node 24.22.0, npm 11.19.1). No user wallet or user signing keys; short-lived demo signing keys stay in memory. No build step, hosted database or LLM. Cross-period claims use a separate local JSON register, not a synchronised ledger.
+Node.js 22.12+ and npm 10+ are needed for the full workspace. No wallet, user key, login, LLM or hosted database is needed. A standalone reviewer can open `review.html` without Node; its embedded CSP-pinned JavaScript and styles use no CDN or installation. A fresh checkout can run:
 
 ```sh
 npm run demo
 ```
 
-Open [OrbitPact](http://127.0.0.1:4173/#receipt) → **Try a payment hold**. That starts a new local tool process. **Check on Stellar** reads a *different*, previously settled Testnet example. No new transaction is needed.
+Open the printed `http://127.0.0.1:4173/` address. It serves Review Desk first and exposes the other product at `/workspace`. The local server is loopback-only; review mode rejects payment. Stop it with Ctrl+C. The optional historical signed-bill demonstration is still available from **Tools**.
 
-- On a fresh checkout `demo` runs `npm ci --ignore-scripts --no-audit --no-fund` using the lockfile. This needs registry access or a populated npm cache. Existing `node_modules` is not replaced: use a fresh checkout if it is incomplete. For manual setup, run `npm ci --ignore-scripts` in a fresh clone, then `npm start`.
-- **Review mode:** the server rejects payments. It listens on IPv4 loopback only. No required environment variables; use `PORT` to change the port. Stop with Ctrl+C. New jobs (including source CSV) persist in `.local/orders/` on this machine. Use synthetic data and do not expose the workspace to others.
-- `npm run judge` works offline after install. It exercises the local provider exchange, unsigned correction drafts, signed archives, synthetic batches, [28 controlled comparisons](docs/batch.md#controlled-comparison-where-simple-rules-fail) and read-only MCP subprocesses. See the [judge checklist](docs/acceptance.md) for separate browser and clean-checkout steps.
-- `npm run judge -- --online` reads four previously published transactions, both sets of balances and ten close operations from Horizon. Missing or inconsistent evidence fails the online check. It does not pay or update the archives. See [Testnet reference](README.md#testnet-reference) for direct links and limitations. Neither command writes order history.
-- **Payment Inspector:** `npm run inspect -- --example repeat` or `npm run inspect -- --example separate` replays the bundled cases. For a fresh read-only check, use `npm run inspect -- --online <64-character-testnet-hash> <invoice.csv> --csv`. Add `--recipient <G-address> --complete` only when checking coverage against a payee from an independent purchasing record. See [all limits and the seven-column CSV](docs/inspector.md).
-- **Offline acceptance gate:** after dependencies are available, `npm run check` runs unit/integration tests, the deterministic judge replay, MCP protocol QA and the archived MPP proof. No external service or on-chain submission is needed. The optional payment adapter has its own install and test suite.
+- `npm run check` checks generated-page drift, the invoice/HTTP regression cases, the judge, MCP and the archived MPP replay. The separately installed MPP adapter has its own test suite.
+- `npm run build:site` builds `index.html`, keeps the previous public signed-split share links at `split.html`, and stages standalone Inspector and Receipt Lab pages for static hosting.
+- Invoice checks make no API requests unless the operator explicitly selects Testnet lookup. Testnet lookup performs read-only checks; no settlement option is present in the Review Desk.
 
 ## Judge walkthrough
 
@@ -170,7 +169,7 @@ A scripted MPP client paid **0.01 Test XLM** to a local audit service on Decembe
 
 | After the root install | What it checks |
 |---|---|
-| [Batch → Same total](http://127.0.0.1:4173/#paid-audit) → **Verify offline** or `npm run proof:mpp` | Payer signature, XLM transfer and event, Stellar operation result, receipt references, payee signature and a fresh computation from the two bundled invoices. No live ledger lookup. |
+| [Batch → Same total](http://127.0.0.1:4173/workspace#paid-audit) → **Verify offline** or `npm run proof:mpp` | Payer signature, XLM transfer and event, Stellar operation result, receipt references, payee signature and a fresh computation from the two bundled invoices. No live ledger lookup. |
 | `npm run proof:mpp -- --horizon` | Also compares the exact envelope and execution result to a fresh Horizon read. |
 | `npm run proof:mpp -- --online` | Also compares the envelope, execution result and raw contract event to a fresh Soroban RPC read. |
 

@@ -249,3 +249,20 @@ test('inspector: only a hash, no order persistence, isolated script policy, no p
   assert.deepEqual(await (await api('/api/runs')).json(),[]);
   assert.equal((await api('/api/settle',{})).status,403);
 });
+
+test('review desk is the default with a safe, separate path to the full local workspace', async t => {
+  const api = await app(t, false);
+  const home = await api('/');
+  assert.equal(home.status, 200);
+  assert.match(home.headers.get('content-security-policy'), /connect-src 'self'/);
+  const page = await home.text();
+  assert.match(page, /id="drop"/);
+  assert.match(page, /data-workspace/);
+  const script = page.match(/<script>([\s\S]+?)<\/script>/)[1];
+  assert.equal(home.headers.get('content-security-policy').match(/sha256-([A-Za-z0-9+/=]+)/)[1],
+    (await import('node:crypto')).createHash('sha256').update(script).digest('base64'));
+  assert.match(await (await api('/workspace#receipt')).text(), /id="receipt-view"/);
+  assert.equal((await api('/inspector')).status, 200);
+  assert.match(await (await api('/receipt-lab.html')).text(), /id="archive"/);
+  assert.equal((await api('/missing')).status, 404);
+});

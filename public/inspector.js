@@ -1,6 +1,6 @@
 const el=id=>document.getElementById(id);
 const horizon='https://horizon-testnet.stellar.org';
-const workspace=['127.0.0.1','localhost'].includes(location.hostname) && location.pathname==='/inspector';
+const workspace=['127.0.0.1','localhost'].includes(location.hostname) && ['/inspector','/inspector.html'].includes(location.pathname);
 const sample=examples.repeat.refs[0];
 const html=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const short=s=>`${s.slice(0,8)}…${s.slice(-6)}`;
@@ -8,7 +8,7 @@ const money=s=>{const [a,b='']=s.split('.');return `${a}.${b.padEnd(2,'0')}`;};
 const link=(url,label)=>`<a href="${html(url)}" target="_blank" rel="noopener noreferrer">${html(label)} ↗</a>`;
 let zh=false,mode='repeat',current=null,review=null,epoch=0,openRow=2;
 const t=(en,cn)=>zh?cn:en;
-if(workspace) el('workspace').href='/#receipt';
+if(workspace) el('workspace').href='/workspace#receipt';
 const i18n=[...document.querySelectorAll('[data-zh]')].map(node=>[node,node.textContent]);
 const issueLabels={reference_only:['Reference only','仅参考表'],unexpected_recipient:['Unexpected recipient','非预期收款方'],reused:['Shared payment','重复引用'],from:['Wrong sender','付款方不符'],to:['Wrong recipient','收款方不符'],
   asset:['Wrong asset or issuer','资产或发行方不符'],amount:['Amount differs','金额不符'],not_a_payment:['Not a payment','非付款操作'],

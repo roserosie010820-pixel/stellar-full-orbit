@@ -19,7 +19,7 @@ import { auditUsage } from './src/usage.mjs';
 import { invoiceTemplate, reconcileInvoice } from './src/invoice.mjs';
 
 const assets = new Map([
-  ['/', ['index.html', 'text/html']], ['/ui.css', ['ui.css', 'text/css']],
+  ['/workspace', ['index.html', 'text/html']], ['/ui.css', ['ui.css', 'text/css']],
   ['/ui.js', ['ui.js', 'text/javascript']], ['/cargo.svg', ['cargo.svg', 'image/svg+xml']],
   ['/columns.js', ['columns.js', 'text/javascript']],
   ['/register.js', ['register.js', 'text/javascript']],
@@ -78,12 +78,19 @@ export function createServer(store = workspace(), { allowTestnet = false } = {})
           const [filename, type] = assets.get(pathname);
           return send(200, await readFile(new URL(`./public/${filename}`, import.meta.url)), type);
         }
-        if (pathname === '/inspector') {
+        if (['/', '/index.html', '/review.html', '/split.html', '/split-compat.html', '/inspector', '/inspector.html', '/receipt-lab.html'].includes(pathname)) {
+          const file = pathname === '/receipt-lab.html' ? 'receipt-lab.html'
+            : pathname.startsWith('/inspector') ? 'inspector.html'
+            : ['/split.html', '/split-compat.html'].includes(pathname) ? 'split.html'
+            : pathname === '/index.html' ? 'index.html' : 'review.html';
           // The generated page pins its own inline script by digest. Restrict
           // network requests to the local read-only adapter on this route.
-          const page=await readFile(new URL('./inspector.html',import.meta.url),'utf8');
+          const html = await readFile(new URL(`./${file}`, import.meta.url), 'utf8');
+          // Don't guess from the hostname: static servers also run on localhost.
+          const page = ['review.html','index.html'].includes(file)
+            ? html.replace('<body>', '<body data-workspace>') : html;
           const pin=page.match(/script-src '(sha256-[A-Za-z0-9+/=]+)'/);
-          if (!pin) throw new Error('Rebuild inspector.html.');
+          if (!pin) throw new Error(`Missing script digest: ${file}`);
           res.setHeader('Content-Security-Policy',`default-src 'none'; frame-ancestors 'none'; script-src '${pin[1]}'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; form-action 'none'; base-uri 'none'`);
           return send(200,page,'text/html');
         }

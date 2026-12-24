@@ -4,7 +4,7 @@
 
 ## Two-minute walkthrough
 
-Start the [local app](../README.md#how-to-run) and open [Batch](http://127.0.0.1:4173/#batch). No login or wallet.
+Start the [local app](../README.md#how-to-run) and open [Batch](http://127.0.0.1:4173/workspace#batch). No login or wallet.
 
 | Click | CSVs in `examples/` | What you should see |
 |---|---|---|
@@ -23,7 +23,7 @@ Start the [local app](../README.md#how-to-run) and open [Batch](http://127.0.0.1
 
 ### Paid check on the Same total sample
 
-Open [Same total](http://127.0.0.1:4173/#paid-audit) → **Verify offline**. The 0.01 Test XLM charge bought a separate audit, so it never changes invoice totals, exclusions, claims or approval. This button only appears on the original sample without exclusions. It recomputes the batch and checks the [archived MPP evidence](../mpp-agent/README.md) against it; it never sends a payment or reads an external service. [Desktop](../evidence/paid-audit-1440.png) · [Mobile](../evidence/paid-audit-390.png)
+Open [Same total](http://127.0.0.1:4173/workspace#paid-audit) → **Verify offline**. The 0.01 Test XLM charge bought a separate audit, so it never changes invoice totals, exclusions, claims or approval. This button only appears on the original sample without exclusions. It recomputes the batch and checks the [archived MPP evidence](../mpp-agent/README.md) against it; it never sends a payment or reads an external service. [Desktop](../evidence/paid-audit-1440.png) · [Mobile](../evidence/paid-audit-390.png)
 
 ## When different payments cover identical work
 

@@ -1,4 +1,4 @@
-# Payment Inspector · 0.9.2
+# Payment Inspector · 0.10.0
 
 OrbitPact’s Payment Inspector checks itemized invoice claims against classic Stellar Testnet payment operations. It works without an OrbitPact order. It is a review aid: matching payment fields cannot prove that work was delivered, that a buyer authorized it, or that a bill is genuine.
 
@@ -30,6 +30,23 @@ A narrow set of familiar export labels is accepted: `InvoiceId`, `x_StellarTrans
 - **Full coverage** requires that recipient pin. It finds classic payment operations in the loaded transaction sent to that address with no invoice row. It does not classify a missing row as underbilling or loss. Payments to other recipients, including a buyer refund, are outside that selected scope.
 - Duplicate references mark every competing invoice row. Different assets or issuers are reported separately; amounts are never netted across assets. A discrepancy is a review prompt, not a fraud verdict.
 - JSON, CSV, text memo and print exports record the source mode and unresolved limitations. Review exports before sharing because invoice IDs link to public payment records.
+
+## Review Desk import
+
+Start from the repository root or static homepage; the Review Desk is the default. Import CSV, paste CSV/TSV or type one row. It projects provider exports into exactly seven fields without trusting their totals, payment data to fill invoice fields, formulas or free-text descriptions:
+
+| Field | Requirement |
+|---|---|
+| `invoice_id` | 1–48 letters, digits, `.`, `_`, `-`; starts with alphanumeric |
+| `settlement_tx` | Successful Stellar Testnet hash, 64 lowercase hex characters |
+| `op_1based` | Optional classic payment operation index, 1–100 |
+| `from` / `to` | Independently sourced ordinary payer/payee G-addresses |
+| `asset` | `XLM` or `CODE:G…issuer` |
+| `amount` | Positive decimal, at most 7 places |
+
+English/Chinese known header aliases and reordered columns are supported. Each source line represents one row; multi-line quoted cells, duplicate aliases, hidden characters, formulas in selected numeric fields and more than 200 rows/128 KiB are rejected. Supplier extras are discarded. A value needed to identify a payment must come from an independent invoice record; a reference-only projection is not independent billing evidence.
+
+`examples/finance-export.csv` is deliberately incomplete: it lacks an independently recorded payer and fails closed. `examples/inspect-repeat.csv` and `examples/inspect-separate.csv` contain synthetic, independently structured fixtures. Import separately, then **Add invoice** to compare them. A payee address for full coverage is another buyer-provided assertion, not identity verification. Coverage is limited to the supplied transaction set; matching rows do not establish delivery or authorization.
 
 ## Evidence modes
 
