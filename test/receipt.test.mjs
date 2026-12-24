@@ -28,6 +28,15 @@ test('v2 archive: same signed work, changed approval, funding and close point on
   assert.deepEqual(operations.map(op=>op.amount),['0.05','0.1','0.15','0.1',undefined]);
 });
 
+test('the verified close, not the merge operation, supplies the extra balance', () => {
+  assert.equal(operations.at(-1).tool, 'merge');
+  assert.equal(Object.hasOwn(operations.at(-1), 'amount'), false);
+  assert.equal(bundle.receipts.close.mergedExtra, '0');
+  const [changed, results, page] = structuredClone(args);
+  changed.receipts.close.mergedExtra = '0.1';
+  assert.throws(() => replayReceipt(changed, results, page), /Saved receipts differ/);
+});
+
 test('a valid v1 report or a bill with one altered signature cannot stand in for the corrected pair',async()=>{
   const legacy = await demoProof();
   assert.throws(()=>replayReceipt(legacy,args[1],args[2]),/corrected/);

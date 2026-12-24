@@ -404,6 +404,8 @@ try:
             expect(page.locator('#step-proof a')).to_have_attribute('href','https://horizon-testnet.stellar.org/operations/'+str(27258379311255553+i))
         page.click('#binding summary')
         expect(page.locator('#binding')).to_contain_text('48b55ca725489610c2044c5b525ae948775c3b4993cea8123476f5be5f256dd3')
+        assert page.locator('#binding dt').all_text_contents()[-2:] == ['Refund · 0.10 XLM', 'Account merge · 0.00 extra XLM']
+        expect(page.locator('#binding dd a').last).to_have_attribute('href', 'https://horizon-testnet.stellar.org/operations/27258379311255557')
         assert page.locator('#binding a').count()==2
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         page.click('#binding summary');page.click('#verify-tab');expect(page.locator('#chosen')).to_contain_text('15B679AD');page.click('#dismiss')

@@ -6,6 +6,10 @@ A procurement team buys a supplier comparison from a metered tool. The tool char
 
 The original bill was held locally. **Only its signed correction was paid on [Stellar Testnet](https://horizon-testnet.stellar.org/transactions/4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6).** The provider received 0.30 test XLM, the buyer received 0.10 back, and the temporary account closed. The supplier quotes, provider and billing mistakes are synthetic. No goods were purchased.
 
+**[Try Receipt Lab in your browser](https://roserosie010820-pixel.github.io/stellar-full-orbit/)** · [Watch the 2:30 demo](evidence/OrbitPact-0.9.2-demo.mp4) · [English captions](evidence/OrbitPact-0.9.2-demo.en.srt) · [中文字幕](evidence/OrbitPact-0.9.2-demo.zh-CN.srt) · [Run the full app](#how-to-run)
+
+Choose **Hold for review** in the browser exercise. It uses one archived case, not a live vendor, and cannot pay. The video starts there, then shows the local correction flow at **0:19**, a separate Testnet settlement at **0:43**, duplicate claims at **1:11**, and the independent MPP audit at **1:43**. The full app runs locally.
+
 ## Who this is for—and the actual difference
 
 OrbitPact is a buyer-side review tool for accounts-payable, procurement, or FinOps teams checking itemized bills from metered tools and API services. A provider can issue the signed usage statement; the buyer still owns the expected-work record and decides what to accept.
@@ -24,7 +28,7 @@ The settlement demo uses a temporary Stellar account with a `preAuthTx` signer r
 
 An independent buyer payee check and optional full-coverage check help distinguish a matching transfer from a matching invoice. An optional [pinned MCP tool](docs/mcp.md#pin-one-live-payment-review) gives an agent a redacted read-only summary of one invoice and transaction selected by a person before launch. The agent cannot change the inputs or approve payment.
 
-[Watch the 85-second walkthrough](evidence/OrbitPact-0.9.0-demo.mp4) · [English captions](evidence/OrbitPact-0.9.0-demo.en.srt) · [中文字幕](evidence/OrbitPact-0.9.0-demo.zh-CN.srt) · [Inspector screenshot](evidence/payment-inspector.png) · [Full Inspector guide](docs/inspector.md)
+[Inspector screenshot](evidence/payment-inspector.png) · [Full Inspector guide](docs/inspector.md)
 
 The portable page queries public Horizon only after an explicit hash lookup. Its result checks Horizon fields, not the signed transaction envelope. Run the full app and open `/inspector` for an additional Stellar SDK envelope comparison. Neither path sends the invoice CSV to the server or moves funds. The examples use synthetic invoices and historical Stellar Testnet transfers; there are no customers or real user trials.
 
@@ -211,6 +215,12 @@ The v1 pair binds report `4282368311a00f8e41b695c7364512ef1ccc7055b2ce7a8bd254f9
 ### Money and evidence limits
 
 For **each** job: 0.40 cap, 0.30 to the tool, 0.10 back to the buyer, 0.00005 per transaction in separate fees. After Friendbot funding, each provider balance went from 10000 to 10000.30, each buyer from 10000 to 9999.6999, buyer sponsorship count from 0 back to 0 and merge remainder to 0. Unused faucet tokens have no Mainnet value and are not a purchase refund. Horizon IDs are indexes, not signed fields. Testnet records can expire. Archived responses let you check consistency, not current ledger inclusion.
+
+## AI-assisted development
+
+OpenAI Codex helped design and implement the application, write and run tests, prepare synthetic billing examples, and produce the documentation and captioned demo. The walkthrough combines captured browser states with explanatory overlays and excerpts from read-only checks. It is silent and edited for time, not a continuous recording or a user trial.
+
+The app does not call a language model. Its billing checks use deterministic calculations, signatures and Stellar records. The optional MCP tools expose read-only checks; the paid MPP example uses a script, not an autonomous model. The local actors and invoices are synthetic. Testnet transactions are not customer activity.
 
 ## License
 

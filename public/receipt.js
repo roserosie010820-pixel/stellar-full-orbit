@@ -104,7 +104,7 @@ function render(replay) {
         <details id="binding"><summary>Inspect hashes and return</summary>
           <dl><dt>Held bill</dt><dd>${safe(gate.original.fingerprint)}</dd><dt>Approval in both memos</dt><dd>${safe(gate.fingerprint)}</dd>
           <dt>Signing provider &amp; payment recipient</dt><dd>${safe(gate.provider)}</dd><dt>Preauthorized close</dt><dd>${safe(plan.close.hash)}</dd>
-          <dt>Refund · ${xlm(refund.amount)} XLM</dt><dd>${horizonOp(refund)}</dd><dt>Account merge · ${xlm(merge.amount)} extra XLM</dt><dd>${horizonOp(merge)}</dd></dl>
+          <dt>Refund · ${xlm(refund.amount)} XLM</dt><dd>${horizonOp(refund)}</dd><dt>Account merge · ${xlm(receipts.close.mergedExtra)} extra XLM</dt><dd>${horizonOp(merge)}</dd></dl>
         </details>
       </aside>
     </div>
