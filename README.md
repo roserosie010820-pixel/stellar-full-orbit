@@ -42,14 +42,13 @@ The report separates shared payment references from duplicate transactions or lo
 
 ## How to run
 
-Node.js 22.12+ and npm 10+ are needed for the full workspace. No wallet, user key, login, LLM or hosted database is needed. A standalone reviewer can open `review.html` without Node; its embedded CSP-pinned JavaScript and styles use no CDN or installation. From a fresh checkout, install the locked project dependencies and start the app:
+Node.js 22.12+ and npm 10+ are needed for the full workspace. No wallet, user key, login, LLM or hosted database is needed. A standalone reviewer can open `review.html` without Node; its embedded CSP-pinned JavaScript and styles use no CDN or installation. From a fresh checkout, the one-command entry installs locked project dependencies if needed (with lifecycle scripts disabled) and starts the app:
 
 ```sh
-npm ci
 npm run demo
 ```
 
-Open the printed `http://127.0.0.1:4173/` address. It serves Review Desk first and exposes the other product at `/workspace`. The local server is loopback-only; review mode rejects payment. Stop it with Ctrl+C. On later runs, use `npm run demo` without reinstalling dependencies. The optional historical signed-bill demonstration is still available from **Tools**.
+Open the printed `http://127.0.0.1:4173/` address. It serves Review Desk first and exposes the other product at `/workspace`. The local server is loopback-only; review mode rejects payment. Stop it with Ctrl+C. On later runs, `npm run demo` starts without reinstalling existing dependencies. The optional historical signed-bill demonstration is still available from **Tools**.
 
 To run the deterministic signed-plan comparison without a server, use these **synthetic fixture identities** and files:
 
