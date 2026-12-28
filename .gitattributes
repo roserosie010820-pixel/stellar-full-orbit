@@ -8,3 +8,5 @@ review.html text eol=lf
 
 index.html text eol=lf
 split.html text eol=lf
+public/desk/split-compat.html text eol=lf
+*.webp binary

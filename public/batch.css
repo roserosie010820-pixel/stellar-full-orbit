@@ -1,15 +1,15 @@
 .batch-link,.batch-proof,.op-close,.file-line,.claim,.op-claims {display:flex;align-items:center;gap:8px}
 .batch-link {font-size:13px;margin-top:12px;width:fit-content}
 #batch-view {padding-top:22px;min-height:65vh}
-.batch-heading {background:radial-gradient(ellipse 37% 245% at 89% 112%,#2d705d 31%,transparent 31.3% 39%,#205948 39.3% 51%,transparent 51.3%),#0e4137}
+.batch-heading {background:radial-gradient(ellipse 37% 245% at 89% 112%,#292641 31%,transparent 31.3% 39%,#332c59 39.3% 51%,transparent 51.3%),#151627}
 .batch-heading h1 {font-size:clamp(27px,2.6vw,36px)}
-.batch-proof {margin-left:auto;font-size:12px;color:#506960}
+.batch-proof {margin-left:auto;font-size:12px;color:var(--sub)}
 .batch-stats {display:grid;grid-template-columns:1.45fr repeat(4,1fr);gap:16px;padding:15px 23px;margin-bottom:16px}
 .batch-stats>div+div {border-left:1px solid var(--line);padding-left:20px}
-.batch-stats small,.op-target small,.file-line small,.batch-grid p,.batch-details p,.op-close {font-size:13px;color:#53695e;display:block}
+.batch-stats small,.op-target small,.file-line small,.batch-grid p,.batch-details p,.op-close {font-size:13px;color:var(--sub);display:block}
 .batch-stats b {display:block;overflow-wrap:anywhere;font-size:clamp(18px,2vw,24px);letter-spacing:-.55px;font-weight:620}
 .batch-stats span {font-size:13px;font-weight:500;letter-spacing:0}
-.batch-stats>div:first-child b,.batch-stats:not(.clean)>div:nth-child(4) b {color:#994112}
+.batch-stats>div:first-child b,.batch-stats:not(.clean)>div:nth-child(4) b {color:var(--warn)}
 .batch-stats.clean>div:first-child b {color:var(--green)}
 .batch-grid {align-items:start;gap:16px}
 .batch-grid .card {min-width:0}
@@ -20,23 +20,23 @@
 .op-row {display:grid;align-items:center;grid-template-columns:minmax(120px,1fr) minmax(135px,1.4fr) 100px;gap:12px;padding:15px 8px;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
 .op-row b,.file-line b {font-weight:600}
 .op-row .finding {justify-self:end;color:var(--green);white-space:normal}
-.op-review .finding {color:#903e0e;background:#fff1df;border-radius:7px;padding:4px 7px}
-.op-review {background:#fffbf5}
+.op-review .finding {color:var(--warn);background:#3b2b28;border-radius:7px;padding:4px 7px}
+.op-review {background:#28232d}
 .op-claims {flex-wrap:wrap;gap:6px}
-.claim {border:1px solid #dee7e0;border-radius:7px;padding:4px 8px 4px 4px;font-size:12px;background:white;gap:6px;flex-wrap:wrap}
-.claim small {color:#91410c;font-size:11px}
-.file-key {display:inline-grid;place-items:center;background:#e7f2e9;color:#135140;border-radius:5px;font-size:12px;font-weight:650;min-width:25px;height:25px}
+.claim {border:1px solid var(--line);border-radius:7px;padding:4px 8px 4px 4px;font-size:12px;background:var(--panel);gap:6px;flex-wrap:wrap}
+.claim small {color:var(--warn);font-size:11px}
+.file-key {display:inline-grid;place-items:center;background:var(--soft);color:var(--accent);border-radius:5px;font-size:12px;font-weight:650;min-width:25px;height:25px}
 .file-line {gap:11px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
 .file-line div {flex:1;min-width:0;overflow-wrap:anywhere}
 .file-line small,.batch-files .caption {font-size:12px}
 .file-line button,#batch-csv {font-size:12px;padding:0 10px;min-height:32px}
-.omitted b {text-decoration:line-through;color:#637468}
-.work-notice {padding:14px 16px;margin-top:14px;background:#fff5e4;border-left:4px solid #ad5a21;border-radius:6px;color:#793505;font-size:15px;overflow-wrap:anywhere}
+.omitted b {text-decoration:line-through;color:var(--sub)}
+.work-notice {padding:14px 16px;margin-top:14px;background:#3b2b28;border-left:4px solid #946547;border-radius:6px;color:var(--warn);font-size:15px;overflow-wrap:anywhere}
 .work-notice p {color:inherit;margin:5px 0}
 .work-notice code {font-size:12px}
 .work-notice button {margin-top:4px;min-height:34px;font-size:13px}
-.resolution {padding:13px 16px;margin:15px 0;font-size:14px;border-radius:10px;background:#fff4e5;color:#893e0f}
-.resolution.ok {color:var(--pine);background:#edf7eb}
+.resolution {padding:13px 16px;margin:15px 0;font-size:14px;border-radius:10px;background:#3b2b28;color:var(--warn)}
+.resolution.ok {color:var(--pine);background:#183637}
 .resolution p {color:inherit;margin-top:3px;overflow-wrap:anywhere}
 .batch-details {margin-top:16px;font-size:14px;padding:16px 23px}
 .batch-details summary {font-weight:600;cursor:pointer}
@@ -52,7 +52,7 @@
   .batch-stats {grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px 18px}
   .batch-stats>div:first-child {grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:7px}
   .batch-stats>div+div {padding-left:10px}.batch-stats>div:nth-child(2){padding:0;border:0}
-  .batch-heading {background:#0e4137}.batch-heading div {flex:1;min-width:230px}
+  .batch-heading {background:#151627}.batch-heading div {flex:1;min-width:230px}
   .batch-grid {grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:620px){
@@ -73,19 +73,19 @@
 .op-close button svg,.op-id svg {width:13px;height:13px}
 .op-id {display:inline-flex;align-items:center;gap:2px;font:12px Consolas,monospace;max-width:100%;overflow-wrap:anywhere;vertical-align:middle}
 .op-target .op-id {display:flex;margin-top:3px;width:fit-content}
-.op-live:not(:empty) {background:#edf4ef;padding:10px 12px;line-height:1.6;font-size:12px;color:#34584b;overflow-wrap:anywhere}
+.op-live:not(:empty) {background:var(--soft);padding:10px 12px;line-height:1.6;font-size:12px;color:var(--sub);overflow-wrap:anywhere}
 .op-live b {display:block;font-size:13px}
 @media (max-width:600px){.op-close button{font-size:11px;padding:0 7px}.op-close button svg{display:none}.op-target .op-id{font-size:11px}}
 
 /* Prior claims are deliberately outside the single-batch totals. */
-.claims-card {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 24px;background:#e7f2e8;border:1px solid #c3daca;border-radius:16px;padding:16px 23px;margin-bottom:14px;scroll-margin-top:135px}
-.claims-card.prior {background:#fff5e7;border-color:#ecc999;color:#773711}
+.claims-card {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 24px;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:16px 23px;margin-bottom:14px;scroll-margin-top:135px}
+.claims-card.prior {background:#3b2b28;border-color:#946547;color:var(--warn)}
 .claims-card .claims-eyebrow {font:600 11px/1.4 Consolas,monospace;letter-spacing:1px;text-transform:uppercase}
 .claims-card h2 {font-size:21px;letter-spacing:-.45px;margin:4px 0;line-height:1.15}
 .claims-card p,.register-log p {font-size:13px;margin:4px 0;line-height:1.45;overflow-wrap:anywhere;color:inherit}
 .claims-actions {display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
 .claims-actions button,.register-log button {font-size:13px;padding:0 13px;min-height:38px;white-space:normal}
-.claims-card .period-guide {grid-column:1/-1;border-top:1px solid #12372b28;padding-top:10px;margin:0;font-weight:600}
+.claims-card .period-guide {grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px;margin:0;font-weight:600}
 .prior-claim summary,.register-log summary {cursor:pointer;font-size:13px;font-weight:600;overflow-wrap:anywhere;padding:6px 0}
 .prior-claim p,.claims-digest,.register-log details p {overflow-wrap:anywhere;font:12px/1.5 Consolas,monospace}
 .claims-list small,.register-log small,.register-log b {display:block;overflow-wrap:anywhere}
@@ -93,29 +93,29 @@
 .register-log small,.claims-list small {font-size:12px;color:var(--sub);margin-bottom:4px}
 @media(max-width:1050px){.claims-card {grid-template-columns:minmax(0,1fr);gap:9px;padding:14px 16px}.claims-actions {justify-content:flex-start}}
 @media(max-width:600px){.claims-actions button {font-size:12px;padding:0 10px;flex-grow:1}.claims-card h2{font-size:19px}.claims-card .claims-eyebrow{font-size:10px}.claims-card {padding:13px}.claims-card p{font-size:12px}}
-.snapshot-warning {color:#903e0e}
+.snapshot-warning {color:var(--warn)}
 
-.claims-card.pending {background:#f9fbfa;border-color:var(--line)}
+.claims-card.pending {background:var(--panel);border-color:var(--line)}
 .claims-actions {max-width:460px}
 .claims-copy .register-feedback:empty {display:none}
-.register-feedback {font-size:12px!important;font-weight:600;color:var(--pine)!important;background:#eaf5e8;border-radius:8px;padding:8px 11px}
+.register-feedback {font-size:12px!important;font-weight:600;color:var(--pine)!important;background:#183637;border-radius:8px;padding:8px 11px}
 .register-feedback:empty {padding:0;margin:0}
 @media(max-width:1050px){.claims-actions {max-width:none}}
 .claims-list>div>span {min-width:0;overflow-wrap:anywhere}
 .claims-list>div>b {flex-shrink:0}
 
 /* The archived audit fee is separate from signed invoice totals. */
-.paid-audit {border:1px solid #b7d6c1;border-radius:16px;margin:0 0 16px;padding:17px 23px;background:linear-gradient(105deg,#e5f4e9,#f6fcf1);color:var(--pine)}
+.paid-audit {border:1px solid var(--line);border-radius:16px;margin:0 0 16px;padding:17px 23px;background:linear-gradient(105deg,#182932,#182932);color:var(--pine)}
 .paid-head {display:flex;align-items:center;justify-content:space-between;gap:12px 20px}
 .paid-kicker {font:600 11px/1.4 Consolas,monospace;letter-spacing:.95px;text-transform:uppercase}
 .paid-head h2 {font-size:21px;line-height:1.2;margin:5px 0;letter-spacing:-.4px}
-.paid-audit p,.paid-refs {font-size:13px;line-height:1.5;color:#355a4b;margin:0}
-#paid-replay {flex-shrink:0;background:white;min-height:40px}
+.paid-audit p,.paid-refs {font-size:13px;line-height:1.5;color:var(--sub);margin:0}
+#paid-replay {flex-shrink:0;background:var(--panel);min-height:40px}
 #paid-replay:hover {border-color:var(--green)}
-#paid-outcome:not(:empty) {font-size:14px;margin-top:14px;border-top:1px solid #bed8c6;padding-top:14px}
+#paid-outcome:not(:empty) {font-size:14px;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
 .paid-steps {display:grid;gap:12px 22px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .paid-steps p,.paid-refs p {margin-top:5px}
-.paid-steps strong {color:#85410f}
+.paid-steps strong {color:var(--warn)}
 .paid-refs {margin-top:12px;overflow-wrap:anywhere}
 .paid-refs summary {cursor:pointer;font-weight:600;color:var(--pine);width:fit-content}
 .paid-refs dl {margin:10px 0 0;display:grid;grid-template-columns:125px minmax(0,1fr);gap:5px}

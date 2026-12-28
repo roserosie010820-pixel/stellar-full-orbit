@@ -30,6 +30,8 @@ function lineEditor(index = null) {
         const next = lines.slice();
         next[editing ? index + 1 : next.length] = cells.join(',');
         draft.text = normalize(next.join('\n'));
+        editingInput=true;
+        syncLeaveGuard();
         draftForm();
       } catch (e) { $('error').textContent = e.message; }
     };

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {Account,Asset,Keypair,Networks,Operation,TransactionBuilder} from '@stellar/stellar-sdk';
+import { isPublicAccount } from '../src/public-account.mjs';
+import {Account,Asset,Keypair,Networks,Operation,StrKey,TransactionBuilder} from '@stellar/stellar-sdk';
 import {exampleCases,inspectLive,inspectEnvelope,inspectClaimsLive} from '../src/inspect.mjs';
 import {checkHash,fields,parseClaims,paymentTemplate,fromHorizon,compareClaims,reviewCsv} from '../src/claims.mjs';
 
@@ -192,4 +193,20 @@ test('inspect: net-zero discrepancy remains reviewable; mixed issuers do not net
   assert.equal(mixed.coverage.totals.length,3);
   assert.deepEqual(mixed.coverage.totals.map(t=>t.paid),['0','0','0.3']);
   assert.ok(mixed.needsReview);
+});
+
+test('inspect: public key checksums agree with the SDK for parties, recipient pin and asset issuer',()=>{
+  const bad=payment.to.slice(0,-1)+(payment.to.endsWith('A')?'B':'A');
+  for (const key of [payment.to,payment.from,bad,'G'.repeat(56),payment.to.toLowerCase(),...Array.from({length:8},()=>Keypair.random().publicKey())])
+    assert.equal(isPublicAccount(key),StrKey.isValidEd25519PublicKey(key));
+  assert.equal(isPublicAccount(bad),false);
+  for (const account of [payment.from,payment.to])
+    assert.throws(()=>single(first.replace(account,bad)),/checksum/);
+  assert.throws(()=>single(first.replace('XLM','USD:'+bad)),/issuer/);
+  assert.throws(()=>compareClaims([ref],repeat.csv,bad,true),/G address/);
+  for (const replacement of [{to:bad},{from:bad,source_account:bad},{asset_issuer:payment.to},
+    {asset_type:'credit_alphanum4',asset_code:'USD',asset_issuer:bad}]) {
+    const copy=structuredClone(records);Object.assign(copy[0],replacement);
+    assert.throws(()=>fromHorizon(ref.hash,tx,copy));
+  }
 });

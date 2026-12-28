@@ -8,10 +8,10 @@ import {exampleCases} from '../src/inspect.mjs';
 const root=name=>new URL('../'+name,import.meta.url);
 const text=async name=>(await readFile(root(name),'utf8')).replace(/\r\n/g,'\n').trim();
 export async function buildPage(){
-  const [layout,css,js,accounts,claims,logo,examples]=await Promise.all([
+  const [layout,css,js,accounts,publicAccount,claims,logo,examples]=await Promise.all([
     text('public/inspector.html'),text('public/inspector.css'),text('public/inspector.js'),
-    text('src/accounting.mjs'),text('src/claims.mjs'),text('public/logo.svg'),exampleCases()]);
-  const core=[accounts,claims].map(t=>t.replace(/^import .*?;$/gm,'').replace(/^export /gm,'')).join('\n');
+    text('src/accounting.mjs'),text('src/public-account.mjs'),text('src/claims.mjs'),text('public/logo.svg'),exampleCases()]);
+  const core=[accounts,publicAccount,claims].map(t=>t.replace(/^import .*?;$/gm,'').replace(/^export /gm,'')).join('\n');
   const data=JSON.stringify(examples).replaceAll('<','\\u003c');
   const script=`'use strict';\n${core}\nconst examples=${data};\n${js}\n`;
   const hash=createHash('sha256').update(script).digest('base64');

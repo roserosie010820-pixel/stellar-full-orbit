@@ -1,6 +1,6 @@
 const el=id=>document.getElementById(id);
 const horizon='https://horizon-testnet.stellar.org';
-const workspace=['127.0.0.1','localhost'].includes(location.hostname) && ['/inspector','/inspector.html'].includes(location.pathname);
+const workspace=document.body.hasAttribute('data-workspace');
 const sample=examples.repeat.refs[0];
 const html=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const short=s=>`${s.slice(0,8)}…${s.slice(-6)}`;
@@ -110,11 +110,15 @@ function choose(name,focus=false){
 }
 for(const name of ['repeat','separate','custom'])el(name).onclick=()=>choose(name);
 el('bring').onclick=()=>choose('custom',true);
-el('language').onclick=()=>{
-  zh=!zh;document.documentElement.lang=zh?'zh-CN':'en';el('language').textContent=zh?'EN':'中文';
+function applyLanguage(){
+  document.documentElement.lang=zh?'zh-CN':'en';el('language').textContent=zh?'EN':'中文';
+  el('desk').href=(workspace ? '/' : 'index.html') + t('?lang=en','?lang=zh');
+  el('hash').placeholder=t('Testnet transaction hash','Stellar 测试网交易哈希');
+  el('hash').setAttribute('aria-label',el('hash').placeholder);
   for(const [node,en] of i18n)node.textContent=t(en,node.dataset.zh);
   if(current && mode==='custom')presentSource();if(review)showReport();
-};
+}
+el('language').onclick=()=>{zh=!zh;applyLanguage();};
 el('offline').onclick=()=>{
   reset();el('hash').value=sample.hash;current={source:'archive',refs:[sample]};presentSource();fillSample();
 };
@@ -182,4 +186,6 @@ el('memo').onclick=()=>{
   file('memo.txt',lines.join('\r\n'),'text/plain');
 };
 el('print').onclick=()=>window.print();
-choose('repeat');
+zh = new URLSearchParams(location.search).get('lang') === 'zh';
+applyLanguage();
+choose(location.hash === '#custom' ? 'custom' : 'repeat');

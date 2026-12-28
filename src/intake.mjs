@@ -34,7 +34,7 @@ function cells(line, sep, fail) {
   return [...row, value.trim()];
 }
 
-export function normalizeInvoice(text, chinese = false) {
+export function invoiceTable(text, chinese = false, requireKnown = false) {
   const t = (zh, en) => chinese ? zh : en;
   if (typeof text !== 'string' || new TextEncoder().encode(text).length > 131072)
     throw Error(t('请使用不超过 128 KiB 的表格。', 'Use a table up to 128 KiB.'));
@@ -48,7 +48,8 @@ export function normalizeInvoice(text, chinese = false) {
   const sep = first.includes('\t') ? '\t' : ',';
   const fail = n => { throw Error(t(`第 ${n} 行：请检查列数、引号和分隔符。`,
     `Line ${n}: check column count, quotes and delimiters.`)); };
-  const cols = cells(first, sep, () => fail(1)).map(s => s.toLowerCase());
+  const headers = cells(first, sep, () => fail(1));
+  const cols = headers.map(s => s.toLowerCase());
   if (cols.includes('tool') && cols.includes('provider') && cols.includes('amount_xlm'))
     throw Error(t('这是用量表。请用本地工作区的 Batch 搭配签名凭证复核，不要用付款记录补填发票。',
       'This is a usage export. Use Batch with its signed proof in the local workspace.'));
@@ -56,19 +57,41 @@ export function normalizeInvoice(text, chinese = false) {
       names.some(list => cols.filter(c => list.includes(c)).length > 1))
     throw Error(t('列名不能空白、重复或含义相同，最多 32 列。', 'Use up to 32 distinct, unambiguous column names.'));
   const indices = names.map(list => cols.findIndex(s => list.includes(s)));
+  if (requireKnown) checkRequired(indices, chinese);
+  const values = rows.map((line,i) => {
+    const row = cells(line, sep, () => fail(i + 2));
+    if (row.length !== cols.length) fail(i + 2);
+    return row;
+  });
+  return { headers, indices, values };
+}
+
+function checkRequired(indices, chinese) {
+  const t = (zh, en) => chinese ? zh : en;
   const missing = fields.filter((_, i) => indices[i] < 0 && i !== 2);
   if (missing.length) throw Error(t('缺少独立字段：', 'Missing independent fields: ') +
     missing.map(k => chinese ? names[fields.indexOf(k)][2] : k).join(' / ') +
     t('。请从开票记录补充，不能从付款反填。', ' — obtain from the invoice, not payment data.'));
-  const lines = rows.map((line, i) => {
-    const values = cells(line, sep, () => fail(i + 2));
-    if (values.length !== cols.length) fail(i + 2);
-    return indices.map(j => {
-      const value = j < 0 ? '' : values[j];
-      if (/[",\t]/.test(value)) fail(i + 2);
-      return value;
-    }).join(',');
-  });
+}
+
+// Use only explicitly chosen spreadsheet columns. A header we already
+// recognize cannot be reassigned to a different role or silently discarded.
+export function normalizeInvoice(text, chinese = false, mapping = null) {
+  const t = (zh, en) => chinese ? zh : en;
+  const data = invoiceTable(text, chinese, mapping === null);
+  const indices = mapping ?? data.indices;
+  if (!Array.isArray(indices) || indices.length !== fields.length ||
+      !fields.every((_,i) => Number.isSafeInteger(indices[i]) && indices[i] >= -1 &&
+        indices[i] < data.headers.length && (data.indices[i] < 0 || data.indices[i] === indices[i])) ||
+      new Set(indices.filter(n => n >= 0)).size !== indices.filter(n => n >= 0).length)
+    throw Error(t('请选择不同的来源列，已识别的列不可替换。','Choose distinct columns. Recognized fields cannot be reassigned.'));
+  checkRequired(indices, chinese);
+  const lines = data.values.map((row,i) => indices.map(j => {
+    const value = j < 0 ? '' : row[j];
+    if (/[",\t]/.test(value)) throw Error(t("第 "+(i+2)+" 行：已选字段不能含分隔符或引号。",
+      "Line "+(i+2)+": check quotes and delimiters in the selected fields."));
+    return value;
+  }).join(','));
   const csv = [cleanHeader, ...lines].join('\n');
   try { parseClaims(csv); }
   catch (e) {

@@ -1,11 +1,12 @@
 // Shared by the CLI, the localhost app and the portable HTML inspector.
 // A payment is identified by (Testnet, transaction hash, 1-based operation),
 // never by amount or invoice ID. This module cannot sign or move funds.
+import { isPublicAccount } from './public-account.mjs';
 import {parseXlm, formatXlm} from './accounting.mjs';
 
 export const fields = ['invoice_id','settlement_tx','op_1based','from','to','asset','amount'];
-const account = /^G[A-Z2-7]{55}$/;
-const token = /^[A-Za-z0-9]{1,12}:G[A-Z2-7]{55}$/;
+const issuedAsset = value => typeof value === 'string' &&
+  /^[A-Za-z0-9]{1,12}:G[A-Z2-7]{55}$/.test(value) && isPublicAccount(value.split(':')[1]);
 const allowed = (test, message) => { if (!test) throw new Error(message); };
 const units = value => {
   allowed(typeof value === 'string' && /^(0|[1-9]\d{0,11})(\.\d{1,7})?$/.test(value), 'Expected a positive decimal with at most seven places.');
@@ -37,13 +38,15 @@ export function fromHorizon(hash, tx, records) {
       skipped.push({op,type:r.type});
       return;
     }
-    allowed(typeof r.from === 'string' && typeof r.to === 'string' && r.source_account === r.from && account.test(r.from) && account.test(r.to) &&
+    allowed(typeof r.from === 'string' && typeof r.to === 'string' && r.source_account === r.from && isPublicAccount(r.from) && isPublicAccount(r.to) &&
       !['source_account_muxed','from_muxed','to_muxed','from_muxed_id','to_muxed_id','source_account_muxed_id'].some(k=>k in r),
       `Operation ${op}: only ordinary G-address payments are supported.`);
     let asset = 'XLM';
-    if (r.asset_type !== 'native') {
+    if (r.asset_type === 'native') {
+      allowed(!('asset_code' in r || 'asset_issuer' in r), 'Inconsistent native asset.');
+    } else {
       asset = `${r.asset_code}:${r.asset_issuer}`;
-      allowed(typeof r.asset_code === 'string' && typeof r.asset_issuer === 'string' && token.test(asset) &&
+      allowed(typeof r.asset_code === 'string' && typeof r.asset_issuer === 'string' && issuedAsset(asset) &&
         r.asset_type === (r.asset_code.length <= 4 ? 'credit_alphanum4' : 'credit_alphanum12'), `Operation ${op}: unsupported asset.`);
     }
     payments.push({op,id:r.id,from:r.from,to:r.to,asset,amount:formatXlm(units(r.amount))});
@@ -66,10 +69,10 @@ export function parseClaims(csv) {
     const row=i+2, parts=line.split(',').map(s=>s.trim());
     const [invoice,hash,op,from,to,asset,price]=indices.map(j=>parts[j]);
     allowed(parts.length===7 && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,47}$/.test(invoice),`Row ${row}: check invoice ID and seven plain fields.`);
-    checkHash(hash);
+    try { checkHash(hash); } catch (e) { throw Error(`Row ${row}: ${e.message}`); }
     allowed(op==='' || /^(?:[1-9]\d?|100)$/.test(op),`Row ${row}: operation must be 1–100 or blank.`);
-    allowed(account.test(from) && account.test(to),`Row ${row}: use two public G addresses.`);
-    allowed(asset==='XLM' || token.test(asset),`Row ${row}: use XLM or CODE:G…issuer. An asset code alone is not an identity.`);
+    allowed(isPublicAccount(from) && isPublicAccount(to),`Row ${row}: use two valid public G addresses (including checksums).`);
+    allowed(asset==='XLM' || issuedAsset(asset),`Row ${row}: use XLM or CODE:G…issuer. An asset code alone is not an identity.`);
     let amount;
     try { amount=formatXlm(units(price)); } catch (e) {throw new Error(`Row ${row}: ${e.message}`);}
     return {row,invoice,hash,op:op?Number(op):null,from,to,asset,amount};
@@ -85,7 +88,7 @@ const differences = (c,p) => ['from','to','asset','amount'].filter(k=>c[k]!==p[k
 // an explicit buyer-supplied scope; never infer it from the invoice itself.
 export function compareClaims(snapshots,csv,expectedRecipient='',complete=false) {
   allowed(typeof complete==='boolean' && (!complete || expectedRecipient), 'Set an expected recipient before requesting full coverage.');
-  allowed(expectedRecipient==='' || (typeof expectedRecipient==='string' && account.test(expectedRecipient)),
+  allowed(expectedRecipient==='' || (typeof expectedRecipient==='string' && isPublicAccount(expectedRecipient)),
     'Supply a public G address from your purchasing record, or leave the expected recipient blank.');
   const byHash = new Map(snapshots.map(s=>[s.hash,s]));
   allowed(byHash.size>0 && byHash.size===snapshots.length,'Choose distinct transaction references.');

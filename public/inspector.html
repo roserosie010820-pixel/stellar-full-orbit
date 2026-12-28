@@ -6,11 +6,11 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-%%CSP%%'; base-uri 'none'; form-action 'none'; img-src data:; connect-src 'self' https://horizon-testnet.stellar.org">
 <title>OrbitPact · Payment Inspector</title>
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#0b0d16"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle fill='%23896efa' cx='20' cy='20' r='20'/%3E%3Cellipse transform='rotate(35 20 20)' cx='20' cy='20' rx='8' ry='15' stroke='white' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <style>%%STYLE%%</style>
 </head>
 <body>
-<header><div class="wrap bar"><div class="brand"><span aria-hidden="true">%%LOGO%%</span>OrbitPact</div><span class="rail" data-zh="付款核对">Payment Inspector</span><span class="net">Stellar Testnet</span><button id="language">中文</button></div></header>
+<header><div class="wrap bar"><a class="brand" id="desk" href="index.html" aria-label="OrbitPact · Workspace"><span aria-hidden="true">%%LOGO%%</span>OrbitPact</a><span class="rail" data-zh="付款核对">Payment Inspector</span><span class="net">Stellar Testnet</span><button id="language">中文</button></div></header>
 <main class="wrap">
   <noscript>This local review requires JavaScript. 请启用 JavaScript，或使用命令行核验。</noscript>
   <section class="intro">
@@ -28,7 +28,7 @@
     <div class="split"><h2 data-zh="1　选择要核对的交易">1　Select a transaction</h2><button id="offline" data-zh="使用存档样例">Use archived sample</button></div>
     <p data-zh="仅限测试网普通付款。查询时只发送交易哈希，不发送发票。无需钱包，切勿填写密钥。">Testnet classic payments only. Only the transaction hash leaves this page on lookup. No wallet or keys.</p>
     <p class="agent-note"><span data-zh="可选：由人先固定交易和发票，再让 agent 只读复核，不能换文件、签名或付款。">Optional: pin this transaction and invoice for a read-only agent review. The agent cannot change files, sign, or pay. </span><a href="https://github.com/roserosie010820-pixel/stellar-full-orbit/blob/main/docs/mcp.md#pin-one-live-payment-review" target="_blank" rel="noreferrer" data-zh="MCP 说明 ↗">MCP setup ↗</a></p>
-    <div class="finder"><input aria-label="Stellar Testnet transaction hash" id="hash" placeholder="Testnet transaction hash" autocomplete="off" spellcheck="false"><button id="lookup" class="solid" data-zh="只读查询">Read Testnet</button></div>
+    <div class="finder"><input aria-label="Stellar Testnet transaction hash" id="hash" placeholder="Testnet transaction hash" autocapitalize="off" autocomplete="off" spellcheck="false"><button id="lookup" class="solid" data-zh="只读查询">Read Testnet</button></div>
     <div class="actions"><button id="paste-example" data-zh="填入示例哈希">Fill sample hash</button><button id="template" hidden data-zh="下载付款参考表 ↓">Payment reference ↓</button></div>
     <p role="status" id="current"></p>
     <div id="loaded"></div>
@@ -52,7 +52,7 @@
     <div class="split"><h2 data-zh="复核记录">Review notes</h2><div class="actions"><button id="memo" data-zh="财务摘要 ↓">Memo ↓</button><button id="export" data-zh="明细 CSV ↓">Line CSV ↓</button><button id="report-json" data-zh="数据 JSON ↓">JSON ↓</button><button id="print" data-zh="打印">Print</button></div></div>
     <p data-zh="文件含发票编号和公开交易关联，供内部复核。付款匹配不能证明服务交付或授权。此页不会付款。">Exports link invoice IDs to public records. Keep them internal. Payment matches do not prove delivery or authorization. This page cannot pay.</p>
   </section>
-  <footer><span data-zh="OrbitPact 0.10.0　·　只读，无跟踪">OrbitPact 0.10.0　·　Read-only, no analytics</span><a id="workspace" href="https://github.com/roserosie010820-pixel/stellar-full-orbit#how-to-run" data-zh="完整签名账单工作区 ↗">Full signed-bill workspace ↗</a></footer>
+  <footer><span data-zh="OrbitPact 0.11.0　·　只读，无跟踪">OrbitPact 0.11.0　·　Read-only, no analytics</span><a id="workspace" href="https://github.com/roserosie010820-pixel/stellar-full-orbit#how-to-run" data-zh="完整签名账单工作区 ↗">Full signed-bill workspace ↗</a></footer>
 </main>
 <script>%%SCRIPT%%</script>
 </body></html>

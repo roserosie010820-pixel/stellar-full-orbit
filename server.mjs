@@ -25,6 +25,7 @@ const assets = new Map([
   ['/register.js', ['register.js', 'text/javascript']],
   ['/batch.js', ['batch.js', 'text/javascript']], ['/batch.css', ['batch.css', 'text/css']],
   ['/receipt.js', ['receipt.js', 'text/javascript']], ['/receipt.css', ['receipt.css', 'text/css']],
+  ['/orbit.webp', ['desk/orbit.webp', 'image/webp']],
   ['/logo.svg', ['logo.svg', 'image/svg+xml']],
   ['/common.js', ['common.js', 'text/javascript']], ['/meter.js', ['meter.js', 'text/javascript']],
   ['/invoice.js', ['invoice.js', 'text/javascript']], ['/invoice.css', ['invoice.css', 'text/css']],
@@ -87,7 +88,7 @@ export function createServer(store = workspace(), { allowTestnet = false } = {})
           // network requests to the local read-only adapter on this route.
           const html = await readFile(new URL(`./${file}`, import.meta.url), 'utf8');
           // Don't guess from the hostname: static servers also run on localhost.
-          const page = ['review.html','index.html'].includes(file)
+          const page = ['review.html','index.html','inspector.html'].includes(file)
             ? html.replace('<body>', '<body data-workspace>') : html;
           const pin=page.match(/script-src '(sha256-[A-Za-z0-9+/=]+)'/);
           if (!pin) throw new Error(`Missing script digest: ${file}`);

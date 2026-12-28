@@ -1,0 +1,49 @@
+1
+00:00:00,000 --> 00:00:12,000
+Same total. Duplicate validation, missing
+rank fee: both errors cancel.
+
+2
+00:00:12,000 --> 00:00:27,000
+Import a bill, paste rows or type a line.
+The comparison is synthetic.
+
+3
+00:00:27,000 --> 00:00:41,000
+Map issuer fields. Never infer missing
+facts from a payment.
+
+4
+00:00:41,000 --> 00:00:57,000
+Trace each invoice line to its exact
+Stellar operation.
+
+5
+00:00:57,000 --> 00:01:11,000
+A reused reference is a shared claim—not a
+second transfer.
+
+6
+00:01:11,000 --> 00:01:25,000
+Flag, inspect, export and recompute. The
+desk never settles a bill.
+
+7
+00:01:25,000 --> 00:01:39,000
+Compare claims in this tab only; no shared
+register is provided.
+
+8
+00:01:39,000 --> 00:01:54,000
+Continue with a saved case. Unsaved
+session work stays in this tab.
+
+9
+00:01:54,000 --> 00:02:12,000
+This correction maps to an archived
+Testnet close. Offline replay only.
+
+10
+00:02:12,000 --> 00:02:30,000
+Run npm ci, then npm run demo. Synthetic
+examples; no customer trial claimed.

@@ -10,8 +10,13 @@ if (!review.includes('<!doctype html>') || /%%(?:CSP|STYLE|ART|SCRIPT)%%/.test(r
   throw new Error('Review Desk is not built.');
 if (!compatibility.includes('splitUrl()'))
   throw new Error('Shared signed split compatibility source is missing.');
-await Promise.all([
-  writeFile(new URL('index.html', here), review),
-  writeFile(new URL('split.html', here), compatibility),
-]);
-console.log('Static homepage and legacy split link generated. Inspector and Receipt Lab remain in the root.');
+const files = [['index.html', review], ['split.html', compatibility]];
+if (process.argv[2] === '--check') {
+  for (const [name, expected] of files) {
+    if (await text(name) !== expected) throw Error(`${name} is stale. Run npm run build:site.`);
+  }
+  console.log('Static homepage and compatibility page match their sources.');
+} else {
+  await Promise.all(files.map(([name, contents])=>writeFile(new URL(name, here), contents)));
+  console.log('Static homepage and compatibility page generated.');
+}

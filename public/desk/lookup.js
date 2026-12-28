@@ -31,11 +31,11 @@ async function lookup(hash, controller) {
 }
 
 async function run() {
-  if (!draft?.ready || busy) return;
+  if (!draft?.ready || busy || !roomForCase()) return;
   const n = ++ticket;
   busy = n;
   refresh++;
-  const { csv, pin, hashes, live, synthetic } = draft;
+  const { csv, pin, hashes, live, synthetic, marked } = draft;
   const button = $('dialog').querySelector('[data-act="run"]');
   button.disabled = true;
   try {
@@ -55,7 +55,10 @@ async function run() {
       }
     }
     if (n !== ticket) return;
-    record({ refs, csv, pin, demo: false, synthetic, online: live });
+    const saved=sameCaseInputs(draft.saved,csv,pin)?draft.saved:null;
+    const data=saved?.history?restoreWorkflow(saved,refs,live):
+      { refs, csv, pin, synthetic, marked, online:live, budget:draft.budget };
+    record({ ...data, changed:!saved, demo:false });
     dismiss();
     focusTitle();
   } catch {

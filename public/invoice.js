@@ -86,7 +86,7 @@ function display(state) {
   const controls = Object.entries(examples).map(([id,title]) =>
     `<button data-example="${id}" aria-pressed="${name === id}">${title}</button>`).join('');
   workspace.innerHTML = `<div class="bill-heading">
-    <img class="bill-graphic" src="/cargo.svg" alt="">
+    <img class="bill-graphic" src="/orbit.webp" alt="">
     <div><div class="overline"><span></span>Tool fees · Stellar Testnet</div><h1>Invoice check</h1>
     <p>Check every tool charge against a signed Stellar payment.</p></div>
     <div class="tools"><button id="invoice-import">${icon('upload')}Open files</button><button id="invoice-export">${icon('down')}Export audit</button></div>

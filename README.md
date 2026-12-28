@@ -6,7 +6,7 @@ A procurement team buys a supplier comparison from a metered tool. The tool char
 
 The original bill was held locally. **Only its signed correction was paid on [Stellar Testnet](https://horizon-testnet.stellar.org/transactions/4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6).** The provider received 0.30 test XLM, the buyer received 0.10 back, and the temporary account closed. The supplier quotes, provider and billing mistakes are synthetic. No goods were purchased.
 
-**[Open the live Review Desk](https://roserosie010820-pixel.github.io/stellar-full-orbit/)** · [Try the portable desk](review.html) · [Run the local Stellar workspace](#how-to-run)
+**[Open the live Review Desk](https://roserosie010820-pixel.github.io/stellar-full-orbit/)** · [Try the portable desk](review.html) · [Run the local Stellar workspace](#how-to-run) · [Watch the 2:30 OrbitPact 0.11.0 walkthrough](evidence/OrbitPact-0.11.0-demo.mp4) · [English captions](evidence/OrbitPact-0.11.0-demo.en.srt) · [中文字幕](evidence/OrbitPact-0.11.0-demo.zh-CN.srt)
 
 Start with **Import invoices**, **Paste rows**, or **Enter a line**. The optional synthetic exercise illustrates why two bills can share one payment. Existing signed-bill, supplier quote, batch, cross-period and MPP tools remain available under **Tools** or the local workspace. The prior 0.9.2 video documents the former homepage and is not a recording of this Review Desk; do not use it to claim the current screen.
 
@@ -42,13 +42,23 @@ The report separates shared payment references from duplicate transactions or lo
 
 ## How to run
 
-Node.js 22.12+ and npm 10+ are needed for the full workspace. No wallet, user key, login, LLM or hosted database is needed. A standalone reviewer can open `review.html` without Node; its embedded CSP-pinned JavaScript and styles use no CDN or installation. A fresh checkout can run:
+Node.js 22.12+ and npm 10+ are needed for the full workspace. No wallet, user key, login, LLM or hosted database is needed. A standalone reviewer can open `review.html` without Node; its embedded CSP-pinned JavaScript and styles use no CDN or installation. From a fresh checkout, install the locked project dependencies and start the app:
 
 ```sh
+npm ci
 npm run demo
 ```
 
-Open the printed `http://127.0.0.1:4173/` address. It serves Review Desk first and exposes the other product at `/workspace`. The local server is loopback-only; review mode rejects payment. Stop it with Ctrl+C. The optional historical signed-bill demonstration is still available from **Tools**.
+Open the printed `http://127.0.0.1:4173/` address. It serves Review Desk first and exposes the other product at `/workspace`. The local server is loopback-only; review mode rejects payment. Stop it with Ctrl+C. On later runs, use `npm run demo` without reinstalling dependencies. The optional historical signed-bill demonstration is still available from **Tools**.
+
+To run the deterministic signed-plan comparison without a server, use these **synthetic fixture identities** and files:
+
+```sh
+npm run compare:plan -- evidence/15b679ad-09ad-4890-99c6-a74d506dddbb.json GB5MMKHGYAXXAUWERJHCPNDOU3MVXAQR3F4YJRFXTAH26CRK3NXIPB4E GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325 examples/equal-before.csv
+npm run compare:plan -- evidence/15b679ad-09ad-4890-99c6-a74d506dddbb.json GB5MMKHGYAXXAUWERJHCPNDOU3MVXAQR3F4YJRFXTAH26CRK3NXIPB4E GCNYNIQYB3Z36RRSDTRUBNX7PKOBXWIWMC4SLZHJ3IVQLGYHHEB7O325 examples/equal-after.csv
+```
+
+The first comparison returns `2` (review needed); the second returns `0` (lines match this signed plan). Exit `1` means invalid input or proof. It makes no network request and cannot pay. Example outcomes are covered by `test/compare-plan.test.mjs`.
 
 - `npm run check` checks generated-page drift, the invoice/HTTP regression cases, the judge, MCP and the archived MPP replay. The separately installed MPP adapter has its own test suite.
 - `npm run build:site` builds `index.html`, keeps the previous public signed-split share links at `split.html`, and stages standalone Inspector and Receipt Lab pages for static hosting.
@@ -214,6 +224,12 @@ The v1 pair binds report `4282368311a00f8e41b695c7364512ef1ccc7055b2ce7a8bd254f9
 ### Money and evidence limits
 
 For **each** job: 0.40 cap, 0.30 to the tool, 0.10 back to the buyer, 0.00005 per transaction in separate fees. After Friendbot funding, each provider balance went from 10000 to 10000.30, each buyer from 10000 to 9999.6999, buyer sponsorship count from 0 back to 0 and merge remainder to 0. Unused faucet tokens have no Mainnet value and are not a purchase refund. Horizon IDs are indexes, not signed fields. Testnet records can expire. Archived responses let you check consistency, not current ledger inclusion.
+
+## 2:30 product walkthrough
+
+[Watch OrbitPact 0.11.0](evidence/OrbitPact-0.11.0-demo.mp4) · [English captions](evidence/OrbitPact-0.11.0-demo.en.srt) · [中文字幕](evidence/OrbitPact-0.11.0-demo.zh-CN.srt) · [Cover image](evidence/OrbitPact-0.11.0-demo-cover.png) · [Square logo](evidence/orbitpact-logo-1024.png).
+
+This is a silent, edited product walkthrough assembled from current-browser QA captures; it is not a continuous screen recording or a user trial. It introduces invoice intake, source-field mapping, operation-level tracing, human follow-up and the local case center. Its final Testnet screen is explicitly an **offline replay of archived evidence**, not a fresh chain read. All business examples are synthetic.
 
 ## AI-assisted development
 
