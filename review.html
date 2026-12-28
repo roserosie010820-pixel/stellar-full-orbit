@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-F5kE4vTzDL7GB8X8UuPJrAmKZlb92QHEcSnfZTRbXwM='; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'self' https://horizon-testnet.stellar.org">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-B4p2Qw86Ror2gvZZ3eNzTXPhHNeci4Li7PYlogq/dmY='; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'self' https://horizon-testnet.stellar.org">
 <meta name="theme-color" content="#0b0d16"><title>OrbitPact · Invoice review</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle fill='%23896efa' cx='20' cy='20' r='20'/%3E%3Cellipse transform='rotate(35 20 20)' cx='20' cy='20' rx='8' ry='15' stroke='white' stroke-width='4' fill='none'/%3E%3C/svg%3E"><style>:root {
   color-scheme:dark;
   --page:#0b0c14; --panel:#141621; --raised:#1c1f2e; --field:#0e101a;
@@ -2942,6 +2942,7 @@ async function run() {
     $('error').textContent = live ? t('未完成核对。请检查测试网历史、网络和付款类型，不会自动改用存档。',
       'Not verified. Check Testnet history, connection and payment type. No fallback to archived data.')
       : t('未能核对，请检查明细与付款范围。', 'Review the rows and payment scope.');
+    $('error').scrollIntoView({ block: 'nearest' });
   }
 }
 // Portable review cases include only invoice inputs and manual flags, never a cached verdict.

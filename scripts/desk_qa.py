@@ -58,13 +58,17 @@ try:
         click('home');click('manual');row=first.splitlines()[1].split(',')
         for i,v in enumerate(row):page.locator(f'#line-{i}').fill(v)
         click('applyline');expect(page.locator('[data-act=\"run\"]')).to_be_enabled();click('run');expect(page.locator('.outcome h1')).to_contain_text('1 line matches the payment')
+        page.set_viewport_size({'width':320,'height':740})
         click('home');click('paste');page.locator('#csv').fill(first.replace('4bcff705d9514babf77fd50a08596a2d30befb3d1fb4560dc684bae3e293dbe6','0'*64))
         page.locator('#fetch').check()
         page.route('**/api/inspect',lambda r:r.fulfill(status=404,headers={'content-type':'application/json'},body='{\"error\":\"offline fixture\"}'))
         click('run');expect(page.locator('#error')).to_contain_text('No fallback to archived data')
+        assert page.locator('#error').is_visible(), 'Live lookup failure must be visible on narrow screens.'
+        error_box=page.locator('#error').bounding_box(); action_box=page.locator('.dialogacts').bounding_box()
+        assert error_box and action_box and error_box['y']+error_box['height']<=action_box['y']+1, (error_box,action_box)
         assert page.locator('.outcome').count()==0, 'No prior report or stale result after failed lookup.'
         screenshot('failed-lookup')
-        click('close');click('discard-input');click('lang');expect(page.locator('h1')).to_contain_text('核对发票与付款');click('lang')
+        click('close');click('discard-input');page.set_viewport_size({'width':1440,'height':940});click('lang');expect(page.locator('h1')).to_contain_text('核对发票与付款');click('lang')
         # Select a payment to cycle its competing claims. Keep the original finding visible.
         click('sample');click('toggle');click('op')
         expect(page.locator('#detail')).to_contain_text('INV-1043')
@@ -160,6 +164,9 @@ try:
         page.reload();reopen(online_case);expect(page.locator('#fetch')).not_to_be_checked()
         expect(page.locator('[data-act="run"]')).to_be_disabled();assert requests==['hash-only']
         page.check('#fetch');click('run');expect(page.locator('#error')).to_contain_text('No fallback')
+        assert page.locator('#error').is_visible(), 'Live lookup failure must be visible on narrow screens.'
+        error_box=page.locator('#error').bounding_box(); action_box=page.locator('.dialogacts').bounding_box()
+        assert error_box and action_box and error_box['y']+error_box['height']<=action_box['y']+1, (error_box,action_box)
         expect(page.locator('.outcome')).to_have_count(0);assert len(requests)==2
         click('close');page.unroute('**/api/inspect',fake_lookup)
         print('PASS: mocked adapter, fresh consent for online case, no network before consent, unavailable source never falls back to archive',flush=True)

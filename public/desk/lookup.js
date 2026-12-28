@@ -67,5 +67,6 @@ async function run() {
     $('error').textContent = live ? t('未完成核对。请检查测试网历史、网络和付款类型，不会自动改用存档。',
       'Not verified. Check Testnet history, connection and payment type. No fallback to archived data.')
       : t('未能核对，请检查明细与付款范围。', 'Review the rows and payment scope.');
+    $('error').scrollIntoView({ block: 'nearest' });
   }
 }
